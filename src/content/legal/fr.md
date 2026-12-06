@@ -70,6 +70,6 @@ Symboles de projets hébergés sur ce site :
 
 Logos d’événements des projets de compétition, hébergés sur ce site et issus des sites des organisateurs :
 
-- **Jeanne d’Hack CTF :** [fichier d’origine](https://www.jeanne-hack-ctf.org/images/logo-dark.svg), la variante pour fond sombre, sans modification, [site de l’événement](https://www.jeanne-hack-ctf.org/). Un seul fichier sert aux éditions 2025 et 2026.
+- **Jeanne d’Hack CTF :** [fichier d’origine](https://www.jeanne-hack-ctf.org/images/main-logo.svg), dessin blanc pour fond sombre ; le lettrage « JEANNE DHACK CTF » et les métadonnées de l’éditeur sont retirés et le cadrage est resserré sur l’emblème, [site de l’événement](https://www.jeanne-hack-ctf.org/). Un seul fichier sert aux éditions 2025 et 2026.
 - **Cod’INSA :** [fichier d’origine](https://codinsa.org/imgs/logo.png), redimensionné, complété en carré et converti en WebP, [site de l’événement](https://codinsa.org/).
 - **TRACS :** [fichier d’origine](https://tracs.viarezo.fr/static/favicon/favicon.svg), sans modification, [site de l’événement](https://tracs.viarezo.fr/).
