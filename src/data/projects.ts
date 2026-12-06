@@ -462,6 +462,7 @@ export const projects = [
     period: { start: "2026" },
     group: "competition",
     category: "security",
+    logo: "/images/logos/jeanne-hack-ctf.svg",
     symbol: "#1",
     tags: ["CTF"],
     ranking: {
@@ -482,6 +483,7 @@ export const projects = [
     period: { start: "2025" },
     group: "competition",
     category: "systems",
+    logo: "/images/logos/codinsa.webp",
     symbol: "</>",
     tags: ["Algorithmique"],
     ranking: {
@@ -505,6 +507,7 @@ export const projects = [
     period: { start: "2025" },
     group: "competition",
     category: "security",
+    logo: "/images/logos/jeanne-hack-ctf.svg",
     symbol: "#3",
     tags: ["CTF"],
     ranking: {
@@ -525,6 +528,8 @@ export const projects = [
     period: { start: "2024" },
     group: "competition",
     category: "security",
+    logo: "/images/logos/tracs.svg",
+    logoFillsTile: true,
     symbol: "36",
     tags: ["CTF"],
     ranking: {

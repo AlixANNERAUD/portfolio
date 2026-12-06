@@ -44,7 +44,7 @@ Les textes et les images des projets appartiennent à Alix ANNERAUD, sauf crédi
 
 ## 5. Crédits des logos
 
-Les logos du parcours identifient les organismes concernés et **n’impliquent ni partenariat ni approbation**. Ces marques restent la propriété de leurs titulaires. Si un logo ne se charge pas, les initiales de l’organisme s’affichent à sa place.
+Les logos du parcours et les logos d’événements des projets de compétition identifient les organismes et événements concernés et **n’impliquent ni partenariat ni approbation**. Ces marques restent la propriété de leurs titulaires. Si un logo ne se charge pas, les initiales de l’organisme s’affichent à sa place.
 
 Copies hébergées sur ce site, issues de Wikimedia Commons :
 
@@ -67,3 +67,9 @@ Symboles de projets hébergés sur ce site :
 - **Xila :** [xila-symbol-white.svg](https://github.com/xila-project/brand/blob/main/assets/symbol/xila-symbol-white.svg), issu de l’[identité visuelle officielle de Xila](https://github.com/xila-project/brand), logo conçu par [Martin Legand](https://www.behance.net/martinlegand), sous [licence Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) ; sans modification.
 - **Mini Train Store :** [minitrainstore-favicon.svg](https://github.com/MiniTrainStore/identite/blob/main/ressources/logo/minitrainstore-favicon.svg), l’icône cadrée sur l’avant du train, issue de l’[identité visuelle de Mini Train Store](https://github.com/MiniTrainStore/identite), tous droits réservés ; sans modification.
 - **nanobom :** [favicon.svg](https://github.com/AlixANNERAUD/nanobom/blob/main/public/favicon.svg), l’icône de l’interface web de [nanobom](https://github.com/AlixANNERAUD/nanobom), sous [licence Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) ; sans modification.
+
+Logos d’événements des projets de compétition, hébergés sur ce site et issus des sites des organisateurs :
+
+- **Jeanne d’Hack CTF :** [fichier d’origine](https://www.jeanne-hack-ctf.org/images/logo-dark.svg), la variante pour fond sombre, sans modification, [site de l’événement](https://www.jeanne-hack-ctf.org/). Un seul fichier sert aux éditions 2025 et 2026.
+- **Cod’INSA :** [fichier d’origine](https://codinsa.org/imgs/logo.png), redimensionné, complété en carré et converti en WebP, [site de l’événement](https://codinsa.org/).
+- **TRACS :** [fichier d’origine](https://tracs.viarezo.fr/static/favicon/favicon.svg), sans modification, [site de l’événement](https://tracs.viarezo.fr/).
