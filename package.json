@@ -15,7 +15,8 @@
     "snapshot": "node scripts/snapshot-dist.mjs",
     "check": "npm run format:check && npm run check:types && npm run test:unit && npm run validate:portfolio && npm run build && npm run verify:static && node scripts/snapshot-dist.mjs --compare --fields=file,canonical,hreflang,robots,lang",
     "validate:portfolio": "node scripts/validate-portfolio.mjs",
-    "verify:static": "node scripts/check-static-seo.mjs"
+    "verify:static": "node scripts/check-static-seo.mjs",
+    "business-card": "node scripts/generate-business-card.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
@@ -36,6 +37,7 @@
     "prettier": "3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "subset-font": "^2.9.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "uqr": "^0.1.3"
   }
 }
