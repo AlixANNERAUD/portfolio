@@ -15,7 +15,8 @@ import { useTranslations } from "../i18n/ui.ts";
  *   visitor started it.
  * - Without JavaScript, the full log shows and the button is a plain link
  *   to the video on YouTube.
- * - With reduced motion, the log shows at once and the flag does not wave.
+ * - The log prints line by line in CSS, also without JavaScript. With
+ *   reduced motion, the log shows at once and the flag does not wave.
  * - English only, outside the sitemap and not indexed, like the 404 page.
  */
 const t = useTranslations("en");
@@ -51,8 +52,8 @@ const log = [
     <div class="flag-terminal">
       <pre class="flag-art" aria-hidden="true" data-flag-art></pre>
       <ol class="flag-log" data-flag-log>
-        {log.map(([label, value]) => (
-          <li>
+        {log.map(([label, value], index) => (
+          <li style={`--line: ${index + 1}`}>
             <samp>
               {label}
               {value && (
@@ -67,7 +68,11 @@ const log = [
           </li>
         ))}
       </ol>
-      <p class="flag-action" data-flag-action>
+      <p
+        class="flag-action"
+        data-flag-action
+        style={`--line: ${log.length + 1}`}
+      >
         <a
           class="button-link button-link--primary"
           href={WATCH}
@@ -120,19 +125,9 @@ const log = [
     if (!reduced) setInterval(() => (art.textContent = frame(++n)), 400);
   }
 
-  // The log prints one line at a time, then the button shows.
-  const lines = [
-    ...document.querySelectorAll<HTMLElement>("[data-flag-log] li"),
-  ];
+  // The log prints one line at a time in CSS (see `flag-print`), so the
+  // lines are hidden from the first paint and never flash.
   const action = document.querySelector<HTMLElement>("[data-flag-action]");
-  if (!reduced && action) {
-    for (const line of lines) line.hidden = true;
-    action.hidden = true;
-    lines.forEach((line, index) =>
-      setTimeout(() => (line.hidden = false), 350 * (index + 1)),
-    );
-    setTimeout(() => (action.hidden = false), 350 * (lines.length + 1));
-  }
 
   // The click starts the player: the sound may play, since the visitor
   // asked for it.
@@ -159,6 +154,8 @@ const log = [
   // Enter claims the reward when no control has the focus.
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || !action || action.hidden) return;
+    // Not before the button shows, at the end of the log.
+    if (getComputedStyle(action).visibility !== "visible") return;
     if (document.activeElement && document.activeElement !== document.body) {
       return;
     }
@@ -216,6 +213,22 @@ const log = [
   .flag-hint {
     color: var(--color-text-subtle);
     font-family: inherit;
+  }
+  /*
+   * The log prints one line at a time: each line stays hidden for its
+   * delay, then shows. It runs without JavaScript too, and not at all with
+   * reduced motion.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .flag-log li,
+    .flag-action {
+      animation: flag-print 0s calc(var(--line) * 350ms) both;
+    }
+  }
+  @keyframes flag-print {
+    from {
+      visibility: hidden;
+    }
   }
   .flag-player iframe {
     display: block;
