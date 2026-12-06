@@ -40,6 +40,7 @@ export const color = {
   textDark: "#e3e4ea", // --color-text, dark theme
   mutedDark: "#adb1bb", // --color-text-muted, dark theme
   subtleDark: "#8e929c", // --color-text-subtle, dark theme
+  borderDark: "#2f3036", // --color-border, dark theme
 };
 
 /**

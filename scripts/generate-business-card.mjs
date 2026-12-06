@@ -28,7 +28,7 @@ import {
  * - Colors are the sRGB values of the site tokens. The PDF has no CMYK
  *   conversion: the printer converts the colors.
  * - Text is 8 pt or larger, the minimum that printers advise, and the light
- *   text on the dark back uses the medium weight.
+ *   text on the dark background uses the medium weight.
  * - The QR code encodes the website URL, with error correction level M,
  *   0.7 mm modules and a light margin of 4 modules.
  *
@@ -153,13 +153,16 @@ function front() {
   const nameBaseline = 32;
   const rule = 42.5;
   return [
-    { fill: color.bg, d: rect(0, 0, FULL_W, FULL_H) },
+    { fill: color.bgDark, d: rect(0, 0, FULL_W, FULL_H) },
     // Accent band along the top edge, as on the social card.
-    { fill: color.accent, d: rect(0, 0, FULL_W, at(1.2)) },
-    { fill: color.accent, d: roundedRect(at(SAFE), at(6), tile, tile, 1.7) },
-    { fill: color.bg, d: translate(monogramPath(tile), at(SAFE), at(6)) },
+    { fill: color.accentDark, d: rect(0, 0, FULL_W, at(1.2)) },
     {
-      fill: color.text,
+      fill: color.accentDark,
+      d: roundedRect(at(SAFE), at(6), tile, tile, 1.7),
+    },
+    { fill: color.bgDark, d: translate(monogramPath(tile), at(SAFE), at(6)) },
+    {
+      fill: color.textDark,
       d: textPath(site.name, {
         font: fonts.display,
         size: nameSize,
@@ -169,7 +172,7 @@ function front() {
       }),
     },
     {
-      fill: color.accent,
+      fill: color.accentDark,
       d: textPath(title, {
         font: fonts.displayItalic,
         size: 3.4,
@@ -178,10 +181,13 @@ function front() {
         letterSpacing: -0.01,
       }),
     },
-    { fill: color.border, d: rect(at(SAFE), at(rule), W - 2 * SAFE, 0.2) },
-    { fill: color.accent, d: rect(at(SAFE), at(rule - 0.15), 7, 0.5) },
     {
-      fill: color.text,
+      fill: color.borderDark,
+      d: rect(at(SAFE), at(rule), W - 2 * SAFE, 0.25),
+    },
+    { fill: color.accentDark, d: rect(at(SAFE), at(rule - 0.125), 7, 0.5) },
+    {
+      fill: color.textDark,
       d: overline(host, {
         size: MIN_TEXT,
         x: at(SAFE),
