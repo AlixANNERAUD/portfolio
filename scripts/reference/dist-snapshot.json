@@ -337,6 +337,20 @@
       "ogType": "article"
     },
     {
+      "file": "fr/projects/lvgl-rust.html",
+      "lang": "fr",
+      "title": "lvgl-rust : bindings Rust sûrs pour LVGL 9 | Alix ANNERAUD",
+      "canonical": "https://alix.anneraud.fr/fr/projects/lvgl-rust",
+      "hreflang": {
+        "en": "https://alix.anneraud.fr/projects/lvgl-rust",
+        "fr": "https://alix.anneraud.fr/fr/projects/lvgl-rust",
+        "x-default": "https://alix.anneraud.fr/projects/lvgl-rust"
+      },
+      "robots": null,
+      "h1Count": 1,
+      "ogType": "article"
+    },
+    {
       "file": "fr/projects/lvgl-theme-shadcn.html",
       "lang": "fr",
       "title": "lvgl_theme_shadcn : thème LVGL façon shadcn | Alix ANNERAUD",
@@ -841,6 +855,20 @@
       "ogType": "article"
     },
     {
+      "file": "projects/lvgl-rust.html",
+      "lang": "en",
+      "title": "lvgl-rust: safe no_std Rust bindings for LVGL 9 | Alix ANNERAUD",
+      "canonical": "https://alix.anneraud.fr/projects/lvgl-rust",
+      "hreflang": {
+        "en": "https://alix.anneraud.fr/projects/lvgl-rust",
+        "fr": "https://alix.anneraud.fr/fr/projects/lvgl-rust",
+        "x-default": "https://alix.anneraud.fr/projects/lvgl-rust"
+      },
+      "robots": null,
+      "h1Count": 1,
+      "ogType": "article"
+    },
+    {
       "file": "projects/lvgl-theme-shadcn.html",
       "lang": "en",
       "title": "lvgl_theme_shadcn: shadcn/ui theme for LVGL | Alix ANNERAUD",
@@ -1104,6 +1132,7 @@
     "https://alix.anneraud.fr/fr/projects/jeanne-hack-2025",
     "https://alix.anneraud.fr/fr/projects/jeanne-hack-2026",
     "https://alix.anneraud.fr/fr/projects/linear-equations",
+    "https://alix.anneraud.fr/fr/projects/lvgl-rust",
     "https://alix.anneraud.fr/fr/projects/lvgl-theme-shadcn",
     "https://alix.anneraud.fr/fr/projects/medical-image-deep-learning",
     "https://alix.anneraud.fr/fr/projects/mini-train-store",
@@ -1137,6 +1166,7 @@
     "https://alix.anneraud.fr/projects/jeanne-hack-2025",
     "https://alix.anneraud.fr/projects/jeanne-hack-2026",
     "https://alix.anneraud.fr/projects/linear-equations",
+    "https://alix.anneraud.fr/projects/lvgl-rust",
     "https://alix.anneraud.fr/projects/lvgl-theme-shadcn",
     "https://alix.anneraud.fr/projects/medical-image-deep-learning",
     "https://alix.anneraud.fr/projects/mini-train-store",
