@@ -2,14 +2,14 @@
 import { ArrowRight, ArrowUpRight } from "@lucide/astro";
 import Eyebrow from "../ui/Eyebrow.astro";
 import { experiences } from "../../data/experiences.ts";
-import { getProject, projects } from "../../data/projects.ts";
+import { projects } from "../../data/projects.ts";
 import { site } from "../../data/site.ts";
 import { localize } from "../../data/types.ts";
 import { localizePath, type Locale } from "../../i18n/locales.ts";
 import { useTranslations } from "../../i18n/ui.ts";
 
 /**
- * What is going on now (role, studies, Xila), the four ways into the site,
+ * What is going on now (role and studies), the three ways into the site,
  * and how to get in touch. Every value comes from the data.
  */
 interface Props {
@@ -25,7 +25,6 @@ const role = experiences.find(
 );
 const study = experiences.find((entry) => entry.id === "insa-engineering");
 if (!role || !study) throw new Error("Missing current role or studies");
-const xila = getProject("xila");
 
 const now = [
   {
@@ -42,16 +41,12 @@ const now = [
     }),
     live: false,
   },
-  {
-    text: t("home.now.building", { project: localize(xila.title, lang) }),
-    live: false,
-  },
 ];
 
 const professional = experiences.filter(
   (entry) => entry.group === "professional",
 ).length;
-// The main navigation's order (Projects, Experience, About), then Xila.
+// The main navigation's order: Projects, Experience, About.
 const doors = [
   {
     title: t("home.doors.projects"),
@@ -67,11 +62,6 @@ const doors = [
     title: t("home.doors.about"),
     meta: t("home.doors.aboutMeta"),
     href: localizePath("/about", lang),
-  },
-  {
-    title: t("home.doors.xila"),
-    meta: t("home.doors.xilaMeta"),
-    href: localizePath("/projects/xila", lang),
   },
 ];
 ---

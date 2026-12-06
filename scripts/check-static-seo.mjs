@@ -953,12 +953,9 @@ for (const [file, lang] of [
   const doors = now
     .querySelectorAll(".home-doors a")
     .map((a) => a.getAttribute("href"));
-  const expectedDoors = [
-    "/projects",
-    "/experiences",
-    "/about",
-    "/projects/xila",
-  ].map((path) => localized(path, lang));
+  const expectedDoors = ["/projects", "/experiences", "/about"].map((path) =>
+    localized(path, lang),
+  );
   if (doors.join() !== expectedDoors.join()) {
     failed.push(file + ": doorways must be " + expectedDoors.join(", "));
   }
