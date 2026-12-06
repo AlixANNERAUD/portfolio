@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { deflateSync } from "node:zlib";
 import { encode } from "uqr";
 import { site } from "../src/data/site.ts";
@@ -7,7 +8,7 @@ import {
   color,
   fit,
   fonts,
-  monogramPath,
+  ligaturePaths,
   textPath,
   tracking,
 } from "./text-paths.mjs";
@@ -17,8 +18,8 @@ import {
  *
  *   npm run business-card
  *
- * Writes business-card/front.svg, business-card/back.svg and
- * business-card/business-card.pdf (page 1 is the front, page 2 the back).
+ * Writes front.svg, back.svg and business-card.pdf (page 1 is the front,
+ * page 2 the back) in identity/business-card/.
  *
  * - Size: 85 × 55 mm, the European standard, with a 3 mm bleed on each side,
  *   so every file is 91 × 61 mm. The PDF sets the TrimBox to the 85 × 55 mm
@@ -93,6 +94,17 @@ function roundedRect(x, y, w, h, r) {
   ].join("");
 }
 
+/** Path data scaled by `k` about the origin. Works on absolute M, L, Q, C, Z data. */
+function scale(d, k) {
+  return d.replace(/([MLQC])([^MLQCZ]*)/g, (_, command, args) => {
+    const numbers = args
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    return command + numbers.map((n) => +(n * k).toFixed(3)).join(" ");
+  });
+}
+
 /** Path data moved by (dx, dy). Works on the absolute M, L, Q, C, Z data used here. */
 function translate(d, dx, dy) {
   return d.replace(/([MLQC])([^MLQCZ]*)/g, (_, command, args) => {
@@ -141,8 +153,37 @@ function qrPath({ data, size: count }, x, y, module) {
   return runs.join("");
 }
 
+/** Color between `a` (t = 0) and `b` (t = 1), as #rrggbb. */
+function mix(a, b, t) {
+  const channel = (hex, i) => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  const value = (i) =>
+    Math.round(channel(a, i) + (channel(b, i) - channel(a, i)) * t);
+  return (
+    "#" + [0, 1, 2].map((i) => value(i).toString(16).padStart(2, "0")).join("")
+  );
+}
+
+/**
+ * The A∀ logo as a large watermark behind the name: 36 mm high, its right
+ * edge 2 mm inside the trim line. Each letter takes a faint tint of its logo
+ * color, so the two-color band of the middle stroke stays visible.
+ */
+function watermark() {
+  const height = 36;
+  // Drawn at 100 units (path data keeps two decimals), then scaled to mm.
+  const mark = ligaturePaths(100, 1);
+  const k = height / mark.height;
+  const left = at(W - 2) - mark.width * k;
+  const top = at(4.5);
+  const place = (d) =>
+    translate(scale(d, k), left, top - ((100 - mark.height) / 2) * k);
+  return [
+    { fill: mix(color.bgDark, color.textDark, 0.07), d: place(mark.a) },
+    { fill: mix(color.bgDark, color.accentDark, 0.12), d: place(mark.turned) },
+  ];
+}
+
 function front() {
-  const tile = 8;
   const nameSize = fit(
     site.name,
     fonts.display,
@@ -155,12 +196,8 @@ function front() {
   return [
     { fill: color.bgDark, d: rect(0, 0, FULL_W, FULL_H) },
     // Accent band along the top edge, as on the social card.
+    ...watermark(),
     { fill: color.accentDark, d: rect(0, 0, FULL_W, at(1.2)) },
-    {
-      fill: color.accentDark,
-      d: roundedRect(at(SAFE), at(6), tile, tile, 1.7),
-    },
-    { fill: color.bgDark, d: translate(monogramPath(tile), at(SAFE), at(6)) },
     {
       fill: color.textDark,
       d: textPath(site.name, {
@@ -355,21 +392,32 @@ function pdf(pages) {
   return Buffer.concat(chunks);
 }
 
-const frontShapes = front();
-const { shapes: backShapes, size, module } = back();
-if (module < 0.5) {
-  throw new Error(`QR code modules are ${module} mm, under the 0.5 mm minimum`);
-}
-if (size < MIN_TEXT) {
-  throw new Error(`Back text is ${size} mm, under the 8 pt minimum`);
+/** The two sides as lists of shapes, checked for print. */
+export function businessCard() {
+  const frontShapes = front();
+  const { shapes: backShapes, size, module } = back();
+  if (module < 0.5) {
+    throw new Error(
+      `QR code modules are ${module} mm, under the 0.5 mm minimum`,
+    );
+  }
+  if (size < MIN_TEXT) {
+    throw new Error(`Back text is ${size} mm, under the 8 pt minimum`);
+  }
+  return { front: frontShapes, back: backShapes };
 }
 
-const dir = resolve("business-card");
-mkdirSync(dir, { recursive: true });
-writeFileSync(resolve(dir, "front.svg"), svg(frontShapes));
-writeFileSync(resolve(dir, "back.svg"), svg(backShapes));
-writeFileSync(
-  resolve(dir, "business-card.pdf"),
-  pdf([frontShapes, backShapes]),
-);
-console.log("Wrote the business card in business-card/.");
+export { svg as cardSvg };
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const card = businessCard();
+  const dir = resolve("identity/business-card");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, "front.svg"), svg(card.front));
+  writeFileSync(resolve(dir, "back.svg"), svg(card.back));
+  writeFileSync(
+    resolve(dir, "business-card.pdf"),
+    pdf([card.front, card.back]),
+  );
+  console.log("Wrote the business card in identity/business-card/.");
+}
