@@ -1210,6 +1210,12 @@ const position = (i: number) => {
       animation-delay: calc(480ms + min(var(--i) * 28ms, 520ms));
     }
     .orbit[data-ready] .orbit-drift {
+      /*
+       * Firefox snaps a pure 2D translation to whole device pixels, so a
+       * drift of a few pixels over several seconds moves in 1px steps. A
+       * rotation too small to see makes it render at subpixel positions.
+       */
+      rotate: 0.02deg;
       animation: orbit-drift var(--dd) ease-in-out var(--dl) infinite alternate;
     }
     .orbit[data-paused] .orbit-drift,
