@@ -7,7 +7,6 @@ import {
   color,
   fit,
   fonts,
-  measure,
   monogramPath,
   textPath,
   tracking,
@@ -28,7 +27,10 @@ import {
  *   no fonts and print the same everywhere.
  * - Colors are the sRGB values of the site tokens. The PDF has no CMYK
  *   conversion: the printer converts the colors.
- * - The QR code encodes the website URL, with error correction level M.
+ * - Text is 8 pt or larger, the minimum that printers advise, and the light
+ *   text on the dark back uses the medium weight.
+ * - The QR code encodes the website URL, with error correction level M,
+ *   0.7 mm modules and a light margin of 4 modules.
  *
  * Every shape is a filled path in millimetres, with the origin at the top
  * left corner of the bleed area. The same list of shapes gives the SVG and
@@ -39,6 +41,7 @@ const W = 85; // card width, mm
 const H = 55; // card height, mm
 const BLEED = 3; // mm on each side
 const SAFE = 5; // minimum distance from the trim line to text, mm
+const MIN_TEXT = (8 * 25.4) / 72; // 8 pt, the smallest text printers advise, mm
 const FULL_W = W + 2 * BLEED;
 const FULL_H = H + 2 * BLEED;
 
@@ -111,10 +114,11 @@ function overline(value, options) {
   });
 }
 
-/** Dark modules of the QR code as one path, merged into horizontal runs. */
-function qrPath(value, x, y, size) {
-  const { data, size: count } = encode(value, { ecc: "M", border: 0 });
-  const module = size / count;
+/**
+ * Dark modules of a QR code (from `encode`) as one path, merged into
+ * horizontal runs. `x`, `y` is the top left module, `module` its side.
+ */
+function qrPath({ data, size: count }, x, y, module) {
   const runs = [];
   data.forEach((row, j) => {
     let start = -1;
@@ -134,7 +138,7 @@ function qrPath(value, x, y, size) {
       }
     });
   });
-  return { d: runs.join(""), count };
+  return runs.join("");
 }
 
 function front() {
@@ -178,64 +182,66 @@ function front() {
     { fill: color.accent, d: rect(at(SAFE), at(rule - 0.15), 7, 0.5) },
     {
       fill: color.text,
-      d: overline(host, { size: 2.3, x: at(SAFE), y: at(H - SAFE - 0.2) }),
+      d: overline(host, {
+        size: MIN_TEXT,
+        x: at(SAFE),
+        y: at(H - SAFE - 0.2),
+      }),
     },
   ];
 }
 
 function back() {
-  const qrSize = 18; // modules only
-  const padding = 2.2; // light margin around the modules, quiet zone
-  const tile = qrSize + 2 * padding;
+  // QR code: 0.7 mm modules (printers ask for 0.5 mm or more) and a light
+  // margin of 4 modules, the quiet zone that the QR code standard requires.
+  const module = 0.7;
+  const qr = encode(site.url, { ecc: "M", border: 0 });
+  const padding = 4 * module;
+  const tile = qr.size * module + 2 * padding;
   const tileX = W - SAFE - tile;
   const tileY = (H - tile) / 2 + 1;
-  const qr = qrPath(site.url, at(tileX + padding), at(tileY + padding), qrSize);
-  const indent = 2; // room for the bullet before each line
-  const column = tileX - 4 - SAFE - indent; // text width left of the QR code
+  const column = tileX - 2.5 - SAFE; // text width left of the QR code
   const size = Math.min(
-    ...contacts.map((line) => fit(line, fonts.mono, 2.5, column)),
+    ...[...contacts, flag].map((line) => fit(line, fonts.mono, 3, column)),
   );
   const step = 6;
   // Center the lines on the QR tile: the block runs from the cap height of
   // the first line (about 0.73 em in JetBrains Mono) to the last baseline.
   const first = tileY + tile / 2 - (3 * step - 0.73 * size) / 2;
   return {
+    size,
+    module,
     shapes: [
       { fill: color.bgDark, d: rect(0, 0, FULL_W, FULL_H) },
       { fill: color.accentDark, d: rect(0, 0, FULL_W, at(1.2)) },
       {
         fill: color.mutedDark,
-        d: overline(site.name, { size: 2.1, x: at(SAFE), y: at(10) }),
+        d: overline(site.name, { size: MIN_TEXT, x: at(SAFE), y: at(10) }),
       },
-      ...contacts.flatMap((line, index) => [
-        {
-          fill: color.accentDark,
-          d: rect(at(SAFE), at(first + index * step - size * 0.36), 0.5, 0.5),
-        },
-        {
-          fill: color.textDark,
-          d: textPath(line, {
-            font: fonts.mono,
-            size,
-            x: at(SAFE + indent),
-            y: at(first + index * step),
-          }),
-        },
-      ]),
+      ...contacts.map((line, index) => ({
+        fill: color.textDark,
+        d: textPath(line, {
+          font: fonts.mono,
+          size,
+          x: at(SAFE),
+          y: at(first + index * step),
+        }),
+      })),
       { fill: color.bg, d: roundedRect(at(tileX), at(tileY), tile, tile, 1.4) },
-      { fill: color.bgDark, d: qr.d },
+      {
+        fill: color.bgDark,
+        d: qrPath(qr, at(tileX + padding), at(tileY + padding), module),
+      },
       {
         fill: color.subtleDark,
         d: textPath(flag, {
           font: fonts.mono,
-          size: fit(flag, fonts.mono, 2.5, tileX - 4 - SAFE),
+          size,
           x: at(SAFE),
           y: at(H - SAFE),
         }),
       },
     ],
-    modules: qr.count,
-    module: qrSize / qr.count,
   };
 }
 
@@ -344,13 +350,12 @@ function pdf(pages) {
 }
 
 const frontShapes = front();
-const { shapes: backShapes, module } = back();
+const { shapes: backShapes, size, module } = back();
 if (module < 0.5) {
   throw new Error(`QR code modules are ${module} mm, under the 0.5 mm minimum`);
 }
-for (const line of contacts) {
-  if (measure(line, fonts.mono, 2.5) <= 0)
-    throw new Error(`Empty line ${line}`);
+if (size < MIN_TEXT) {
+  throw new Error(`Back text is ${size} mm, under the 8 pt minimum`);
 }
 
 const dir = resolve("business-card");
