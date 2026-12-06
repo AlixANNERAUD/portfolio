@@ -449,6 +449,20 @@
       "ogType": "article"
     },
     {
+      "file": "fr/projects/nanoflash.html",
+      "lang": "fr",
+      "title": "nanoflash : un outil Rust pour flasher des cartes | Alix ANNERAUD",
+      "canonical": "https://alix.anneraud.fr/fr/projects/nanoflash",
+      "hreflang": {
+        "en": "https://alix.anneraud.fr/projects/nanoflash",
+        "fr": "https://alix.anneraud.fr/fr/projects/nanoflash",
+        "x-default": "https://alix.anneraud.fr/projects/nanoflash"
+      },
+      "robots": null,
+      "h1Count": 1,
+      "ogType": "article"
+    },
+    {
       "file": "fr/projects/nanoglia.html",
       "lang": "fr",
       "title": "nanoglia : TinyML Rust sur microcontrôleur | Alix ANNERAUD",
@@ -939,6 +953,20 @@
       "ogType": "article"
     },
     {
+      "file": "projects/nanoflash.html",
+      "lang": "en",
+      "title": "nanoflash: one Rust tool to flash microcontroller boards | Alix ANNERAUD",
+      "canonical": "https://alix.anneraud.fr/projects/nanoflash",
+      "hreflang": {
+        "en": "https://alix.anneraud.fr/projects/nanoflash",
+        "fr": "https://alix.anneraud.fr/fr/projects/nanoflash",
+        "x-default": "https://alix.anneraud.fr/projects/nanoflash"
+      },
+      "robots": null,
+      "h1Count": 1,
+      "ogType": "article"
+    },
+    {
       "file": "projects/nanoglia.html",
       "lang": "en",
       "title": "nanoglia: Rust TinyML for microcontrollers | Alix ANNERAUD",
@@ -1084,6 +1112,7 @@
     "https://alix.anneraud.fr/fr/projects/nanoaudio",
     "https://alix.anneraud.fr/fr/projects/nanobom",
     "https://alix.anneraud.fr/fr/projects/nanoexpr",
+    "https://alix.anneraud.fr/fr/projects/nanoflash",
     "https://alix.anneraud.fr/fr/projects/nanoglia",
     "https://alix.anneraud.fr/fr/projects/odor-localization",
     "https://alix.anneraud.fr/fr/projects/recto",
@@ -1116,6 +1145,7 @@
     "https://alix.anneraud.fr/projects/nanoaudio",
     "https://alix.anneraud.fr/projects/nanobom",
     "https://alix.anneraud.fr/projects/nanoexpr",
+    "https://alix.anneraud.fr/projects/nanoflash",
     "https://alix.anneraud.fr/projects/nanoglia",
     "https://alix.anneraud.fr/projects/odor-localization",
     "https://alix.anneraud.fr/projects/recto",

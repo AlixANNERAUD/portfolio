@@ -306,6 +306,26 @@ export const projects = [
     externalUrl: "https://github.com/AlixANNERAUD/recto",
   },
   {
+    id: "nanoflash",
+    title: "nanoflash",
+    description: {
+      en: "A Rust tool that flashes ESP32, Arduino AVR, SAMD and nRF52 boards from a terminal, Cargo or a browser, and checks every image before the first erase.",
+      fr: "Un outil Rust qui flashe des cartes ESP32, Arduino AVR, SAMD et nRF52 en terminal, avec Cargo ou dans un navigateur, et vérifie chaque image avant d’effacer.",
+    },
+    period: { start: "2026", end: "present" },
+    group: "personal",
+    category: "embedded",
+    symbol: "↯",
+    tags: ["Rust", "CLI", "ESP32", "WebAssembly"],
+    ranking: {
+      technicalDepth: 4.5,
+      originality: 4.2,
+      practicalImpact: 3.6,
+      evidence: 4.3,
+    },
+    externalUrl: "https://github.com/AlixANNERAUD/nanoflash",
+  },
+  {
     id: "lvgl-theme-shadcn",
     title: "lvgl_theme_shadcn",
     description: {
