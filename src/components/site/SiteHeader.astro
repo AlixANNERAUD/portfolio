@@ -46,9 +46,9 @@ const links: { key: UIKey; path: string }[] = [
       href={localizePath("/", lang)}
       aria-label={t("nav.brand", { name: site.name })}
     >
-      {/* The favicon and social card monogram, drawn with the theme tokens. */}
+      {/* The A∀ ligature of the social card, drawn with the theme tokens. */}
       <span class="site-brand-mark" aria-hidden="true">
-        <Monogram width={20} height={20} />
+        <Monogram height={20} />
       </span>
       <span class="site-brand-name">{site.name}</span>
     </a>
@@ -201,7 +201,7 @@ const links: { key: UIKey; path: string }[] = [
 
   /*
    * Below 360px the name, the menu button and the two tools do not fit on
-   * one row: the brand shows the monogram only and keeps its full name.
+   * one row: the brand shows the ligature only and keeps its full name.
    */
   @media (max-width: 22.49rem) {
     .site-brand-name {
@@ -218,17 +218,50 @@ const links: { key: UIKey; path: string }[] = [
     }
   }
 
+  /*
+   * The ligature has no tile: a tile in the accent color would hide the
+   * accent half of the mark. The A takes the text color and the turned A
+   * the accent, both light-dark() tokens, so Light, Dark and Auto work. The
+   * box keeps the height of the former tile (1.75rem) for the alignment.
+   */
   .site-brand-mark {
     display: inline-flex;
     flex: none;
     align-items: center;
-    justify-content: center;
-    width: 1.75rem;
     height: 1.75rem;
     margin-right: var(--space-2xs);
-    border-radius: var(--radius-s);
-    background: var(--color-accent);
-    color: var(--color-bg);
+  }
+
+  .site-brand-mark :global(svg) {
+    display: block;
+    width: auto;
+    height: 1.25rem;
+  }
+
+  .site-brand-mark :global(.ligature-a) {
+    fill: var(--color-text);
+  }
+
+  .site-brand-mark :global(.ligature-turned) {
+    fill: var(--color-accent);
+  }
+
+  /*
+   * Forced colors replace the theme tokens: both letters would take the same
+   * color and merge where they overlap. Use two system colors, and a stroke
+   * in the background color to keep the outline of the turned letter.
+   */
+  @media (forced-colors: active) {
+    .site-brand-mark :global(.ligature-a) {
+      fill: CanvasText;
+    }
+
+    .site-brand-mark :global(.ligature-turned) {
+      fill: LinkText;
+      stroke: Canvas;
+      stroke-width: 1.5;
+      paint-order: stroke;
+    }
   }
 
   /* Wide screens: the panel is not a box, the navigation sits in the row. */
