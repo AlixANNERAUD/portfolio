@@ -25,6 +25,31 @@ const pull = (repository: string, number: number) => ({
 
 export const contributions = [
   {
+    project: "JMRI",
+    repository: "JMRI/JMRI",
+    period: "2026",
+    summary: {
+      en: "Connections to the layout hardware configured through the JSON API of this model railroad control software, a restart on request, and a web server that always starts in JMRI without a display.",
+      fr: "La configuration des connexions au matériel du réseau par l’API JSON de ce logiciel de commande de trains miniatures, un redémarrage sur demande, et un serveur web qui démarre toujours dans JMRI sans écran.",
+    },
+    pulls: [pull("JMRI/JMRI", 16063), pull("JMRI/JMRI", 16064)],
+  },
+  {
+    project: "calendrier",
+    repository: "Mubelotix/calendrier",
+    period: "2026",
+    summary: {
+      en: "Fixes to this Rust implementation of the French Republican calendar: Roman numeral years, which gave VIV for 9, the franciade number of a date, a CI workflow, and factual errors in the website FAQ.",
+      fr: "Des corrections de cette implémentation en Rust du calendrier républicain : les années en chiffres romains, qui donnaient VIV pour 9, le numéro de franciade d’une date, un workflow de CI, et des erreurs factuelles de la FAQ du site.",
+    },
+    pulls: [
+      pull("Mubelotix/calendrier", 9),
+      pull("Mubelotix/calendrier", 10),
+      pull("Mubelotix/calendrier", 15),
+      pull("Mubelotix/calendrier", 17),
+    ],
+  },
+  {
     project: "lettre",
     repository: "lettre/lettre",
     period: "2026",
