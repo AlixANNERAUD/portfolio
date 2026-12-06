@@ -185,7 +185,7 @@
     {
       "file": "fr/projects/dera.html",
       "lang": "fr",
-      "title": "dera.page : services étudiants auto-hébergés | Alix ANNERAUD",
+      "title": "dera.page : services étudiants de l’INSA | Alix ANNERAUD",
       "canonical": "https://alix.anneraud.fr/fr/projects/dera",
       "hreflang": {
         "en": "https://alix.anneraud.fr/projects/dera",
@@ -477,6 +477,20 @@
       "ogType": "article"
     },
     {
+      "file": "fr/projects/recto.html",
+      "lang": "fr",
+      "title": "recto : impression et numérisation auto-hébergées | Alix ANNERAUD",
+      "canonical": "https://alix.anneraud.fr/fr/projects/recto",
+      "hreflang": {
+        "en": "https://alix.anneraud.fr/projects/recto",
+        "fr": "https://alix.anneraud.fr/fr/projects/recto",
+        "x-default": "https://alix.anneraud.fr/projects/recto"
+      },
+      "robots": null,
+      "h1Count": 1,
+      "ogType": "article"
+    },
+    {
       "file": "fr/projects/robot-mouche.html",
       "lang": "fr",
       "title": "Robot mouche : un robot Raspberry Pi en C++ | Alix ANNERAUD",
@@ -661,7 +675,7 @@
     {
       "file": "projects/dera.html",
       "lang": "en",
-      "title": "dera.page: self-hosted student services | Alix ANNERAUD",
+      "title": "dera.page: shared services for INSA students | Alix ANNERAUD",
       "canonical": "https://alix.anneraud.fr/projects/dera",
       "hreflang": {
         "en": "https://alix.anneraud.fr/projects/dera",
@@ -843,7 +857,7 @@
     {
       "file": "projects/mini-train-store.html",
       "lang": "en",
-      "title": "Mini Train Store: Odoo shop and extension | Alix ANNERAUD",
+      "title": "Mini Train Store: Vendure shop and extension | Alix ANNERAUD",
       "canonical": "https://alix.anneraud.fr/projects/mini-train-store",
       "hreflang": {
         "en": "https://alix.anneraud.fr/projects/mini-train-store",
@@ -947,6 +961,20 @@
         "en": "https://alix.anneraud.fr/projects/odor-localization",
         "fr": "https://alix.anneraud.fr/fr/projects/odor-localization",
         "x-default": "https://alix.anneraud.fr/projects/odor-localization"
+      },
+      "robots": null,
+      "h1Count": 1,
+      "ogType": "article"
+    },
+    {
+      "file": "projects/recto.html",
+      "lang": "en",
+      "title": "recto: print and scan server in Rust | Alix ANNERAUD",
+      "canonical": "https://alix.anneraud.fr/projects/recto",
+      "hreflang": {
+        "en": "https://alix.anneraud.fr/projects/recto",
+        "fr": "https://alix.anneraud.fr/fr/projects/recto",
+        "x-default": "https://alix.anneraud.fr/projects/recto"
       },
       "robots": null,
       "h1Count": 1,
@@ -1058,6 +1086,7 @@
     "https://alix.anneraud.fr/fr/projects/nanoexpr",
     "https://alix.anneraud.fr/fr/projects/nanoglia",
     "https://alix.anneraud.fr/fr/projects/odor-localization",
+    "https://alix.anneraud.fr/fr/projects/recto",
     "https://alix.anneraud.fr/fr/projects/robot-mouche",
     "https://alix.anneraud.fr/fr/projects/tracs-2024",
     "https://alix.anneraud.fr/fr/projects/xila",
@@ -1089,6 +1118,7 @@
     "https://alix.anneraud.fr/projects/nanoexpr",
     "https://alix.anneraud.fr/projects/nanoglia",
     "https://alix.anneraud.fr/projects/odor-localization",
+    "https://alix.anneraud.fr/projects/recto",
     "https://alix.anneraud.fr/projects/robot-mouche",
     "https://alix.anneraud.fr/projects/tracs-2024",
     "https://alix.anneraud.fr/projects/xila",
