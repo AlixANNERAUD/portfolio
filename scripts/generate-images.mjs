@@ -7,6 +7,7 @@ import {
   color,
   fit,
   fonts,
+  ligaturePaths,
   monogramPath,
   text,
   tracking,
@@ -40,9 +41,16 @@ function overline(value, { lang, width, size = 30, ...options }) {
   });
 }
 
-/** Monogram "A" as a path element, see `monogramPath`. */
-const monogram = (size, fill, scale) =>
-  `<path fill="${fill}" d="${monogramPath(size, scale)}"/>`;
+/**
+ * The A∀ ligature as two path elements, see `ligaturePaths`: the A in the
+ * color `a`, the turned A (∀) on top of it in `turned`. `size` and `scale`
+ * fit the mark.
+ */
+function ligature(size, scale, { a, turned }) {
+  const mark = ligaturePaths(size, scale);
+  return `<path fill="${a}" d="${mark.a}"/>
+  <path fill="${turned}" d="${mark.turned}"/>`;
+}
 
 const W = 1200;
 const H = 630;
@@ -57,17 +65,16 @@ function socialCard(lang) {
   const width = W - 2 * M;
   const nameSize = fit(name, fonts.display, 132, width, tracking.display);
   const taglineSize = fit(tagline, fonts.displayItalic, 64, width, -0.01);
-  const tile = 56;
-  const top = M + 10; // overline baseline, level with the tile's center
+  const mark = 112; // width of the ligature
+  const top = M + 10; // overline baseline, level with the mark's center
   const rule = 470;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${color.bg}"/>
   <rect width="${W}" height="8" fill="${color.accent}"/>
-  <g transform="translate(${W - M - tile} ${top - 11 - tile / 2})">
-    <rect width="${tile}" height="${tile}" rx="12" fill="${color.accent}"/>
-    ${monogram(tile, color.bg)}
+  <g transform="translate(${W - M - mark} ${top - 11 - mark / 2})">
+    ${ligature(mark, 1, { a: color.text, turned: color.accent })}
   </g>
-  ${overline(t["meta.discipline"], { lang, x: M, y: top, width: width - tile - 40, fill: color.muted })}
+  ${overline(t["meta.discipline"], { lang, x: M, y: top, width: width - mark - 40, fill: color.muted })}
   ${text(name, { font: fonts.display, size: nameSize, x: M - 4, y: 320, fill: color.text, letterSpacing: tracking.display })}
   ${text(tagline, { font: fonts.displayItalic, size: taglineSize, x: M - 2, y: 320 + taglineSize * 1.45, fill: color.accent, letterSpacing: -0.01 })}
   <rect x="${M}" y="${rule}" width="${width}" height="1" fill="${color.border}"/>
@@ -78,7 +85,10 @@ function socialCard(lang) {
 }
 
 /**
- * Favicon tile. In browser tabs it is drawn at 16px, where the Newsreader
+ * Favicon tile. The favicons keep the single "A" and not the A∀ ligature of
+ * the card and the header: at 16px the two overlapping letters are
+ * illegible (tested), the ligature needs about 64px.
+ * In browser tabs the favicon is drawn at 16px, where the Newsreader
  * hairlines vanish: the glyph is smaller than on the card, leaving a pixel
  * of tile around it, and a stroke in the letter color thickens its stems.
  * With `dark`, the SVG switches to the dark-theme accent and background on
@@ -106,24 +116,33 @@ function favicon({ dark = false } = {}) {
 `;
 }
 
-/** Apple touch icon: opaque and square, iOS applies its own mask. */
+/**
+ * Apple touch icon: opaque and square, iOS applies its own mask. The
+ * ligature is drawn in the dark theme colors, at 64% of the width.
+ */
 function touchIcon() {
   const size = 180;
   return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
-  <rect width="${size}" height="${size}" fill="${color.accent}"/>
-  ${monogram(size, color.bg, 0.58)}
+  <rect width="${size}" height="${size}" fill="${color.bgDark}"/>
+  ${ligature(size, 0.64, { a: color.textDark, turned: color.accentDark })}
 </svg>
 `;
 }
 
 /**
- * The bare letter for the site header, which draws the tile in CSS with
- * the theme tokens: the glyph fills the box and takes the current color.
+ * The ligature for the site header. The viewBox is the box of the mark. The
+ * classes `ligature-a` and `ligature-turned` let the header style set the
+ * two colors from the theme tokens (see SiteHeader.astro); the fills here
+ * are the fallback when no style applies.
  */
-function headerMonogram() {
+function headerLigature() {
   const size = 64;
-  return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
-  <path fill="currentColor" d="${monogramPath(size, 0.62)}"/>
+  const mark = ligaturePaths(size, 1);
+  const n = (value) => String(Math.round(value * 100) / 100);
+  const top = (size - mark.height) / 2;
+  return `<svg viewBox="0 ${n(top)} ${size} ${n(mark.height)}" xmlns="http://www.w3.org/2000/svg">
+  <path class="ligature-a" fill="currentColor" d="${mark.a}"/>
+  <path class="ligature-turned" fill="currentColor" d="${mark.turned}"/>
 </svg>
 `;
 }
@@ -171,5 +190,5 @@ writeFileSync(
   ico([16, 32, 48].map((size) => ({ size, data: png(favicon(), size) }))),
 );
 writeFileSync(out("images/apple-touch-icon.png"), png(touchIcon(), 180));
-writeFileSync(resolve("src/assets/monogram.svg"), headerMonogram());
+writeFileSync(resolve("src/assets/monogram.svg"), headerLigature());
 console.log("Wrote the social cards and icons in public/ and src/assets/.");

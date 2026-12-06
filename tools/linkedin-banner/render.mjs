@@ -148,8 +148,10 @@ body { position: relative; background: var(--color-bg); color: var(--color-text)
 .rule { position: relative; width: 500px; height: 1px; margin-top: 30px; background: var(--color-border); }
 .rule::before { content: ""; position: absolute; left: 0; top: -1px; width: 56px; height: 3px; background: var(--color-accent); }
 .url { display: flex; align-items: center; gap: 14px; margin-top: 24px; font: 500 22px/1 "JetBrains Mono"; letter-spacing: 0.06em; text-transform: uppercase; }
-.monogram { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: var(--color-accent); color: var(--color-bg); }
-.monogram svg { width: 24px; height: 24px; }
+.monogram { display: flex; align-items: center; height: 36px; }
+.monogram svg { width: auto; height: 28px; }
+.monogram .ligature-a { fill: var(--color-text); }
+.monogram .ligature-turned { fill: var(--color-accent); }
 .tile, .pill { position: absolute; translate: -50% -50%; }
 .tile { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 11px; background: var(--cat); color: var(--color-on-category); font: 500 25px/1 "JetBrains Mono"; box-shadow: 0 1px 0 color-mix(in oklch, var(--color-text) 12%, transparent); }
 .tile.wide { font-size: 17px; }
