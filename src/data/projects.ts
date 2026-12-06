@@ -346,6 +346,26 @@ export const projects = [
     externalUrl: "https://github.com/AlixANNERAUD/lvgl_theme_shadcn",
   },
   {
+    id: "lvgl-rust",
+    title: "lvgl-rust",
+    description: {
+      en: "Safe no_std Rust bindings for LVGL 9, generated from your lv_conf.h, with no allocator, no lock and no dangling object, from ESP32 to WebAssembly.",
+      fr: "Des bindings Rust no_std sûrs pour LVGL 9, générés depuis votre lv_conf.h, sans allocateur, sans verrou et sans objet fantôme, d’ESP32 à WebAssembly.",
+    },
+    period: { start: "2024", end: "present" },
+    group: "library",
+    category: "embedded",
+    symbol: "Rs",
+    tags: ["Rust", "LVGL", "no_std", "UI"],
+    ranking: {
+      technicalDepth: 4.5,
+      originality: 3.6,
+      practicalImpact: 3.6,
+      evidence: 4.4,
+    },
+    externalUrl: "https://github.com/AlixANNERAUD/lvgl_rust",
+  },
+  {
     id: "nanoexpr",
     title: "nanoexpr",
     description: {
