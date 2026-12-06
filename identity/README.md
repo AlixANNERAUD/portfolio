@@ -38,7 +38,7 @@ Rules:
 
 ## Colors
 
-The colors are the theme tokens of the site (`src/styles/tokens.css`), in sRGB.
+The colors are the theme tokens of the site (`src/styles/tokens.css`), in sRGB. The board shows the first three rows only.
 
 | Name       | Light theme | Dark theme |
 | ---------- | ----------- | ---------- |

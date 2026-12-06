@@ -38,7 +38,7 @@ Règles :
 
 ## Couleurs
 
-Les couleurs sont les jetons de thème du site (`src/styles/tokens.css`), en sRGB.
+Les couleurs sont les jetons de thème du site (`src/styles/tokens.css`), en sRGB. La planche montre seulement les trois premières lignes.
 
 | Nom           | Thème clair | Thème sombre |
 | ------------- | ----------- | ------------ |
