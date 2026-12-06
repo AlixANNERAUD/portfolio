@@ -30,6 +30,8 @@ Le test de fumée facultatif dans le navigateur (Playwright) se trouve dans `too
 
 **Images :** les cartes sociales (`public/images/og-default.png`, `og-default.fr.png`), les favicons (`public/images/favicon.svg`, `public/favicon.ico`), l’icône Apple et le monogramme de l’en-tête (`src/assets/monogram.svg`) sont générés par `scripts/generate-images.mjs`. Lancer `npm run images` après avoir modifié `meta.homeTitle` ou `home.hero.discipline` dans `src/i18n/ui.ts`, un jeton de couleur ou une police, puis committer les fichiers régénérés. Le résultat ne dépend que des paquets de polices figés : il est identique sur toutes les machines.
 
+**Carte de visite :** `scripts/generate-business-card.mjs` (`npm run business-card`) écrit une carte de visite personnelle dans `business-card/` : `front.svg`, `back.svg` et `business-card.pdf` (page 1 : le recto, page 2 : le verso). La carte mesure 85 × 55 mm avec un fond perdu de 3 mm de chaque côté ; le PDF définit la TrimBox sur la carte. Le texte est converti en tracés : les fichiers n’embarquent aucune police. Les couleurs sont les valeurs sRGB des jetons du site : le PDF n’a pas de profil CMJN, l’imprimeur convertit les couleurs. Le verso porte un QR code vers le site. Ces fichiers ne sont pas déployés avec le site.
+
 ## Structure
 
 ```text
@@ -63,7 +65,8 @@ src/
                           formatage, disposition de l’accueil (home-orbit.ts)
   styles/                 tokens.css (jetons de design), styles de base, prose et animations
 public/                   Images (dont les logos auto-hébergés), CNAME, robots.txt
-scripts/                  Validation des sources, vérification du HTML compilé, instantané, tests unitaires
+scripts/                  Validation des sources, vérification du HTML compilé, instantané, tests unitaires, générateurs d’images
+business-card/            Carte de visite générée (SVG et PDF d’impression), non déployée
 tools/browser-checks/     Test de fumée Playwright
 ```
 

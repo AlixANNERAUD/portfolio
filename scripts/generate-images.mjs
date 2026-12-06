@@ -1,114 +1,27 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
-import opentype from "opentype.js";
 import { site } from "../src/data/site.ts";
 import { ui } from "../src/i18n/ui.ts";
+import {
+  color,
+  fit,
+  fonts,
+  monogramPath,
+  text,
+  tracking,
+} from "./text-paths.mjs";
 
 /**
  * Social card and icons, rendered from SVG templates with the site fonts.
  *
  *   npm run images
  *
- * Text is laid out with opentype.js (kerning included) and drawn as paths,
- * so the output depends on the pinned font files only, never on the fonts
- * installed on the machine; resvg then rasterizes the SVG. The SVGs and PNGs
- * are committed under public/images/: run this again after changing a
- * tagline in src/i18n/ui.ts, a color token or a font.
+ * Text is drawn as paths (see scripts/text-paths.mjs), then resvg
+ * rasterizes the SVG. The SVGs and PNGs are committed under public/images/:
+ * run this again after changing a tagline in src/i18n/ui.ts, a color token
+ * or a font.
  */
-
-const require = createRequire(import.meta.url);
-function font(file) {
-  const bytes = readFileSync(require.resolve("@fontsource/" + file));
-  return opentype.parse(
-    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
-  );
-}
-const fonts = {
-  display: font("newsreader/files/newsreader-latin-500-normal.woff"),
-  displayItalic: font("newsreader/files/newsreader-latin-400-italic.woff"),
-  monogram: font("newsreader/files/newsreader-latin-700-normal.woff"),
-  mono: font("jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff"),
-};
-
-/** sRGB equivalents of the light-theme tokens in src/styles/tokens.css. */
-const color = {
-  bg: "#fdfdff", // --color-bg
-  surface: "#f5f7fb", // --color-surface
-  text: "#1e2f41", // --color-text
-  muted: "#4d5969", // --color-text-muted
-  subtle: "#626975", // --color-text-subtle
-  border: "#dbdee5", // --color-border
-  accent: "#334fb8", // --color-accent
-  accentDark: "#a1b1ff", // --color-accent, dark theme
-  bgDark: "#1a1a1e", // --color-bg, dark theme
-};
-
-/**
- * Tracking in em. Display matches --tracking-display in tokens.css; the
- * overline is tighter than --tracking-overline, since the card is mostly
- * seen as a thumbnail about a third of its size, where wide tracking
- * breaks the words apart.
- */
-const tracking = { display: -0.035, overline: 0.08 };
-
-/**
- * One line of text as an SVG path. `x` is the left edge, or the right edge
- * with `anchor: "end"`; `y` is the baseline. The last glyph carries no
- * tracking, so right-aligned text ends exactly at `x`.
- */
-function text(
-  value,
-  { font, size, x, y, fill, letterSpacing = 0, anchor = "start" },
-) {
-  const options = { kerning: true, letterSpacing };
-  const width = measure(value, font, size, letterSpacing);
-  const left = anchor === "end" ? x - width : x;
-  const path = font.getPath(value, left, y, size, options);
-  return `<path fill="${fill}" d="${pathData(path)}"/>`;
-}
-
-/**
- * SVG path data from opentype.js commands. Path#toPathData is not used: its
- * number formatting emits "NaN" for some coordinates in opentype.js 2.0.0.
- */
-function pathData(path) {
-  const n = (value) => String(Math.round(value * 100) / 100);
-  return path.commands
-    .map((c) => {
-      if (c.type === "Z") return "Z";
-      if (c.type === "Q") return `Q${n(c.x1)} ${n(c.y1)} ${n(c.x)} ${n(c.y)}`;
-      if (c.type === "C") {
-        return `C${n(c.x1)} ${n(c.y1)} ${n(c.x2)} ${n(c.y2)} ${n(c.x)} ${n(c.y)}`;
-      }
-      return `${c.type}${n(c.x)} ${n(c.y)}`;
-    })
-    .join("");
-}
-
-function measure(value, font, size, letterSpacing = 0) {
-  const end = font.forEachGlyph(
-    value,
-    0,
-    0,
-    size,
-    {
-      kerning: true,
-      letterSpacing,
-    },
-    () => {},
-  );
-  return end - letterSpacing * size;
-}
-
-/** Largest size up to `max` at which `value` fits in `width`. */
-function fit(value, font, max, width, letterSpacing = 0) {
-  return Math.min(
-    max,
-    (max * width) / measure(value, font, max, letterSpacing),
-  );
-}
 
 /**
  * Overline: uppercase JetBrains Mono, 30px by default (10px in a 400px
@@ -127,23 +40,7 @@ function overline(value, { lang, width, size = 30, ...options }) {
   });
 }
 
-/**
- * Monogram "A" centered in a square of side `size` at the origin. `scale`
- * is the glyph height over `size`; `attributes` go on the path (a fill, or
- * a class and a stroke that thickens the strokes at small sizes).
- */
-function monogramPath(size, scale = 0.72) {
-  const glyph = fonts.monogram.charToGlyph("A");
-  const box = glyph.getBoundingBox();
-  const em = fonts.monogram.unitsPerEm;
-  const fontSize = (size * scale * em) / (box.y2 - box.y1);
-  const k = fontSize / em;
-  const x = (size - (box.x2 - box.x1) * k) / 2 - box.x1 * k;
-  // Font units point up: the glyph top sits at baseline - y2 * k.
-  const baseline = (size - (box.y2 - box.y1) * k) / 2 + box.y2 * k;
-  return pathData(glyph.getPath(x, baseline, fontSize));
-}
-
+/** Monogram "A" as a path element, see `monogramPath`. */
 const monogram = (size, fill, scale) =>
   `<path fill="${fill}" d="${monogramPath(size, scale)}"/>`;
 
