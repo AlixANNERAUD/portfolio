@@ -129,8 +129,10 @@ export function monogramPath(size, scale = 0.72) {
 
 /**
  * Fraction of the glyph width by which the turned letter is shifted right of
- * the first one. At 0.48 the two letters share their middle stroke: the legs
- * of the A and of the turned A cross, and the crossbars line up.
+ * the first one. The thick right leg of the A and the thick left leg of the
+ * turned A have the same slope. At about 0.29 they coincide; at 0.48 they
+ * overlap in part, so the middle stroke shows a band of each color. The
+ * owner chose 0.48 for that two-color band.
  */
 const LIGATURE_SHIFT = 0.48;
 
