@@ -82,6 +82,11 @@ const en = {
   "notFound.description": "The requested portfolio page could not be found.",
   "notFound.body": "The page you requested does not exist.",
   "notFound.back": "Back to homepage",
+  "flag.title": "Flag verification",
+  "flag.description":
+    "Flag verification for the capture the flag easter egg on the business card of Alix ANNERAUD. A click plays the reward video.",
+  "flag.claim": "Claim your reward",
+  "flag.player": "Your reward",
   "period.ongoing": "{start}–present",
   "period.range": "{start}–{end}",
   "count.project.one": "{count} project",
@@ -292,6 +297,11 @@ const fr: Record<UIKey, string> = {
   "notFound.description": "La page demandée est introuvable.",
   "notFound.body": "Cette page n’existe pas.",
   "notFound.back": "Retour à l’accueil",
+  "flag.title": "Vérification du flag",
+  "flag.description":
+    "Vérification du flag de l’easter egg capture the flag sur la carte de visite d’Alix ANNERAUD. Un clic lance la vidéo de récompense.",
+  "flag.claim": "Réclamer la récompense",
+  "flag.player": "Votre récompense",
   "period.ongoing": "Depuis {start}",
   "period.range": "{start}–{end}",
   "count.project.one": "{count} projet",

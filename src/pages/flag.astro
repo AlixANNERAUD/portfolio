@@ -1,0 +1,231 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localizePath } from "../i18n/locales.ts";
+import { useTranslations } from "../i18n/ui.ts";
+
+/**
+ * Easter egg page. The back of the business card
+ * (scripts/generate-business-card.mjs) shows the base64 of
+ * "alix.anneraud.fr/flag". This page adds a fake flag to its URL,
+ * "verifies" it in a fake terminal, then plays "Never Gonna Give You Up".
+ *
+ * - The video is the official upload, embedded from youtube-nocookie.com.
+ *   The player loads only after a click or Enter, so YouTube receives
+ *   nothing before that, and the browser allows the sound because the
+ *   visitor started it.
+ * - Without JavaScript, the full log shows and the button is a plain link
+ *   to the video on YouTube.
+ * - With reduced motion, the log shows at once and the flag does not wave.
+ * - English only, outside the sitemap and not indexed, like the 404 page.
+ */
+const t = useTranslations("en");
+const VIDEO = "dQw4w9WgXcQ";
+const WATCH = `https://www.youtube.com/watch?v=${VIDEO}`;
+const EMBED = `https://www.youtube-nocookie.com/embed/${VIDEO}?autoplay=1`;
+/** The fake flag. The card does not show it, to stay short to type. */
+const FLAG = "flag{f1n3_pr1nt}";
+
+const log = [
+  ["$ ./verify-flag", ""],
+  ["reading flag from URL ...... ", FLAG],
+  ["checking format ............ ", "ok"],
+  ["checking signature ......... ", "ok"],
+  ["checking scoreboard ........ ", "ok"],
+  ["", ""],
+  ["ACCESS GRANTED. +500 points.", ""],
+];
+---
+
+<BaseLayout
+  lang="en"
+  path="/flag"
+  localeHref={localizePath("/", "fr")}
+  title={t("flag.title")}
+  description={t("flag.description")}
+  noindex
+>
+  <section class="flag container" aria-labelledby="flag-title">
+    <h1 id="flag-title" class="visually-hidden">
+      {t("flag.title")}
+    </h1>
+    <div class="flag-terminal">
+      <pre class="flag-art" aria-hidden="true" data-flag-art></pre>
+      <ol class="flag-log" data-flag-log>
+        {log.map(([label, value]) => (
+          <li>
+            <samp>
+              {label}
+              {value && (
+                <span
+                  class="flag-value"
+                  data-flag-value={value === FLAG ? "" : undefined}
+                >
+                  {value}
+                </span>
+              )}
+            </samp>
+          </li>
+        ))}
+      </ol>
+      <p class="flag-action" data-flag-action>
+        <a
+          class="button-link button-link--primary"
+          href={WATCH}
+          data-flag-claim
+          data-embed={EMBED}
+          data-title={t("flag.player")}
+        >
+          {t("flag.claim")}
+        </a>
+        {/* Shown by the script, which handles the key. */}
+        <kbd class="flag-hint" data-flag-hint hidden>
+          Enter
+        </kbd>
+      </p>
+      <div class="flag-player" data-flag-player hidden></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const FLAG = "flag{f1n3_pr1nt}";
+  const MAX_LENGTH = 64;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The flag in the address bar: the one in the URL, or the fake one. The
+  // braces stay raw, so the bar shows flag{...} and not %7B...%7D.
+  const given = new URLSearchParams(location.search).get("f");
+  const flag = (given || FLAG).slice(0, MAX_LENGTH);
+  if (!given) {
+    history.replaceState(null, "", `${location.pathname}?f=${FLAG}`);
+  }
+  const value = document.querySelector<HTMLElement>("[data-flag-value]");
+  if (value) value.textContent = flag;
+
+  // A small waving flag: the cloth shifts by one column per frame.
+  const art = document.querySelector<HTMLElement>("[data-flag-art]");
+  const cloth = ["~^~^~^~^~^~^~^", "^~^~^~^~^~^~^~"];
+  const frame = (n: number) =>
+    [
+      ` |${cloth[n % 2]}|`,
+      ` |    PWNED     |`,
+      ` |${cloth[(n + 1) % 2]}|`,
+      " |",
+      " |",
+      "_|_",
+    ].join("\n");
+  if (art) {
+    let n = 0;
+    art.textContent = frame(n);
+    if (!reduced) setInterval(() => (art.textContent = frame(++n)), 400);
+  }
+
+  // The log prints one line at a time, then the button shows.
+  const lines = [
+    ...document.querySelectorAll<HTMLElement>("[data-flag-log] li"),
+  ];
+  const action = document.querySelector<HTMLElement>("[data-flag-action]");
+  if (!reduced && action) {
+    for (const line of lines) line.hidden = true;
+    action.hidden = true;
+    lines.forEach((line, index) =>
+      setTimeout(() => (line.hidden = false), 350 * (index + 1)),
+    );
+    setTimeout(() => (action.hidden = false), 350 * (lines.length + 1));
+  }
+
+  // The click starts the player: the sound may play, since the visitor
+  // asked for it.
+  const claim = document.querySelector<HTMLAnchorElement>("[data-flag-claim]");
+  const hint = document.querySelector<HTMLElement>("[data-flag-hint]");
+  if (hint) hint.hidden = false;
+  const player = document.querySelector<HTMLElement>("[data-flag-player]");
+  claim?.addEventListener("click", (event) => {
+    if (!player || !action) return;
+    event.preventDefault();
+    const iframe = document.createElement("iframe");
+    iframe.src = claim.dataset.embed ?? "";
+    iframe.title = claim.dataset.title ?? "";
+    iframe.allow =
+      "autoplay; encrypted-media; picture-in-picture; fullscreen; web-share";
+    iframe.allowFullscreen = true;
+    // YouTube refuses to play an embed that sends no referrer.
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    player.replaceChildren(iframe);
+    player.hidden = false;
+    action.hidden = true;
+    iframe.focus();
+  });
+  // Enter claims the reward when no control has the focus.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !action || action.hidden) return;
+    if (document.activeElement && document.activeElement !== document.body) {
+      return;
+    }
+    event.preventDefault();
+    claim?.click();
+  });
+</script>
+
+<style>
+  .flag {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .flag-terminal {
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: var(--space-m);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+  .flag-art {
+    margin: 0 0 var(--space-s);
+    color: var(--color-accent);
+  }
+  /* Without JavaScript the art stays empty: it is decoration only. */
+  .flag-art:empty {
+    display: none;
+  }
+  .flag-log {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .flag-log li {
+    min-height: 1.6em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .flag-log samp {
+    font-family: inherit;
+  }
+  .flag-value {
+    color: var(--color-accent);
+  }
+  .flag-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin: var(--space-m) 0 0;
+  }
+  .flag-hint {
+    color: var(--color-text-subtle);
+    font-family: inherit;
+  }
+  .flag-player iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-top: var(--space-m);
+    border: 0;
+    border-radius: var(--radius-m);
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>

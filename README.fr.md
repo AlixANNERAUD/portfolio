@@ -41,6 +41,7 @@ src/
     [...lang]/            Chaque page une seule fois, générée pour / (anglais) et /fr/ (français) :
                           index, projects, experiences, about, legal-notice, projects/[slug]
     404.astro
+    flag.astro            Easter egg de la carte de visite (faux contrôle de flag, puis une vidéo), non indexé
     llms.txt.ts           /llms.txt, index Markdown de toutes les pages pour les modèles de langage
     .well-known/          security.txt (contact, renouvelé à chaque build)
   layouts/

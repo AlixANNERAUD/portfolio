@@ -33,6 +33,7 @@ Pour mesurer l’intérêt des projets présentés, le site charge **Umami**, un
 ### Contenus tiers
 
 - La démonstration interactive de Xila est servie depuis `platforms.xila.dev` et ne se charge qu’après un clic pour la lancer.
+- La vidéo de récompense de la page `/flag`, un easter egg de la carte de visite, est servie par YouTube depuis `youtube-nocookie.com` et ne se charge qu’après un clic pour la lancer.
 
 ## 4. Propriété intellectuelle
 

@@ -41,6 +41,7 @@ src/
     [...lang]/            Every page once, generated for / (English) and /fr/ (French):
                           index, projects, experiences, about, legal-notice, projects/[slug]
     404.astro
+    flag.astro            Business card easter egg (fake flag check, then a video), not indexed
     llms.txt.ts           /llms.txt, a Markdown index of every page for language models
     .well-known/          security.txt (contact, renewed on each build)
   layouts/

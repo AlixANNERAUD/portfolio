@@ -43,6 +43,20 @@
       "ogType": "website"
     },
     {
+      "file": "flag.html",
+      "lang": "en",
+      "title": "Flag verification | Alix ANNERAUD",
+      "canonical": null,
+      "hreflang": {
+        "en": null,
+        "fr": null,
+        "x-default": null
+      },
+      "robots": "noindex",
+      "h1Count": 1,
+      "ogType": "website"
+    },
+    {
       "file": "fr/about.html",
       "lang": "fr",
       "title": "À propos : compétences, langues et contact | Alix ANNERAUD",

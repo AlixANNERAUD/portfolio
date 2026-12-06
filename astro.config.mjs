@@ -13,6 +13,8 @@ const frenchHome = (url) => (url === `${site}/fr` ? `${site}/fr/` : url);
 // Only the root 404 page, never a page whose slug merely contains "404".
 const isNotFoundPage = (url) =>
   /^\/404(\.html)?\/?$/.test(new URL(url).pathname);
+// The business card easter egg (src/pages/flag.astro), not indexed.
+const isFlagPage = (url) => /^\/flag(\.html)?\/?$/.test(new URL(url).pathname);
 
 export default defineConfig({
   site,
@@ -48,7 +50,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       i18n: { defaultLocale: "en", locales: { en: "en", fr: "fr" } },
-      filter: (page) => !isNotFoundPage(page),
+      filter: (page) => !isNotFoundPage(page) && !isFlagPage(page),
       // Mirror the page <head>: en and fr alternates plus x-default (English),
       // and date each page from Git (src/lib/sitemap-lastmod.mjs).
       serialize: (item) => {
