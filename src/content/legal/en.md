@@ -44,7 +44,7 @@ Texts and project images belong to Alix ANNERAUD, except where credits are given
 
 ## 5. Logo credits
 
-Logos in the experience timeline identify the organizations concerned and **do not imply any partnership or endorsement**. Trademarks remain the property of their respective owners. If a logo fails to load, the organization's initials are shown instead.
+Logos in the experience timeline and the event logos on the competition projects identify the organizations and events concerned and **do not imply any partnership or endorsement**. Trademarks remain the property of their respective owners. If a logo fails to load, the organization's initials are shown instead.
 
 Copies hosted on this website, taken from Wikimedia Commons:
 
@@ -67,3 +67,9 @@ Project symbols, hosted on this website:
 - **Xila**: [xila-symbol-white.svg](https://github.com/xila-project/brand/blob/main/assets/symbol/xila-symbol-white.svg), from the official [Xila visual identity](https://github.com/xila-project/brand), logo design by [Martin Legand](https://www.behance.net/martinlegand), licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); unmodified.
 - **Mini Train Store**: [minitrainstore-favicon.svg](https://github.com/MiniTrainStore/identite/blob/main/ressources/logo/minitrainstore-favicon.svg), the icon framed on the front of the train, from the [Mini Train Store visual identity](https://github.com/MiniTrainStore/identite), all rights reserved; unmodified.
 - **nanobom**: [favicon.svg](https://github.com/AlixANNERAUD/nanobom/blob/main/public/favicon.svg), the icon of the [nanobom](https://github.com/AlixANNERAUD/nanobom) web interface, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); unmodified.
+
+Event logos of the competition projects, hosted on this website, taken from the organizers' own websites:
+
+- **Jeanne d'Hack CTF**: [original logo file](https://www.jeanne-hack-ctf.org/images/logo-dark.svg), the variant for dark backgrounds, unmodified, [event website](https://www.jeanne-hack-ctf.org/). One file serves the 2025 and 2026 editions.
+- **Cod'INSA**: [original logo file](https://codinsa.org/imgs/logo.png), resized, padded to a square and converted to WebP, [event website](https://codinsa.org/).
+- **TRACS**: [original logo file](https://tracs.viarezo.fr/static/favicon/favicon.svg), unmodified, [event website](https://tracs.viarezo.fr/).
