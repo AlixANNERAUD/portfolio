@@ -526,6 +526,34 @@ for (const [file, canonicalPath, translationPath] of cases) {
   }
 }
 
+// The business card easter egg (src/pages/flag.astro): not indexed, with
+// no canonical URL, and a plain link to the video when JavaScript is off.
+{
+  const html = read("flag.html");
+  if (html) {
+    const root = parse(html);
+    const head = root.querySelector("head");
+    if (
+      head?.querySelector('meta[name="robots"]')?.getAttribute("content") !==
+      "noindex"
+    ) {
+      failed.push('flag.html: expected <meta name="robots" content="noindex">');
+    }
+    if (head?.querySelector('link[rel="canonical"]')) {
+      failed.push("flag.html: must not declare a canonical URL");
+    }
+    if (
+      !root.querySelector(
+        'a[href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"]',
+      )
+    ) {
+      failed.push("flag.html: expected a link to the video");
+    }
+    const listed = read("sitemap-0.xml").includes(site + "/flag<");
+    if (listed) failed.push("sitemap: lists the flag page");
+  }
+}
+
 // Every sitemap URL is a page canonical with en/fr alternates equal to the
 // page hreflang links, and every indexable page is listed exactly once.
 {

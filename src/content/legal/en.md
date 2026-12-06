@@ -33,6 +33,7 @@ To measure interest in the projects shown, the site loads **Umami**, an open-sou
 ### Third-party content
 
 - The interactive Xila demonstration is served from `platforms.xila.dev` and only loads after you click to start it.
+- The reward video of the `/flag` page, an easter egg of the business card, is served by YouTube from `youtube-nocookie.com` and only loads after you click to play it.
 
 ## 4. Intellectual property
 
