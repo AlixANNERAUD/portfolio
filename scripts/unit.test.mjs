@@ -9,6 +9,7 @@ import {
   localizePath,
   toParam,
 } from "../src/i18n/locales.ts";
+import { ligaturePaths } from "./text-paths.mjs";
 import { ui, useTranslations } from "../src/i18n/ui.ts";
 import { site } from "../src/data/site.ts";
 import { localize } from "../src/data/types.ts";
@@ -535,4 +536,32 @@ test("templateParts splits a template around its placeholders", () => {
       { text: "." },
     ],
   );
+});
+
+test("ligaturePaths: the mark is centred in the square, two letters", () => {
+  const size = 180;
+  const scale = 0.64;
+  const mark = ligaturePaths(size, scale);
+  assert.ok(Math.abs(mark.width - scale * size) < 1e-9);
+  assert.ok(mark.height < mark.width);
+  const numbers = (data) => data.match(/-?\d+(\.\d+)?/g).map(Number);
+  const xs = [];
+  const ys = [];
+  for (const data of [mark.a, mark.turned]) {
+    const values = numbers(data);
+    for (let i = 0; i < values.length; i += 2) {
+      xs.push(values[i]);
+      ys.push(values[i + 1]);
+    }
+  }
+  const middle = (values) => (Math.min(...values) + Math.max(...values)) / 2;
+  assert.ok(Math.abs(middle(xs) - size / 2) < 0.1);
+  assert.ok(Math.abs(middle(ys) - size / 2) < 0.1);
+  assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - mark.width) < 0.1);
+  assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - mark.height) < 0.1);
+  // The turned letter is the A rotated about its own centre: its crossbar
+  // stays level with the crossbar of the first letter.
+  assert.notEqual(mark.a, mark.turned);
+  assert.equal(mark.a.match(/Z/g).length, 2);
+  assert.equal(mark.turned.match(/Z/g).length, 2);
 });
