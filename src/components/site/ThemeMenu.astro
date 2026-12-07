@@ -39,7 +39,8 @@ const options = [
     aria-label={t("theme.current", { choice: t("theme.auto") })}
     data-name={t("theme.current")}
   >
-    {options.map(({ value, icon: Icon }) => (
+    {/* The button shows the scheme on screen, the menu the choice. */}
+    {options.slice(1).map(({ value, icon: Icon }) => (
       <span class="theme-menu-icon" data-theme-icon={value} aria-hidden="true">
         <Icon size={20} stroke-width={1.75} />
       </span>
@@ -225,15 +226,28 @@ const options = [
     visibility: hidden;
   }
 
-  /* The button shows the icon of the current choice only. */
+  /*
+   * The button shows the scheme on screen: a sun in light, a moon in dark.
+   * With Auto, the device's setting picks it. A screen icon for Auto did not
+   * read as a theme switch; the menu still marks Auto with it.
+   */
   .theme-menu-icon {
     display: none;
   }
 
-  .theme-menu[data-choice="auto"] [data-theme-icon="auto"],
   .theme-menu[data-choice="light"] [data-theme-icon="light"],
-  .theme-menu[data-choice="dark"] [data-theme-icon="dark"] {
+  .theme-menu[data-choice="dark"] [data-theme-icon="dark"],
+  .theme-menu[data-choice="auto"] [data-theme-icon="light"] {
     display: inline-flex;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .theme-menu[data-choice="auto"] [data-theme-icon="light"] {
+      display: none;
+    }
+    .theme-menu[data-choice="auto"] [data-theme-icon="dark"] {
+      display: inline-flex;
+    }
   }
 
   .theme-menu-button[aria-expanded="true"] {
