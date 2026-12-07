@@ -1377,7 +1377,10 @@ for (const [engineName, engine] of [
         };
         const expectChoice = (actual, choice, label) => {
           assert.equal(actual.checked, choice, path + " " + label + " checked");
-          assert.equal(actual.icon, choice, path + " " + label + " icon");
+          // The button shows the scheme on screen: with Auto, the system's.
+          const shown =
+            choice === "auto" ? (actual.dark ? "dark" : "light") : choice;
+          assert.equal(actual.icon, shown, path + " " + label + " icon");
           assert.equal(
             actual.name,
             names.label + names[choice],
