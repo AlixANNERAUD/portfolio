@@ -113,22 +113,6 @@ export function fit(value, font, max, width, letterSpacing = 0) {
 }
 
 /**
- * Path data of the monogram "A" centered in a square of side `size` at the
- * origin. `scale` is the glyph height over `size`.
- */
-export function monogramPath(size, scale = 0.72) {
-  const glyph = fonts.monogram.charToGlyph("A");
-  const box = glyph.getBoundingBox();
-  const em = fonts.monogram.unitsPerEm;
-  const fontSize = (size * scale * em) / (box.y2 - box.y1);
-  const k = fontSize / em;
-  const x = (size - (box.x2 - box.x1) * k) / 2 - box.x1 * k;
-  // Font units point up: the glyph top sits at baseline - y2 * k.
-  const baseline = (size - (box.y2 - box.y1) * k) / 2 + box.y2 * k;
-  return pathData(glyph.getPath(x, baseline, fontSize));
-}
-
-/**
  * Fraction of the glyph width by which the turned letter is shifted right of
  * the first one. The thick right leg of the A and the thick left leg of the
  * turned A have the same slope. At about 0.29 they coincide; at 0.48 they
@@ -246,9 +230,6 @@ function alignedOutline() {
  * `scale * size`, its height follows from the proportions (about 0.575 of the
  * width). Returns the two path data strings, and the width and height of
  * the mark in the units of `size`.
- *
- * It is not used for the favicons: at 16 pixels the ligature is illegible,
- * they keep the single "A" (see monogramPath).
  */
 export function ligaturePaths(size, scale = 0.64) {
   const { commands, box } = alignedOutline();

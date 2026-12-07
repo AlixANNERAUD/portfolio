@@ -1,12 +1,17 @@
 <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
   <style>
-    .tile { fill: #334fb8; }
-    .letter { fill: #fdfdff; stroke: #fdfdff; }
+    .tile { fill: #fdfdff; }
+    .a { fill: #1e2f41; stroke: #1e2f41; }
+    .turned { fill: #334fb8; stroke: #334fb8; }
     @media (prefers-color-scheme: dark) {
-      .tile { fill: #a1b1ff; }
-      .letter { fill: #1a1a1e; stroke: #1a1a1e; }
+      .tile { fill: #1a1a1e; }
+      .a { fill: #e3e4ea; stroke: #e3e4ea; }
+      .turned { fill: #a1b1ff; stroke: #a1b1ff; }
     }
   </style>
   <rect class="tile" width="64" height="64" rx="14"/>
-  <path class="letter" stroke-width="2.5" stroke-linejoin="round" d="M35.31 12.16L50.82 48.45L55.31 50.18L55.31 51.84L35.69 51.84L35.69 50.18L40.54 48.54L36.63 39.05L21.62 39.05L17.91 48.54L22.5 50.18L22.5 51.84L8.69 51.84L8.69 50.18L13.21 48.54L28.1 12.16L35.31 12.16M23.2 35.05L34.96 35.05L28.92 20.39L23.2 35.05"/>
+  <g stroke-width="2" stroke-linejoin="round">
+    <path class="a" d="M25.43 15.44L38.37 45.73L42.12 47.17L42.12 48.56L25.74 48.56L25.74 47.17L29.79 45.81L24.77 33.67L15.65 33.67L10.9 45.81L14.73 47.17L14.73 48.56L3.2 48.56L3.2 47.17L6.98 45.81L19.41 15.44L25.43 15.44ZM16.96 30.33L23.39 30.33L20.09 22.31L16.96 30.33Z"/>
+    <path class="turned" d="M38.57 48.56L25.63 18.27L21.88 16.83L21.88 15.44L38.26 15.44L38.26 16.83L34.21 18.19L39.23 30.33L48.35 30.33L53.1 18.19L49.27 16.83L49.27 15.44L60.8 15.44L60.8 16.83L57.02 18.19L44.59 48.56L38.57 48.56ZM47.04 33.67L40.61 33.67L43.91 41.69L47.04 33.67Z"/>
+  </g>
 </svg>

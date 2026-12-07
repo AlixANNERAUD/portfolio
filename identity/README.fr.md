@@ -32,7 +32,7 @@ Chaque SVG a un PNG à côté : 1024 pixels de large, 2048 pixels pour les logo
 Règles :
 
 - Gardez une marge libre d’au moins un dixième de la largeur du logo de chaque côté. Les fichiers du logo incluent cette marge.
-- N’utilisez pas la ligature sous 32 pixels ou 8 mm de large : elle devient illisible. Utilisez le « A » seul, comme les favicons (`public/images/favicon.svg`).
+- Sous 32 pixels ou 8 mm de large, la ligature perd ses traits fins. Pour une petite icône, utilisez le favicon (`public/images/favicon.svg`) : son logo remplit la tuile et a des traits plus épais.
 - Ne déformez pas, ne tournez pas, ne détourez pas et ne recolorez pas le logo. Utilisez seulement les variantes de couleur ci-dessus.
 - N’écartez pas les deux lettres et ne changez pas le décalage.
 

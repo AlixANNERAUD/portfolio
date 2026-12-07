@@ -32,7 +32,7 @@ Every SVG has a PNG beside it: 1024 pixels wide, 2048 pixels for the lockups. Th
 Rules:
 
 - Keep a clear space of at least one tenth of the logo width on each side. The logo files include this margin.
-- Do not use the ligature below 32 pixels or 8 mm wide: it becomes illegible. Use the single "A" instead, as the favicons do (`public/images/favicon.svg`).
+- Below 32 pixels or 8 mm wide, the ligature loses its thin strokes. For a small icon, use the favicon (`public/images/favicon.svg`): its mark fills the tile and has thicker strokes.
 - Do not stretch, rotate, outline or recolor the logo. Use only the color variants above.
 - Do not move the two letters apart or change the offset.
 

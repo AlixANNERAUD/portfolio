@@ -8,7 +8,6 @@ import {
   fit,
   fonts,
   ligaturePaths,
-  monogramPath,
   text,
   tracking,
 } from "./text-paths.mjs";
@@ -85,33 +84,37 @@ function socialCard(lang) {
 }
 
 /**
- * Favicon tile. The favicons keep the single "A" and not the A∀ ligature of
- * the card and the header: at 16px the two overlapping letters are
- * illegible (tested), the ligature needs about 64px.
- * In browser tabs the favicon is drawn at 16px, where the Newsreader
- * hairlines vanish: the glyph is smaller than on the card, leaving a pixel
- * of tile around it, and a stroke in the letter color thickens its stems.
- * With `dark`, the SVG switches to the dark-theme accent and background on
- * a dark browser theme (raster icons cannot, they keep the light colors).
+ * Favicon: the A∀ ligature on a rounded tile, in the light theme colors.
+ * The mark fills 90% of the tile, and a stroke in each letter's own color
+ * thickens the Newsreader hairlines, which vanish at small sizes. At 16px
+ * the ligature is coarse but keeps its shape; tabs on high-density screens
+ * draw the icon at 32px, where it reads clearly.
+ * With `dark`, the SVG switches to the dark theme colors on a dark browser
+ * theme (raster icons cannot, they keep the light colors).
  */
 function favicon({ dark = false } = {}) {
   const size = 64;
-  const letter = monogramPath(size, 0.62);
+  const mark = ligaturePaths(size, 0.9);
   return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
   <style>
-    .tile { fill: ${color.accent}; }
-    .letter { fill: ${color.bg}; stroke: ${color.bg}; }${
+    .tile { fill: ${color.bg}; }
+    .a { fill: ${color.text}; stroke: ${color.text}; }
+    .turned { fill: ${color.accent}; stroke: ${color.accent}; }${
       dark
         ? `
     @media (prefers-color-scheme: dark) {
-      .tile { fill: ${color.accentDark}; }
-      .letter { fill: ${color.bgDark}; stroke: ${color.bgDark}; }
+      .tile { fill: ${color.bgDark}; }
+      .a { fill: ${color.textDark}; stroke: ${color.textDark}; }
+      .turned { fill: ${color.accentDark}; stroke: ${color.accentDark}; }
     }`
         : ""
     }
   </style>
   <rect class="tile" width="${size}" height="${size}" rx="14"/>
-  <path class="letter" stroke-width="2.5" stroke-linejoin="round" d="${letter}"/>
+  <g stroke-width="2" stroke-linejoin="round">
+    <path class="a" d="${mark.a}"/>
+    <path class="turned" d="${mark.turned}"/>
+  </g>
 </svg>
 `;
 }
