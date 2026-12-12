@@ -20,7 +20,7 @@
     "identity": "node scripts/generate-business-card.mjs && node scripts/generate-identity.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/markdown-satteri": "^0.5.0",
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/sitemap": "^3.7.8",
     "@lucide/astro": "^1.91.0",
