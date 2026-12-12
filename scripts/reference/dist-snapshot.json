@@ -239,6 +239,20 @@
       "ogType": "article"
     },
     {
+      "file": "fr/projects/fronde.html",
+      "lang": "fr",
+      "title": "Fronde : serveur d’agent personnel auto-hébergé en Rust | Alix ANNERAUD",
+      "canonical": "https://alix.anneraud.fr/fr/projects/fronde",
+      "hreflang": {
+        "en": "https://alix.anneraud.fr/projects/fronde",
+        "fr": "https://alix.anneraud.fr/fr/projects/fronde",
+        "x-default": "https://alix.anneraud.fr/projects/fronde"
+      },
+      "robots": null,
+      "h1Count": 1,
+      "ogType": "article"
+    },
+    {
       "file": "fr/projects/getargs-derive.html",
       "lang": "fr",
       "title": "getargs-derive : ligne de commande no_std | Alix ANNERAUD",
@@ -757,6 +771,20 @@
       "ogType": "article"
     },
     {
+      "file": "projects/fronde.html",
+      "lang": "en",
+      "title": "Fronde: self-hosted personal agent server in Rust | Alix ANNERAUD",
+      "canonical": "https://alix.anneraud.fr/projects/fronde",
+      "hreflang": {
+        "en": "https://alix.anneraud.fr/projects/fronde",
+        "fr": "https://alix.anneraud.fr/fr/projects/fronde",
+        "x-default": "https://alix.anneraud.fr/projects/fronde"
+      },
+      "robots": null,
+      "h1Count": 1,
+      "ogType": "article"
+    },
+    {
       "file": "projects/getargs-derive.html",
       "lang": "en",
       "title": "getargs-derive: Clap-style CLI for no_std | Alix ANNERAUD",
@@ -1138,6 +1166,7 @@
     "https://alix.anneraud.fr/fr/projects/dera",
     "https://alix.anneraud.fr/fr/projects/embedded-i18n",
     "https://alix.anneraud.fr/fr/projects/eogm",
+    "https://alix.anneraud.fr/fr/projects/fronde",
     "https://alix.anneraud.fr/fr/projects/getargs-derive",
     "https://alix.anneraud.fr/fr/projects/huffman",
     "https://alix.anneraud.fr/fr/projects/infrastructure",
@@ -1172,6 +1201,7 @@
     "https://alix.anneraud.fr/projects/dera",
     "https://alix.anneraud.fr/projects/embedded-i18n",
     "https://alix.anneraud.fr/projects/eogm",
+    "https://alix.anneraud.fr/projects/fronde",
     "https://alix.anneraud.fr/projects/getargs-derive",
     "https://alix.anneraud.fr/projects/huffman",
     "https://alix.anneraud.fr/projects/infrastructure",
