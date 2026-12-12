@@ -29,8 +29,8 @@ export const contributions = [
     repository: "qberal/jellyfin-plugin-bloom",
     period: "2026",
     summary: {
-      en: "A setting in this Jellyfin plugin, which shares libraries between friends’ servers, that also plays the server’s own introduction video before its own movies and episodes, and drops the stale library item of a replaced video.",
-      fr: "Un réglage de ce plugin Jellyfin, qui partage des bibliothèques entre les serveurs d’amis, pour jouer aussi la vidéo d’introduction du serveur avant ses propres films et épisodes, et retirer l’ancien élément d’une vidéo remplacée.",
+      en: "A setting in this Jellyfin plugin for sharing libraries between friends’ servers: the server’s own introduction video also plays before its own movies and episodes, in apps with cinema mode. A replaced or removed video no longer leaves a stale library item.",
+      fr: "Un réglage de ce plugin Jellyfin de partage de bibliothèques entre serveurs d’amis : la vidéo d’introduction du serveur passe aussi avant ses propres films et épisodes, dans les applications qui gèrent le mode cinéma. Une vidéo remplacée ou retirée ne laisse plus d’ancien élément dans la bibliothèque.",
     },
     pulls: [pull("qberal/jellyfin-plugin-bloom", 45)],
   },
@@ -39,8 +39,8 @@ export const contributions = [
     repository: "vendurehq/vendure",
     period: "2026",
     summary: {
-      en: "A complete and corrected French translation of the dashboard of this headless commerce platform: 106 missing messages, 166 corrected ones, and a separate context for a label that needs two different words in French.",
-      fr: "Une traduction française complète et corrigée du tableau de bord de cette plateforme de commerce headless : 106 messages manquants, 166 messages corrigés, et un contexte distinct pour un libellé qui demande deux mots différents en français.",
+      en: "A complete and corrected French translation of the dashboard of this headless commerce platform: 106 missing messages, 166 corrected ones, and a separate message context for a label, so that French can use two different words.",
+      fr: "Une traduction française complète et corrigée du tableau de bord de cette plateforme de commerce headless : 106 messages manquants, 166 messages corrigés, et un contexte de message distinct pour un libellé, afin que le français puisse employer deux mots différents.",
     },
     pulls: [pull("vendurehq/vendure", 6285), pull("vendurehq/vendure", 6286)],
   },
