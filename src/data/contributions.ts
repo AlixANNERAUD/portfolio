@@ -25,6 +25,26 @@ const pull = (repository: string, number: number) => ({
 
 export const contributions = [
   {
+    project: "Bloom",
+    repository: "qberal/jellyfin-plugin-bloom",
+    period: "2026",
+    summary: {
+      en: "A setting in this Jellyfin plugin for sharing libraries between friends’ servers: the server’s own introduction video also plays before its own movies and episodes, in apps with cinema mode. A replaced or removed video no longer leaves a stale library item.",
+      fr: "Un réglage de ce plugin Jellyfin de partage de bibliothèques entre serveurs d’amis : la vidéo d’introduction du serveur passe aussi avant ses propres films et épisodes, dans les applications qui gèrent le mode cinéma. Une vidéo remplacée ou retirée ne laisse plus d’ancien élément dans la bibliothèque.",
+    },
+    pulls: [pull("qberal/jellyfin-plugin-bloom", 45)],
+  },
+  {
+    project: "Vendure",
+    repository: "vendurehq/vendure",
+    period: "2026",
+    summary: {
+      en: "A complete and corrected French translation of the dashboard of this headless commerce platform: 106 missing messages, 166 corrected ones, and a separate message context for a label, so that French can use two different words.",
+      fr: "Une traduction française complète et corrigée du tableau de bord de cette plateforme de commerce headless : 106 messages manquants, 166 messages corrigés, et un contexte de message distinct pour un libellé, afin que le français puisse employer deux mots différents.",
+    },
+    pulls: [pull("vendurehq/vendure", 6285), pull("vendurehq/vendure", 6286)],
+  },
+  {
     project: "JMRI",
     repository: "JMRI/JMRI",
     period: "2026",
