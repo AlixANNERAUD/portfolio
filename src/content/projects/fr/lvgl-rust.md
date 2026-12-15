@@ -9,7 +9,7 @@ description: "Bindings Rust no_std sûrs pour LVGL 9, générés depuis votre lv
 
 `lvgl-rust` permet à un programme Rust de construire une interface embarquée avec [LVGL](https://lvgl.io) 9, la bibliothèque graphique C pour microcontrôleurs, sans écrire `unsafe` à chaque appel. Il est `no_std` et n’alloue rien par défaut. Il cible les puces ESP32, STM32, RP2040 et nRF, les cœurs RISC-V, Linux embarqué, WebAssembly et les simulateurs de bureau. Les crates `lvgl-rust` et `lvgl-rust-sys` sont sur crates.io, sous licence MIT. La dernière version, 0.3.2, est construite pour LVGL 9.6.0. Le dépôt date de septembre 2024.
 
-LVGL est une bibliothèque C. Les objets sont des pointeurs bruts, supprimer un parent supprime ses enfants, et un gestionnaire d’événement qui supprime l’objet qu’il traite provoque un use-after-free. Une fine enveloppe Rust garde ces bogues derrière des méthodes d’apparence sûre. lvgl-rust est construit pour que le compilateur les exclue.
+Dans LVGL, supprimer un panneau libère aussi ses boutons. Que devient alors la poignée Rust qu’on avait gardée pour l’un d’eux ? Dans [Delete the panel, bury the button](https://blog.dera.page/posts/rust-c-ownership/) (DeraPage, en anglais), je pars d’un bogue rencontré dans Xila pour expliquer pourquoi `lvgl-rust` distingue les vues empruntées des poignées qu’on peut conserver.
 
 [Xila](/fr/projects/xila) l’utilise pour sa couche graphique, au moyen de sessions et de poignées. Le thème `lvgl_theme_shadcn` cible le même LVGL 9 et a ses propres bindings Rust.
 
