@@ -33,6 +33,8 @@ Monitoring runs on the VPS: **VictoriaMetrics** collects metrics from both Traef
 
 The repository lists more than forty services, including Nextcloud, Vaultwarden, Jellyfin, Home Assistant, Paperless-ngx, Matrix Synapse, Gitea and the Mini Train Store shop. It also hosts tools for my other projects, such as the Tolgee translation platform used by Xila.
 
+The Jellyfin server also has its own introduction video, [La Voûte de l’aube](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction). It lasts 8.5 seconds, in 1080p at 30 frames per second. A Blender scene feeds a custom renderer written in C++ on Embree. A Python script generates the soundtrack. The repository holds the editable scene and the render guide. The video plays before a film in the Jellyfin apps that support cinema mode. I upload it as the introduction of a library with the Bloom plugin. I added a setting to Bloom so that the video also plays before the films and episodes of the server itself ([pull request 45](https://github.com/qberal/jellyfin-plugin-bloom/pull/45)).
+
 ## Limitations
 
 Two deployment models coexist: some services run as TrueNAS Apps, others are deployed by Ansible, and the two do not share the same lifecycle. TrueNAS also manages its own users and SSH settings, so the playbooks can only check them there. Monitoring detects failures, but it does not replace testing restores.
@@ -42,3 +44,4 @@ Two deployment models coexist: some services run as TrueNAS Apps, others are dep
 - [Infrastructure repository](https://github.com/AlixANNERAUD/infrastructure)
 - [Repository structure](https://github.com/AlixANNERAUD/infrastructure#structure)
 - [Vigie monitoring stack](https://github.com/AlixANNERAUD/infrastructure/tree/main/services/vigie)
+- [Jellyfin introduction video](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction)

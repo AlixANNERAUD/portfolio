@@ -33,6 +33,8 @@ La supervision tourne sur le VPS : **VictoriaMetrics** collecte les métriques d
 
 Le dépôt recense plus de quarante services, dont Nextcloud, Vaultwarden, Jellyfin, Home Assistant, Paperless-ngx, Matrix Synapse, Gitea et la boutique Mini Train Store. L’infrastructure héberge aussi des outils pour mes autres projets, comme la plateforme de traduction Tolgee utilisée par Xila.
 
+Le serveur Jellyfin a aussi sa propre vidéo d’introduction, [La Voûte de l’aube](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction). Elle dure 8,5 secondes, en 1080p à 30 images par seconde. Une scène Blender alimente un moteur de rendu écrit en C++ avec Embree. Un script Python génère la bande-son. Le dépôt contient la scène modifiable et le guide de rendu. La vidéo passe avant un film dans les applications Jellyfin qui gèrent le mode cinéma. Je la téléverse comme introduction d’une bibliothèque avec le plugin Bloom. J’ai ajouté à Bloom un réglage pour que la vidéo passe aussi avant les films et les épisodes du serveur lui-même ([pull request 45](https://github.com/qberal/jellyfin-plugin-bloom/pull/45)).
+
 ## Limites
 
 Deux modes de déploiement coexistent : certains services tournent comme applications TrueNAS, d’autres sont déployés par Ansible, et leurs cycles de vie diffèrent. TrueNAS gère aussi lui-même ses utilisateurs et sa configuration SSH : les playbooks ne peuvent que les vérifier. La supervision détecte les pannes, mais ne remplace pas des tests de restauration.
@@ -42,3 +44,4 @@ Deux modes de déploiement coexistent : certains services tournent comme applica
 - [Dépôt Infrastructure](https://github.com/AlixANNERAUD/infrastructure)
 - [Structure du dépôt](https://github.com/AlixANNERAUD/infrastructure#structure)
 - [Pile de supervision Vigie](https://github.com/AlixANNERAUD/infrastructure/tree/main/services/vigie)
+- [Vidéo d’introduction Jellyfin](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction)
