@@ -25,14 +25,69 @@ const pull = (repository: string, number: number) => ({
 
 export const contributions = [
   {
+    project: "esp-idf-part",
+    repository: "esp-rs/esp-idf-part",
+    period: "2026",
+    summary: {
+      en: "Two panic fixes in this Rust crate for ESP32 partition tables: an empty or one-byte input now returns the normal parser error, and a table of more than 94 partitions, which does not fit the partition table area of ESP-IDF, returns an error when it is converted to binary.",
+      fr: "Deux corrections de panique dans cette crate Rust pour les tables de partitions de l’ESP32 : une entrée vide ou d’un octet renvoie maintenant l’erreur habituelle de l’analyseur, et une table de plus de 94 partitions, qui ne tient pas dans la zone de table de partitions d’ESP-IDF, renvoie une erreur à la conversion en binaire.",
+    },
+    pulls: [pull("esp-rs/esp-idf-part", 45)],
+  },
+  {
+    project: "espflash",
+    repository: "esp-rs/espflash",
+    period: "2026",
+    summary: {
+      en: "IdfBootloaderFormat::from_bytes in this ESP32 flashing tool: it builds the image to write from the contents of a partition table and a bootloader instead of their file paths, for tools that run in a browser without a file system. A bootloader file that cannot be read is now reported with its path.",
+      fr: "IdfBootloaderFormat::from_bytes dans cet outil de programmation de l’ESP32 : il construit l’image à écrire à partir du contenu d’une table de partitions et d’un chargeur d’amorçage plutôt que de leurs chemins de fichiers, pour les outils qui s’exécutent dans un navigateur sans système de fichiers. Un fichier de chargeur d’amorçage illisible est maintenant signalé avec son chemin.",
+    },
+    pulls: [pull("esp-rs/espflash", 1162)],
+  },
+  {
+    project: "mipidsi",
+    repository: "almindor/mipidsi",
+    period: "2026",
+    summary: {
+      en: "Raw pixel writes for this embedded Rust MIPI display driver: data already in the display’s native format, from a GUI library or a framebuffer, goes to the bus without per-pixel conversion. Pixel transfers that do not block let a renderer draw the next strip while the previous one is still being sent, for example by direct memory access.",
+      fr: "L’écriture de pixels bruts pour ce pilote d’écrans MIPI en Rust embarqué : les données déjà au format natif de l’écran, issues d’une bibliothèque graphique ou d’un tampon d’image, partent sur le bus sans conversion pixel par pixel. Des transferts de pixels non bloquants permettent à un moteur de rendu de dessiner la bande suivante pendant que la précédente est encore envoyée, par exemple par accès direct à la mémoire.",
+    },
+    pulls: [pull("almindor/mipidsi", 207), pull("almindor/mipidsi", 205)],
+  },
+  {
+    project: "wasmi",
+    repository: "wasmi-labs/wasmi",
+    period: "2026",
+    summary: {
+      en: "A benchmark of indirect calls into host functions, and tests that a host function that grows a memory does not leave a stale cache in the caller, for this WebAssembly interpreter in Rust.",
+      fr: "Un banc d’essai des appels indirects vers des fonctions de l’hôte, et des tests vérifiant qu’une fonction de l’hôte qui agrandit une mémoire ne laisse pas de cache périmé dans l’appelant, pour cet interpréteur WebAssembly en Rust.",
+    },
+    pulls: [pull("wasmi-labs/wasmi", 2145)],
+  },
+  {
+    project: "ESP-NN",
+    repository: "espressif/esp-nn",
+    period: "2026",
+    summary: {
+      en: "Fixes to the int8 softmax kernels of Espressif’s neural network library: signed shifts into the sign bit, which were undefined behavior in C, with unchanged outputs, and rows with a large sum of exponentials, which came out as 127 for every value and now give the rounded probability.",
+      fr: "Des corrections des noyaux softmax int8 de la bibliothèque de réseaux de neurones d’Espressif : les décalages signés vers le bit de signe, qui étaient un comportement indéfini en C, sans changer leurs résultats, et les lignes dont la somme des exponentielles est grande, qui donnaient 127 pour chaque valeur et donnent maintenant la probabilité arrondie.",
+    },
+    pulls: [pull("espressif/esp-nn", 59), pull("espressif/esp-nn", 55)],
+  },
+  {
     project: "Bloom",
     repository: "qberal/jellyfin-plugin-bloom",
     period: "2026",
     summary: {
-      en: "A setting in this Jellyfin plugin for sharing libraries between friends’ servers: the server’s own introduction video also plays before its own movies and episodes, in apps with cinema mode. A replaced or removed video no longer leaves a stale library item.",
-      fr: "Un réglage de ce plugin Jellyfin de partage de bibliothèques entre serveurs d’amis : la vidéo d’introduction du serveur passe aussi avant ses propres films et épisodes, dans les applications qui gèrent le mode cinéma. Une vidéo remplacée ou retirée ne laisse plus d’ancien élément dans la bibliothèque.",
+      en: "A setting in this Jellyfin plugin for sharing libraries between friends’ servers: the server’s own introduction video also plays before its own movies and episodes, in apps with cinema mode. A replaced or removed video no longer leaves a stale library item. The sync also indexes owned items once per run, file names stay the same when a friend renames their server, and the release workflow stops when the previous manifest cannot be fetched.",
+      fr: "Un réglage de ce plugin Jellyfin de partage de bibliothèques entre serveurs d’amis : la vidéo d’introduction du serveur passe aussi avant ses propres films et épisodes, dans les applications qui gèrent le mode cinéma. Une vidéo remplacée ou retirée ne laisse plus d’ancien élément dans la bibliothèque. La synchronisation indexe aussi les éléments possédés une seule fois par passage, les noms de fichiers restent les mêmes quand un ami renomme son serveur, et la publication s’arrête quand le manifeste précédent ne peut pas être téléchargé.",
     },
-    pulls: [pull("qberal/jellyfin-plugin-bloom", 45)],
+    pulls: [
+      pull("qberal/jellyfin-plugin-bloom", 45),
+      pull("qberal/jellyfin-plugin-bloom", 11),
+      pull("qberal/jellyfin-plugin-bloom", 15),
+      pull("qberal/jellyfin-plugin-bloom", 14),
+    ],
   },
   {
     project: "Vendure",
@@ -49,10 +104,28 @@ export const contributions = [
     repository: "JMRI/JMRI",
     period: "2026",
     summary: {
-      en: "Connections to the layout hardware configured through the JSON API of this model railroad control software, a restart on request, and a web server that always starts in JMRI without a display.",
-      fr: "La configuration des connexions au matériel du réseau par l’API JSON de ce logiciel de commande de trains miniatures, un redémarrage sur demande, et un serveur web qui démarre toujours dans JMRI sans écran.",
+      en: "Connections to the layout hardware configured through the JSON API of this model railroad control software, a restart on request, a web server that always starts in JMRI without a display, command line arguments that turn its permission system on or off, and a JSON request that lets a logged-in user change their own password.",
+      fr: "La configuration des connexions au matériel du réseau par l’API JSON de ce logiciel de commande de trains miniatures, un redémarrage sur demande, un serveur web qui démarre toujours dans JMRI sans écran, des arguments de ligne de commande qui activent ou désactivent son système de permissions, et une requête JSON qui permet à un utilisateur connecté de changer son propre mot de passe.",
     },
-    pulls: [pull("JMRI/JMRI", 16063), pull("JMRI/JMRI", 16064)],
+    pulls: [
+      pull("JMRI/JMRI", 16138),
+      pull("JMRI/JMRI", 16137),
+      pull("JMRI/JMRI", 16063),
+      pull("JMRI/JMRI", 16064),
+    ],
+  },
+  {
+    project: "CMSIS-NN",
+    repository: "ARM-software/CMSIS-NN",
+    period: "2026",
+    summary: {
+      en: "Two fixes to the 16-bit integer kernels of Arm’s neural network library for Cortex-M: a requantization step whose intermediate value wrapped around for large results, which saturated to the wrong side, and a 32-bit sum that could wrap around with weights of -128.",
+      fr: "Deux corrections des noyaux entiers 16 bits de la bibliothèque de réseaux de neurones d’Arm pour Cortex-M : une étape de requantification dont la valeur intermédiaire débordait pour les grands résultats, ce qui saturait du mauvais côté, et une somme 32 bits qui pouvait déborder avec des poids de -128.",
+    },
+    pulls: [
+      pull("ARM-software/CMSIS-NN", 274),
+      pull("ARM-software/CMSIS-NN", 267),
+    ],
   },
   {
     project: "calendrier",
@@ -68,6 +141,52 @@ export const contributions = [
       pull("Mubelotix/calendrier", 15),
       pull("Mubelotix/calendrier", 17),
     ],
+  },
+  {
+    project: "progress-bar",
+    repository: "Mubelotix/progress-bar",
+    period: "2026",
+    summary: {
+      en: "Support for no_std, with output to any writer such as a serial port, a clock the caller can provide and no allocation, support for the NO_COLOR convention, fixes to the estimated time left and to a panic on non-ASCII names, and a demo GIF recorded automatically for the README.",
+      fr: "La prise en charge de no_std, avec une sortie vers n’importe quel flux comme un port série, une horloge fournie par l’appelant et aucune allocation, la prise en charge de la convention NO_COLOR, des corrections du temps restant estimé et d’une panique sur les noms non ASCII, et un GIF de démonstration enregistré automatiquement pour le README.",
+    },
+    pulls: [
+      pull("Mubelotix/progress-bar", 18),
+      pull("Mubelotix/progress-bar", 19),
+      pull("Mubelotix/progress-bar", 17),
+      pull("Mubelotix/progress-bar", 16),
+      pull("Mubelotix/progress-bar", 15),
+    ],
+  },
+  {
+    project: "mdns-sd",
+    repository: "keepsimple1/mdns-sd",
+    period: "2026",
+    summary: {
+      en: "A security fix to this Rust mDNS library: a unicast query from outside the local network link is now ignored, so a spoofed query can no longer make the daemon send much larger answers to another address, as RFC 6762 section 5.5 asks.",
+      fr: "Une correction de sécurité de cette bibliothèque mDNS en Rust : une requête unicast venue de l’extérieur du lien réseau local est maintenant ignorée, si bien qu’une requête usurpée ne peut plus faire envoyer au démon des réponses bien plus grandes à une autre adresse, comme le demande la section 5.5 de la RFC 6762.",
+    },
+    pulls: [pull("keepsimple1/mdns-sd", 559)],
+  },
+  {
+    project: "portable-atomic",
+    repository: "taiki-e/portable-atomic",
+    period: "2026",
+    summary: {
+      en: "A fix to this Rust atomics crate: on ESP32 and ESP32-S3 without the critical-section feature, is_lock_free and is_always_lock_free report true again, so code that checks it at compile time builds again.",
+      fr: "Une correction de cette crate Rust d’opérations atomiques : sur ESP32 et ESP32-S3 sans la fonctionnalité critical-section, is_lock_free et is_always_lock_free renvoient de nouveau true, ce qui permet de nouveau la compilation du code qui le vérifie à la compilation.",
+    },
+    pulls: [pull("taiki-e/portable-atomic", 261)],
+  },
+  {
+    project: "corosensei",
+    repository: "Amanieu/corosensei",
+    period: "2026",
+    summary: {
+      en: "A fix to this Rust coroutine library on Arm: the floating-point registers d8-d15 are now saved and restored around a context switch on targets with a floating-point unit but without NEON, such as Cortex-M4F and Cortex-M7, so the values kept in them are no longer corrupted.",
+      fr: "Une correction de cette bibliothèque de coroutines en Rust sur Arm : les registres à virgule flottante d8-d15 sont maintenant sauvegardés et restaurés lors d’un changement de contexte sur les cibles dotées d’une unité de calcul en virgule flottante mais sans NEON, comme les Cortex-M4F et Cortex-M7, si bien que les valeurs qu’ils contiennent ne sont plus corrompues.",
+    },
+    pulls: [pull("Amanieu/corosensei", 80)],
   },
   {
     project: "lettre",
@@ -92,40 +211,6 @@ export const contributions = [
       pull("phip1611/tar-no-std", 73),
       pull("phip1611/tar-no-std", 74),
       pull("phip1611/tar-no-std", 72),
-    ],
-  },
-  {
-    project: "mipidsi",
-    repository: "almindor/mipidsi",
-    period: "2026",
-    summary: {
-      en: "Raw pixel writes for this embedded Rust MIPI display driver: data already in the display’s native format, from a GUI library or a framebuffer, goes to the bus without per-pixel conversion.",
-      fr: "L’écriture de pixels bruts pour ce pilote d’écrans MIPI en Rust embarqué : les données déjà au format natif de l’écran, issues d’une bibliothèque graphique ou d’un tampon d’image, partent sur le bus sans conversion pixel par pixel.",
-    },
-    pulls: [pull("almindor/mipidsi", 205)],
-  },
-  {
-    project: "ESP-NN",
-    repository: "espressif/esp-nn",
-    period: "2026",
-    summary: {
-      en: "A fix to the int8 softmax kernels of Espressif’s neural network library, whose signed shifts into the sign bit were undefined behavior in C, with unchanged outputs.",
-      fr: "Une correction des noyaux softmax int8 de la bibliothèque de réseaux de neurones d’Espressif, dont les décalages signés vers le bit de signe étaient un comportement indéfini en C, sans changer leurs résultats.",
-    },
-    pulls: [pull("espressif/esp-nn", 55)],
-  },
-  {
-    project: "progress-bar",
-    repository: "Mubelotix/progress-bar",
-    period: "2026",
-    summary: {
-      en: "Rendering without allocations and a clock the caller can provide, as first steps toward no_std, support for the NO_COLOR convention, and fixes to the estimated time left and to a panic on non-ASCII names.",
-      fr: "Un rendu sans allocation et une horloge fournie par l’appelant, premiers pas vers no_std, la prise en charge de la convention NO_COLOR, et des corrections du temps restant estimé et d’une panique sur les noms non ASCII.",
-    },
-    pulls: [
-      pull("Mubelotix/progress-bar", 17),
-      pull("Mubelotix/progress-bar", 16),
-      pull("Mubelotix/progress-bar", 15),
     ],
   },
   {
