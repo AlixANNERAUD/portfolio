@@ -45,6 +45,7 @@ const [firstName, lastName] = site.name.split(" ");
 const nodes = buildOrbitNodes(lang);
 const layout = layoutOrbit(nodes);
 const categories = orbitCategories(nodes);
+const compactCategories = orbitCategories(nodes.filter(visibleOnMobile));
 
 const position = (i: number) => {
   const p = layout[i];
@@ -116,6 +117,18 @@ const position = (i: number) => {
             {t(`category.${category}`)}
           </button>
         ))}
+      </div>
+      {/* Keep a direct link under the chips if the compact field omits a whole category. */}
+      <div class="orbit-results" aria-live="polite" aria-atomic="true">
+        {nodes.map(
+          (node) =>
+            node.kind === "project" &&
+            !compactCategories.includes(node.category) && (
+              <a href={node.href} data-cat={node.category} hidden>
+                {node.label}
+              </a>
+            ),
+        )}
       </div>
       <p class="orbit-hint" hidden>
         {t("home.orbit.hint")}
@@ -264,6 +277,7 @@ const position = (i: number) => {
     const caption = root.querySelector<HTMLElement>(".orbit-caption")!;
     const [capLabel, capText] = caption.children as unknown as HTMLElement[];
     const chips = root.querySelector<HTMLElement>(".orbit-chips")!;
+    const results = root.querySelector<HTMLElement>(".orbit-results")!;
     const SVG = "http://www.w3.org/2000/svg";
     const nodes: Node[] = [];
     const byId = new Map<string, Node>();
@@ -361,7 +375,10 @@ const position = (i: number) => {
       measureTiles();
       drawLines(false);
     };
-    new ResizeObserver(measure).observe(field);
+    const resize = new ResizeObserver(measure);
+    resize.observe(field);
+    // Revealing result links can move the field without changing its size.
+    resize.observe(results);
     // Web fonts change tile widths without resizing the field.
     document.fonts?.ready.then(measure);
     // The composition follows the width and hover (narrow and touch screens
@@ -681,6 +698,9 @@ const position = (i: number) => {
         chip.setAttribute("aria-pressed", String(chip === button));
       }
       filter = button.dataset.cat ?? "all";
+      for (const link of results.querySelectorAll("a")) {
+        link.hidden = link.dataset.cat !== filter;
+      }
       apply();
     });
   }
@@ -762,6 +782,7 @@ const position = (i: number) => {
     margin-top: var(--space-l);
   }
   .orbit-chips[hidden],
+  .orbit-results,
   .orbit-hint[hidden] {
     display: none;
   }
@@ -1240,6 +1261,19 @@ const position = (i: number) => {
   @media (max-width: 959px), (hover: none) {
     .orbit-node[data-extra] {
       display: none;
+    }
+    .orbit-results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-m);
+    }
+    .orbit-results a:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      min-width: var(--control-size);
+      min-height: var(--control-size);
+      font-size: var(--step--1);
+      text-underline-offset: 0.18em;
     }
     .orbit-tile--org {
       min-height: var(--control-size);

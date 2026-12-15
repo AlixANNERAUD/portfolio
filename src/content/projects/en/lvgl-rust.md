@@ -9,7 +9,7 @@ description: "Safe no_std Rust bindings for LVGL 9, generated from your lv_conf.
 
 `lvgl-rust` lets a Rust program build an embedded interface with [LVGL](https://lvgl.io) 9, the C graphics library for microcontrollers, without writing `unsafe` on every call. It is `no_std` and allocates nothing by default. It targets ESP32, STM32, RP2040 and nRF chips, RISC-V cores, embedded Linux, WebAssembly and desktop simulators. The crates `lvgl-rust` and `lvgl-rust-sys` are on crates.io, under the MIT license. The latest version, 0.3.2, is built for LVGL 9.6.0. The repository dates from September 2024.
 
-LVGL is a C library. Objects are raw pointers, deleting a parent deletes its children, and an event handler that deletes the object it handles is a use-after-free. A thin Rust wrapper keeps these bugs behind safe-looking methods. lvgl-rust is built so that the compiler rules them out.
+In LVGL, deleting a panel frees its buttons too. What happens to the Rust handle you kept for one of them? In [Delete the panel, bury the button](https://blog.dera.page/posts/rust-c-ownership/) on DeraPage, I start with a bug I hit in Xila and explain why `lvgl-rust` separates borrowed views from handles you can keep.
 
 [Xila](/projects/xila) uses it for its graphical layer, through sessions and handles. The theme `lvgl_theme_shadcn` targets the same LVGL 9 and has Rust bindings of its own.
 

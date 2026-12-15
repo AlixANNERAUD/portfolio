@@ -556,6 +556,7 @@ for (const [engineName, engine] of [
     // chips are there from the first frame without the mouse hint, and a
     // category's connectors only join tiles that are shown.
     for (const [width, height] of [
+      [320, 568],
       [390, 844],
       [1024, 768],
     ]) {
@@ -593,6 +594,33 @@ for (const [engineName, engine] of [
           await touchPage.locator(".orbit-hint").isVisible(),
           false,
           width + "px touch hint",
+        );
+        // A category can have all its projects outside the compact field.
+        // Every chip must still lead to a visible link in that category.
+        const chips = touchPage.locator(
+          ".orbit-chips button:not([data-cat=all])",
+        );
+        const paths = (links) => links.map((link) => link.pathname);
+        for (const chip of await chips.all()) {
+          const category = await chip.getAttribute("data-cat");
+          await chip.tap();
+          const expected = await touchPage
+            .locator(`.orbit-node[data-cat="${category}"] a`)
+            .evaluateAll(paths);
+          const shown = await touchPage
+            .locator(
+              ".orbit-node[data-match] a:visible, .orbit-results a:visible",
+            )
+            .evaluateAll(paths);
+          assert.ok(
+            shown.length && shown.every((href) => expected.includes(href)),
+            width + "px touch filter: " + category,
+          );
+        }
+        await touchPage.locator(".orbit-chips button[data-cat=all]").tap();
+        assert.equal(
+          await touchPage.locator(".orbit-results a:visible").count(),
+          0,
         );
         await touchPage.locator(".orbit-chips button[data-cat=systems]").tap();
         await touchPage.waitForTimeout(300);
