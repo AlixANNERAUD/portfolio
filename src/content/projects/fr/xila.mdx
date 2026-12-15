@@ -1,6 +1,6 @@
 ---
 title: "Xila : un OS Rust modulaire pour l’embarqué"
-description: "Xila est un système d’exploitation libre en Rust pour microcontrôleurs : applications WebAssembly sur Wasmi, interface LVGL et démo dans le navigateur."
+description: "Xila est un système d’exploitation libre en Rust pour microcontrôleurs : applications WebAssembly sur WAMR ou Wasmi, interface LVGL et démo dans le navigateur."
 ---
 
 import ArchitectureFlow from "../../../components/mdx/ArchitectureFlow.astro";
@@ -18,33 +18,49 @@ Xila a commencé en 2019 comme un micrologiciel C++ pour cartes ESP32. Depuis 20
 
 ## Architecture
 
-<ArchitectureFlow title="Couches principales de Xila" steps={[{ title: 'Pilotes', detail: 'Cibles Linux natif, navigateur et matériel, assemblées dans le dépôt Platforms.' }, { title: 'Sous-systèmes', detail: 'Tâches, VFS, réseau, graphisme, mémoire et temps, écrits en Rust.' }, { title: 'Frontière d’exécution', detail: 'Moteur Wasmi et liaisons entre invité et hôte.' }, { title: 'Applications', detail: 'Invités WebAssembly comme Calculator et Weather, et le shell graphique.' }]} />
+<ArchitectureFlow title="Couches principales de Xila" steps={[{ title: 'Pilotes', detail: 'Cibles Linux natif, navigateur et matériel, assemblées dans le dépôt Platforms.' }, { title: 'Sous-systèmes', detail: 'Tâches, VFS, réseau, graphisme, mémoire et temps, écrits en Rust.' }, { title: 'Frontière d’exécution', detail: 'Moteur WAMR ou Wasmi, et liaisons entre invité et hôte.' }, { title: 'Applications', detail: 'Invités WebAssembly comme Calculator et Weather, et le shell graphique.' }]} />
 
-Le code est réparti entre trois dépôts. **Core** regroupe les crates portables, **Applications** les programmes officiels et le moteur Wasmi, et **Platforms** les pilotes concrets et l’assemblage final pour chaque cible. Chaque crate a l’un de ces quatre rôles : un **sous-système** gère un service d’exécution, une **bibliothèque** définit des contrats ou des implémentations, un **pilote** adapte une fonction à une plateforme, et un **exécutable** est un programme qui utilise les services assemblés.
+Le code du système est réparti entre trois dépôts. **Core** regroupe les crates portables, **Applications** les programmes officiels et le moteur WebAssembly, et **Platforms** les pilotes concrets et l’assemblage final pour chaque cible. D’autres dépôts contiennent le gestionnaire de paquets, le registre de paquets, les outils en ligne de commande `xila` et le site web. Chaque crate a l’un de ces quatre rôles : un **sous-système** gère un service d’exécution, une **bibliothèque** définit des contrats ou des implémentations, un **pilote** adapte une fonction à une plateforme, et un **exécutable** est un programme qui utilise les services assemblés.
 
 Une requête de fichier passe par le VFS, puis par les contrats du système de fichiers, avant d’atteindre une instance LittleFS montée ou un pilote de périphérique. Un invité WebAssembly suit le même chemin à travers les liaisons du moteur : il atteint les mêmes gestionnaires de sous-systèmes que les programmes natifs.
 
 ## Choix techniques
 
-- **Système en Rust, applications en WebAssembly.** Les services sont écrits en Rust ; les applications sont des binaires Wasm séparés, exécutés par l’interpréteur **Wasmi** derrière une frontière d’exécution explicite.
-- **Ordonnancement coopératif par carburant.** L’exécution d’un invité consomme du carburant ; quand il est épuisé, ou quand l’invité cède la main, le contrôle revient à l’exécuteur. Les fonctions sont traduites avant l’exécution pour qu’une pause n’interrompe jamais une traduction, au prix d’un démarrage plus long.
+- **Système en Rust, applications en WebAssembly.** Les services sont écrits en Rust. Les applications sont des binaires Wasm séparés. Un interpréteur les exécute derrière une frontière d’exécution explicite.
+- **Deux interpréteurs WebAssembly.** Xila prend en charge **WAMR** (WebAssembly Micro Runtime) et **Wasmi**. Depuis le 13 décembre 2026, les cartes WT32-SC01 et WT32-SC01 Plus utilisent par défaut l’interpréteur classique de WAMR. Cet interpréteur lit le code Wasm tel quel. L’interpréteur rapide de WAMR traduit d’abord le code en RAM, il demande donc plus de RAM. Sur la WT32-SC01, l’image de l’application est plus petite de 696 064 octets que la version Wasmi de la même carte : 2 125 600 octets contre 2 821 664. Le coût est la vitesse : sur cette carte, CoreMark a tourné 1,9 fois plus lentement qu’avec Wasmi. Wasmi exécute toujours la démo dans le navigateur, l’exemple Linux natif et les cartes RISC-V. Le moteur C de WAMR ne se compile pas pour le navigateur, et le SDK WAMR épinglé ne se compile pas pour ces cibles RISC-V.
+- **Ordonnancement coopératif par carburant avec Wasmi.** Avec Wasmi, l’exécution d’un invité consomme du carburant ; quand il est épuisé, ou quand l’invité cède la main, le contrôle revient à l’exécuteur. Les fonctions sont traduites avant l’exécution pour qu’une pause n’interrompe jamais une traduction, au prix d’un démarrage plus long.
+- **Paquets signés avec des clés hybrides.** Les paquets officiels et les entrées du registre sont signés avec un hybride d’Ed25519 et de SLH-DSA-SHA2-128s. SLH-DSA est un schéma de signature qui repose uniquement sur des fonctions de hachage. Le vérificateur rejette une signature hybride si les deux parties ne sont pas valides. Une carte vérifie la chaîne qui va d’une clé racine épinglée à la clé du paquet, ainsi que l’empreinte SHA-256 de chaque fichier. Dans une sonde compilée pour un Cortex-M4 et exécutée dans QEMU, la vérification hybride a demandé 38 876 octets de flash et 28 096 octets de pile au maximum. Ed25519 seul en demandait 23 552 et 8 380.
 - **Thème d’interface partagé.** La couche graphique utilise **LVGL** avec [lvgl_theme_shadcn](/fr/projects/lvgl-theme-shadcn), un thème que je maintiens aussi comme bibliothèque indépendante.
 - **Langues intégrées au binaire.** Chaque langue est intégrée à la compilation, avec l’anglais en repli et des catalogues pour le français, l’espagnol, l’allemand, le portugais du Brésil, l’italien et le polonais.
 - **Développer d’abord sous Linux et dans le navigateur.** La cible native permet d’observer plus facilement l’usage du processeur et de la mémoire avant de tester le code commun sur une carte embarquée.
 
 ## Résultats
 
-Xila est un logiciel libre sous licence Apache 2.0, documenté sur [xila.dev](https://www.xila.dev/docs/) avec des tutoriels et une carte des composants. La démo dans le navigateur exécute le système compilé en WebAssembly, avec des applications WASI séparées : Calculator, Clock, Pixel Painter, Text Editor, Synth et Weather. Elle enregistre son disque dans le navigateur grâce à OPFS.
+Xila est un logiciel libre sous licence Apache 2.0, documenté sur [xila.dev](https://www.xila.dev/docs/) avec des tutoriels et une carte des composants. La démo dans le navigateur exécute le système compilé en WebAssembly, avec des applications WASI séparées : Calculator, Clock, Digits, Pixel Painter, Serpent, Story Writer, Synth, Text Editor, Tile Merge et Weather. Elle enregistre son disque dans le navigateur grâce à OPFS.
 
 <XilaBrowserDemo lang="fr" />
 
+Depuis novembre 2026, trois résultats se distinguent :
+
+- **Un modèle de langage sur l’appareil.** Story Writer écrit une courte histoire à partir d’une consigne. Il exécute stories260K, un modèle de langage de 260 000 paramètres aux poids en int8, stocké dans un fichier de 506 768 octets. L’application contient le tokenizer et l’échantillonneur. Le modèle s’exécute à travers un périphérique de réseau de neurones du système. Le chargeur conserve les caches de clés et de valeurs, les données dont le modèle a besoin entre deux jetons. Sans cela, l’application copierait environ 330 Ko par jeton à travers le système de fichiers virtuel. Les images de départ de la WT32-SC01 Plus, de la démo dans le navigateur et de l’exemple natif contiennent Story Writer 0.1.0.
+- **Un registre de paquets et un catalogue.** Le registre contient l’entrée signée de chaque paquet officiel. Le site web présente ces entrées sous forme de catalogue. Dans le catalogue, un visiteur installe, met à jour ou supprime un paquet sur une carte reliée au navigateur par Web Serial. La page vérifie l’empreinte SHA-256 de l’archive et l’envoie par la console série. La carte a besoin d’une connexion réseau pour récupérer les fichiers signés du registre. Avec les images publiées, cela désigne la WT32-SC01 Plus.
+- **Un flasheur de cartes dans le navigateur.** Dans un navigateur basé sur Chromium, le site web flashe l’Arduino Nano 33 BLE, la WT32-SC01 ou la WT32-SC01 Plus avec [nanoflash](/fr/projects/nanoflash), un outil que je maintiens aussi. **Install** écrit le micrologiciel et l’image de stockage, et supprime les comptes et les fichiers de la carte. **Update firmware** conserve les fichiers. Le navigateur vérifie l’empreinte SHA-256 de chaque image avant le premier effacement.
+
 ## Limites
 
-Xila est en développement actif, et la prise en charge du matériel varie selon la cible. Les exemples natif et navigateur sont des environnements de développement : ils ne prouvent pas qu’une carte donnée soit prise en charge, et les vérifications lancées sur l’hôte Linux ne prouvent pas que le code soit correct sur du matériel. Aujourd’hui, les seuls pilotes matériels ciblent les puces Espressif (famille ESP32). L’interpréteur Wasm, les couches d’abstraction et LVGL coûtent de la mémoire et du temps de calcul, à mesurer sur l’appareil visé.
+Xila est en développement actif, et la prise en charge du matériel varie selon la cible. Les exemples natif et navigateur sont des environnements de développement : ils ne prouvent pas qu’une carte donnée soit prise en charge, et les vérifications lancées sur l’hôte Linux ne prouvent pas que le code soit correct sur du matériel. Trois cartes sont testées sur du matériel : la WT32-SC01 (ESP32), la WT32-SC01 Plus (ESP32-S3) et l’Arduino Nano 33 BLE (nRF52840). Un micrologiciel sans écran se compile aussi pour la Raspberry Pi Pico 2 W (RP2350) et la STM32F746G-DISCO (STM32F7). Aucune de ces deux cartes n’a de test sur du matériel. Le micrologiciel de la STM32F746G-DISCO démarre dans l’émulateur Renode. Aucun émulateur ne démarre un micrologiciel RP2350. L’interpréteur Wasm, les couches d’abstraction et LVGL coûtent de la mémoire et du temps de calcul, à mesurer sur l’appareil visé.
+
+Ces limites concernent les travaux récents :
+
+- Les images de cartes et le flasheur utilisent des versions de développement. La première version, 0.1, n’est pas publiée.
+- L’image de la WT32-SC01 ne contient pas Story Writer : sa partition de stockage est trop petite pour le paquet d’environ 565 Ko. Story Writer demande environ 850 Ko de RAM tant que le modèle est ouvert, calculés d’après la taille des tampons sur un hôte 64 bits. Aucune exécution de Story Writer sur une carte n’est consignée, et son temps par jeton sur une carte n’est pas mesuré.
+- Les pull requests qui ajoutent le flasheur de cartes et l’installateur de paquets ne consignent aucun test sur une vraie carte.
+- La bibliothèque SLH-DSA qui vérifie les signatures hybrides n’a pas d’audit indépendant.
 
 ## Explorer le projet
 
 - [Code source de Xila Core](https://github.com/xila-project/core)
 - [Documentation](https://www.xila.dev/docs/) et [carte des composants](https://www.xila.dev/explanation/architecture/components)
 - [Démo dans le navigateur](https://platforms.xila.dev/demonstrations/wasm/fr/)
+- [Flasheur de cartes](https://www.xila.dev/board-flasher/)
 - [Tutoriel d’exécution native](https://www.xila.dev/tutorials/native)

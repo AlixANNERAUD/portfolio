@@ -120,8 +120,8 @@ export const projects = [
     id: "xila",
     title: "Xila",
     description: {
-      en: "A modular Rust operating system for microcontrollers, running WebAssembly apps on Wasmi with an LVGL interface and a browser demo.",
-      fr: "Un OS Rust modulaire pour microcontrôleurs, qui exécute des applications WebAssembly sur Wasmi avec une interface LVGL et une démo web.",
+      en: "A modular Rust operating system for microcontrollers, running WebAssembly apps on WAMR or Wasmi with an LVGL interface and a browser demo.",
+      fr: "Un OS Rust modulaire pour microcontrôleurs, qui exécute des applications WebAssembly sur WAMR ou Wasmi avec une interface LVGL et une démo web.",
     },
     period: { start: "2019", end: "present" },
     group: "personal",
