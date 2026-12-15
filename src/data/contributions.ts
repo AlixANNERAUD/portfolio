@@ -69,8 +69,8 @@ export const contributions = [
     repository: "espressif/esp-nn",
     period: "2026",
     summary: {
-      en: "Two fixes to the int8 softmax kernels of Espressif’s neural network library. Shifts into the sign bit, which are undefined behavior in C, are gone, and the outputs do not change. Rows whose sum of exponentials reached 512, for example 512 values at the maximum, gave 127, the highest output, for every value. They now give the rounded probability.",
-      fr: "Deux corrections des noyaux softmax int8 de la bibliothèque de réseaux de neurones d’Espressif. Les décalages vers le bit de signe, un comportement indéfini en C, sont supprimés sans changer les résultats. Les lignes dont la somme des exponentielles atteignait 512, par exemple 512 valeurs au maximum, donnaient 127, la sortie la plus haute, pour chaque valeur. Elles donnent maintenant la probabilité arrondie.",
+      en: "Two fixes to the int8 softmax kernels of Espressif’s neural network library. Shifts into the sign bit, which are undefined behavior in C, are gone, and the outputs do not change. When the sum of exponentials of a row reached 512, every value gave 127, the highest output. A row of 512 equal values is one such case. These rows now give the rounded probability.",
+      fr: "Deux corrections des noyaux softmax int8 de la bibliothèque de réseaux de neurones d’Espressif. Les décalages vers le bit de signe, un comportement indéfini en C, sont supprimés sans changer les résultats. Quand la somme des exponentielles d’une ligne atteignait 512, chaque valeur donnait 127, la sortie la plus haute. Une ligne de 512 valeurs égales en est un exemple. Ces lignes donnent maintenant la probabilité arrondie.",
     },
     pulls: [pull("espressif/esp-nn", 59), pull("espressif/esp-nn", 55)],
   },
@@ -147,8 +147,8 @@ export const contributions = [
     repository: "Mubelotix/progress-bar",
     period: "2026",
     summary: {
-      en: "Support for no_std in this Rust progress bar, so it runs on embedded targets without an operating system. It writes to any output, such as a serial port, takes a clock from the caller and needs no allocator. Also NO_COLOR support, fixes to the estimated time left and to a panic on non-ASCII names, and a demo GIF recorded automatically for the README.",
-      fr: "La prise en charge de no_std dans cette barre de progression en Rust, pour qu’elle fonctionne sur des cibles embarquées sans système d’exploitation. Elle écrit vers n’importe quelle sortie, comme un port série, reçoit son horloge de l’appelant et n’a pas besoin d’allocateur. Aussi la prise en charge de NO_COLOR, des corrections du temps restant estimé et d’une panique sur les noms non ASCII, et un GIF de démonstration enregistré automatiquement pour le README.",
+      en: "Support for no_std in this Rust progress bar, so it runs on embedded targets without an operating system. It writes to any output, such as a serial port, takes a clock from the caller and needs no allocator. It also supports NO_COLOR, fixes the estimated time left and a panic on non-ASCII names, and has a demo GIF recorded automatically for the README.",
+      fr: "La prise en charge de no_std dans cette barre de progression en Rust, pour qu’elle fonctionne sur des cibles embarquées sans système d’exploitation. Elle écrit vers n’importe quelle sortie, comme un port série, reçoit son horloge de l’appelant et n’a pas besoin d’allocateur. Elle prend aussi en charge NO_COLOR, corrige le temps restant estimé et une panique sur les noms non ASCII, et a un GIF de démonstration enregistré automatiquement pour le README.",
     },
     pulls: [
       pull("Mubelotix/progress-bar", 18),
@@ -164,7 +164,7 @@ export const contributions = [
     period: "2026",
     summary: {
       en: "A security fix to this Rust mDNS library, as RFC 6762 section 5.5 asks: a unicast query whose source address is outside the local network is now ignored. Before, such a spoofed query could make the library send answers many times its size to another address.",
-      fr: "Une correction de sécurité de cette bibliothèque mDNS en Rust, comme le demande la section 5.5 de la RFC 6762 : une requête unicast dont l’adresse source est hors du réseau local est maintenant ignorée. Avant, une telle requête usurpée pouvait faire envoyer par la bibliothèque des réponses plusieurs fois plus grandes qu’elle à une autre adresse.",
+      fr: "Une correction de sécurité de cette bibliothèque mDNS en Rust, comme le demande la section 5.5 de la RFC 6762 : une requête unicast dont l’adresse source est hors du réseau local est maintenant ignorée. Avant, une telle requête usurpée pouvait faire envoyer par la bibliothèque des réponses plusieurs fois plus grandes que la requête à une autre adresse.",
     },
     pulls: [pull("keepsimple1/mdns-sd", 559)],
   },
