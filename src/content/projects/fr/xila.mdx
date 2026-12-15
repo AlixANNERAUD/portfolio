@@ -43,7 +43,7 @@ Xila est un logiciel libre sous licence Apache 2.0, documenté sur [xila.dev](ht
 Depuis novembre 2026, trois résultats se distinguent :
 
 - **Un modèle de langage sur l’appareil.** Story Writer écrit une courte histoire à partir d’une consigne avec stories260K, un modèle de langage de 260 000 paramètres aux poids en int8 (un fichier de 507 Ko). L’application contient le tokeniseur et l’échantillonneur. Le modèle s’exécute sur [nanoglia](/fr/projects/nanoglia), derrière le périphérique de réseau de neurones du système. Le chargeur conserve les caches de clés et de valeurs entre deux jetons, ce qui évite environ 330 Ko de copies par jeton. Sur la WT32-SC01 Plus, Story Writer génère environ 6 jetons par seconde. Il est aussi dans la démo ci-dessus.
-- **Un registre de paquets et un catalogue.** Le registre contient l’entrée signée de chaque paquet officiel, et le site web présente ces entrées sous forme de catalogue. Depuis la page d’un paquet, le site installe, met à jour ou supprime le paquet sur une carte reliée par Web Serial : il vérifie l’empreinte SHA-256 de l’archive, puis l’envoie par la console série. La carte vérifie ensuite elle-même l’entrée signée du registre. J’ai testé l’installation sur une vraie carte.
+- **Un registre de paquets et un catalogue.** Le registre contient l’entrée signée de chaque paquet officiel, et le site web présente ces entrées sous forme de catalogue. Depuis la page d’un paquet, le site installe, met à jour ou supprime le paquet sur une carte reliée par Web Serial : il vérifie l’empreinte SHA-256 de l’archive, puis l’envoie par la console série. La carte a besoin d’une connexion réseau pour récupérer les fichiers signés du registre. Elle vérifie ensuite elle-même l’entrée. J’ai testé l’installation sur une vraie carte.
 - **Un flasheur de cartes dans le navigateur.** Dans un navigateur basé sur Chromium, le site web flashe l’Arduino Nano 33 BLE, la WT32-SC01 ou la WT32-SC01 Plus avec [nanoflash](/fr/projects/nanoflash), un outil que je maintiens aussi. **Install** écrit le micrologiciel et l’image de stockage, et supprime les comptes et les fichiers de la carte. **Update firmware** conserve les fichiers. Le navigateur vérifie l’empreinte SHA-256 de chaque image avant le premier effacement. J’ai testé le flasheur sur une vraie carte.
 
 ## Limites
@@ -53,7 +53,7 @@ Xila est en développement actif, et la prise en charge du matériel varie selon
 Ces limites concernent les travaux récents :
 
 - Les images de cartes et le flasheur utilisent des versions de développement. La première version, 0.1, n’est pas publiée.
-- Story Writer demande environ 850 Ko de RAM tant que le modèle est ouvert (valeur calculée sur un hôte 64 bits). L’image de la WT32-SC01 ne le contient pas : sa partition de stockage de 832 Kio ne peut pas contenir le paquet à côté des autres applications.
+- Story Writer demande environ 850 Ko de RAM tant que le modèle est ouvert (valeur calculée sur un hôte 64 bits). L’image de la carte WT32-SC01 ne le contient pas : sa partition de stockage de 832 Kio ne peut pas contenir le paquet Story Writer (environ 565 Ko) à côté des autres applications.
 - La bibliothèque SLH-DSA qui vérifie les signatures hybrides n’a pas d’audit indépendant.
 
 ## Explorer le projet

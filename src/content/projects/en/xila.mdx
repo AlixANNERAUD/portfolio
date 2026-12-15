@@ -43,7 +43,7 @@ Xila is open source under the Apache 2.0 license and documented on [xila.dev](ht
 Since November 2026, three results stand out:
 
 - **A language model on the device.** Story Writer writes a short story from a prompt with stories260K, a language model of 260 thousand parameters with int8 weights (a 507 KB file). The application holds the tokenizer and the sampler. The model runs on [nanoglia](/projects/nanoglia), behind the neural network device of the system. The loader keeps the key and value caches between tokens, which saves about 330 KB of copies per token. On the WT32-SC01 Plus, Story Writer generates about 6 tokens per second. It is also in the browser demo above.
-- **A package registry and a catalogue.** The registry holds the signed entry of each official package, and the website shows these entries as a catalogue. From a package page, the website installs, upgrades or removes the package on a board connected over Web Serial: it checks the SHA-256 digest of the archive, then sends the archive over the serial console. The board then verifies the signed registry entry itself. I tested the installation on a real board.
+- **A package registry and a catalogue.** The registry holds the signed entry of each official package, and the website shows these entries as a catalogue. From a package page, the website installs, upgrades or removes the package on a board connected over Web Serial: it checks the SHA-256 digest of the archive, then sends the archive over the serial console. The board needs a network connection to fetch the signed registry files. It then verifies the entry itself. I tested the installation on a real board.
 - **A board flasher in the browser.** In a Chromium-based browser, the website flashes the Arduino Nano 33 BLE, the WT32-SC01 or the WT32-SC01 Plus with [nanoflash](/projects/nanoflash), a tool I also maintain. **Install** writes the firmware and the storage image, and deletes the accounts and files of the board. **Update firmware** keeps the files. The browser checks the SHA-256 digest of each image before the first erase. I tested the flasher on a real board.
 
 ## Limitations
@@ -53,7 +53,7 @@ Xila is under active development, and hardware support varies by target. The nat
 These limits apply to the recent work:
 
 - The board images and the flasher use development builds. The first release, 0.1, is not published.
-- Story Writer needs about 850 KB of RAM while the model is open (computed on a 64-bit host). The WT32-SC01 image does not include it: its 832 KiB storage partition cannot hold the package beside the other applications.
+- Story Writer needs about 850 KB of RAM while the model is open (computed on a 64-bit host). The WT32-SC01 board image does not include it: its 832 KiB storage partition cannot hold the Story Writer package (about 565 KB) beside the other applications.
 - The SLH-DSA library that verifies the hybrid signatures has no independent audit.
 
 ## Explore the project
