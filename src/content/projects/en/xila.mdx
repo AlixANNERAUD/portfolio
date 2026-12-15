@@ -1,6 +1,6 @@
 ---
 title: "Xila: a modular Rust OS for microcontrollers"
-description: Xila is an open-source operating system in Rust for microcontrollers, running WebAssembly apps on Wasmi with an LVGL interface and a browser demo.
+description: Xila is an open-source operating system in Rust for microcontrollers. It runs WebAssembly apps on WAMR or Wasmi, with an LVGL interface and a browser demo.
 ---
 
 import ArchitectureFlow from "../../../components/mdx/ArchitectureFlow.astro";
@@ -18,33 +18,49 @@ Xila started in 2019 as C++ firmware for ESP32 boards. Since 2023 it has been re
 
 ## Architecture
 
-<ArchitectureFlow title="Main layers of Xila" steps={[{ title: 'Drivers', detail: 'Native Linux, browser and hardware targets, assembled in the Platforms repository.' }, { title: 'Subsystems', detail: 'Tasks, VFS, networking, graphics, memory and time, written in Rust.' }, { title: 'Execution boundary', detail: 'Wasmi runtime and guest/host bindings.' }, { title: 'Applications', detail: 'WebAssembly guests such as Calculator and Weather, plus the graphical shell.' }]} />
+<ArchitectureFlow title="Main layers of Xila" steps={[{ title: 'Drivers', detail: 'Native Linux, browser and hardware targets, assembled in the Platforms repository.' }, { title: 'Subsystems', detail: 'Tasks, VFS, networking, graphics, memory and time, written in Rust.' }, { title: 'Execution boundary', detail: 'WAMR or Wasmi runtime, and guest/host bindings.' }, { title: 'Applications', detail: 'WebAssembly guests such as Calculator and Weather, plus the graphical shell.' }]} />
 
-The code is split across three repositories. **Core** holds the portable crates, **Applications** the official programs and the Wasmi runtime, and **Platforms** the concrete drivers and the final assembly for each target. Every crate has one of four roles: a **subsystem** owns a runtime service, a **library** defines contracts or implementations, a **driver** adapts a capability to a platform, and an **executable** is a program that uses the assembled services.
+The system code is split across three repositories. **Core** holds the portable crates, **Applications** the official programs and the WebAssembly runtime, and **Platforms** the concrete drivers and the final assembly for each target. Other repositories hold the package manager, the package registry, the `xila` command-line tools and the website. Every crate has one of four roles: a **subsystem** owns a runtime service, a **library** defines contracts or implementations, a **driver** adapts a capability to a platform, and an **executable** is a program that uses the assembled services.
 
 A file request from a program goes through the VFS, then the filesystem contracts, before reaching a mounted LittleFS instance or a device driver. A WebAssembly guest takes the same path through the runtime bindings: it reaches the same subsystem managers as native programs.
 
 ## Technical choices
 
-- **Rust system, WebAssembly applications.** The services are written in Rust; applications are separate Wasm binaries run by the **Wasmi** interpreter, behind an explicit execution boundary.
-- **Cooperative scheduling with fuel.** Guest execution consumes fuel; when it runs out, or when the guest yields, control returns to the executor. Functions are translated before execution so that a pause never interrupts a translation, at the cost of more startup work.
+- **Rust system, WebAssembly applications.** The services are written in Rust. Applications are separate Wasm binaries. An interpreter runs them behind an explicit execution boundary.
+- **Two WebAssembly interpreters.** Xila supports **WAMR** (WebAssembly Micro Runtime) and **Wasmi**. Since 13 December 2026, the WT32-SC01 and WT32-SC01 Plus boards use the WAMR classic interpreter by default. This interpreter reads the Wasm code as it is. The fast interpreter of WAMR translates the code into RAM first, so it needs more RAM. On the WT32-SC01, the application image is 696,064 bytes smaller than the Wasmi build of the same board: 2,125,600 bytes against 2,821,664. The cost is speed: on that board, CoreMark ran 1.9 times slower than on Wasmi. Wasmi still runs the browser demo, the native Linux example and the RISC-V boards. The WAMR C engine does not build for the browser, and the pinned WAMR SDK does not build for these RISC-V targets.
+- **Cooperative scheduling with fuel on Wasmi.** On Wasmi, guest execution consumes fuel; when it runs out, or when the guest yields, control returns to the executor. Functions are translated before execution so that a pause never interrupts a translation, at the cost of more startup work.
+- **Signed packages with hybrid keys.** The official packages and the registry entries are signed with a hybrid of Ed25519 and SLH-DSA-SHA2-128s. SLH-DSA is a signature scheme that relies only on hash functions. The verifier rejects a hybrid signature unless both parts verify. A board checks the chain from a pinned root key to the package key, and the SHA-256 digest of each file. In a probe built for a Cortex-M4 and run in QEMU, the hybrid verification needed 38,876 bytes of flash and 28,096 bytes of peak stack. Ed25519 alone needed 23,552 and 8,380.
 - **Shared interface theme.** The graphical layer uses **LVGL** with [lvgl_theme_shadcn](/projects/lvgl-theme-shadcn), a theme I also maintain as a separate library.
 - **Languages built into the binary.** Each language is embedded at compile time, with English as the fallback and catalogs for French, Spanish, German, Brazilian Portuguese, Italian and Polish.
 - **Develop on Linux and in the browser first.** The native target makes it easier to inspect CPU and memory use before testing shared code on an embedded board.
 
 ## Results
 
-Xila is open source under the Apache 2.0 license and documented on [xila.dev](https://www.xila.dev/docs/), with tutorials and a component map. The browser demo runs the system compiled to WebAssembly, with separate WASI applications: Calculator, Clock, Pixel Painter, Text Editor, Synth and Weather. It stores its disk in the browser through OPFS.
+Xila is open source under the Apache 2.0 license and documented on [xila.dev](https://www.xila.dev/docs/), with tutorials and a component map. The browser demo runs the system compiled to WebAssembly, with separate WASI applications: Calculator, Clock, Digits, Pixel Painter, Serpent, Story Writer, Synth, Text Editor, Tile Merge and Weather. It stores its disk in the browser through OPFS.
 
 <XilaBrowserDemo lang="en" />
 
+Since November 2026, three results stand out:
+
+- **A language model on the device.** Story Writer writes a short story from a prompt. It runs stories260K, a language model with 260 thousand parameters and int8 weights, stored in a 506,768-byte file. The application holds the tokenizer and the sampler. The model runs through a neural network device of the system. The loader keeps the key and value caches, the data that the model needs between two tokens. Without this, the application would copy about 330 KB per token through the virtual file system. The seed images of the WT32-SC01 Plus, of the browser demo and of the native example contain Story Writer 0.1.0.
+- **A package registry and a catalogue.** The registry holds the signed entry of each official package. The website shows these entries as a catalogue. In the catalogue, a visitor installs, upgrades or removes a package on a board connected to the browser through Web Serial. The page checks the SHA-256 digest of the archive and sends it over the serial console. The board needs a network connection to fetch the signed registry files. With the published images, this means the WT32-SC01 Plus.
+- **A board flasher in the browser.** In a Chromium-based browser, the website flashes the Arduino Nano 33 BLE, the WT32-SC01 or the WT32-SC01 Plus with [nanoflash](/projects/nanoflash), a tool I also maintain. **Install** writes the firmware and the storage image, and deletes the accounts and files of the board. **Update firmware** keeps the files. The browser checks the SHA-256 digest of each image before the first erase.
+
 ## Limitations
 
-Xila is under active development, and hardware support varies by target. The native and browser examples are development environments: they do not prove that a given board is supported, and checks run on the Linux host do not prove that the code is correct on hardware. Today, the only hardware drivers target Espressif chips (the ESP32 family). The Wasm interpreter, the abstraction layers and LVGL all cost memory and CPU time, which has to be measured on the target device.
+Xila is under active development, and hardware support varies by target. The native and browser examples are development environments: they do not prove that a given board is supported, and checks run on the Linux host do not prove that the code is correct on hardware. Three boards are tested on hardware: the WT32-SC01 (ESP32), the WT32-SC01 Plus (ESP32-S3) and the Arduino Nano 33 BLE (nRF52840). Headless firmware also builds for the Raspberry Pi Pico 2 W (RP2350) and the STM32F746G-DISCO (STM32F7). Neither board has a test on hardware. The STM32F746G-DISCO firmware boots in the Renode emulator. No emulator boots RP2350 firmware. The Wasm interpreter, the abstraction layers and LVGL all cost memory and CPU time, which has to be measured on the target device.
+
+These limits apply to the recent work:
+
+- The board images and the flasher use development builds. The first release, 0.1, is not published.
+- The WT32-SC01 image does not contain Story Writer: its storage partition is too small for the package of about 565 KB. Story Writer needs about 850 KB of RAM while the model is open, computed from the buffer sizes on a 64-bit host. No run of Story Writer on a board is recorded, and its time per token on a board is not measured.
+- The pull requests that add the board flasher and the package installer record no test on a real board.
+- The SLH-DSA library that verifies the hybrid signatures has no independent audit.
 
 ## Explore the project
 
 - [Xila Core source code](https://github.com/xila-project/core)
 - [Documentation](https://www.xila.dev/docs/) and [component map](https://www.xila.dev/explanation/architecture/components)
 - [Browser demo](https://platforms.xila.dev/)
+- [Board flasher](https://www.xila.dev/board-flasher/)
 - [Native tutorial](https://www.xila.dev/tutorials/native)
