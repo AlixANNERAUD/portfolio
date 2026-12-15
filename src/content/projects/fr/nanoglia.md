@@ -21,7 +21,7 @@ Faire tourner un réseau de neurones sur microcontrôleur impose d’habitude un
 
 ## Essai sur Arduino Nano 33 BLE
 
-Le 10 novembre 2026, j’ai testé `nanoglia` 0.2.0 sur une carte Arduino Nano 33 BLE (Cortex-M4F), avec les noyaux DSP de CMSIS-NN. [Les résultats concordaient avec ceux de LiteRT dans 373 cas sur 376](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/hardware/results/nano33ble/nano33ble-repeat-5.json). Les tests comparaient les sorties quantifiées à l’octet près et admettaient une tolérance relative de `1e-5` pour les `float32`.
+Le 10 novembre 2026, j’ai testé `nanoglia` 0.2.0 sur une carte Arduino Nano 33 BLE (Cortex-M4F), avec les noyaux DSP de CMSIS-NN. [Les résultats concordaient avec ceux de LiteRT dans 373 cas sur 376](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/hardware/results/nano33ble/nano33ble-repeat-5.json). Les tests comparaient les sorties quantifiées à l’octet près. Pour les `float32`, la tolérance relative était de zéro ou de `1e-5` selon le cas.
 
 Les trois écarts concernent le même modèle de détection d’anomalies, `ad01_int8`. Sur ses trois échantillons, l’écart maximal en sortie était respectivement de 1, 2 et 2 unités. Dans ses couches entièrement connectées, [LiteRT requantifie en virgule flottante, tandis que CMSIS-NN utilise la virgule fixe](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/documentation/explanation/bit-exactness.md#where-litert-and-tensorflow-lite-micro-disagree).
 

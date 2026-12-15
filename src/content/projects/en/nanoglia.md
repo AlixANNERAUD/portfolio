@@ -21,7 +21,7 @@ Running a neural network on a microcontroller usually means a trade-off. TensorF
 
 ## What ran on an Arduino Nano 33 BLE
 
-On November 10, 2026, I ran `nanoglia` 0.2.0 on one Arduino Nano 33 BLE (Cortex-M4F) using the DSP kernels in CMSIS-NN. [373 of 376 test cases matched LiteRT](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/hardware/results/nano33ble/nano33ble-repeat-5.json). The tests compared quantized outputs byte for byte and allowed a relative tolerance of `1e-5` for `float32`.
+On November 10, 2026, I ran `nanoglia` 0.2.0 on one Arduino Nano 33 BLE (Cortex-M4F) using the DSP kernels in CMSIS-NN. [373 of 376 test cases matched LiteRT](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/hardware/results/nano33ble/nano33ble-repeat-5.json). The tests compared quantized outputs byte for byte. For `float32`, the relative tolerance was either zero or `1e-5`, depending on the case.
 
 All three exceptions came from the same anomaly detection model, `ad01_int8`. The largest differences on its three samples were 1, 2 and 2 output units. In its fully connected layers, [LiteRT requantizes in floating point, while CMSIS-NN uses fixed point](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/documentation/explanation/bit-exactness.md#where-litert-and-tensorflow-lite-micro-disagree).
 
