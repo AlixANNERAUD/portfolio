@@ -25,6 +25,26 @@ const pull = (repository: string, number: number) => ({
 
 export const contributions = [
   {
+    project: "wasmi",
+    repository: "wasmi-labs/wasmi",
+    period: "2026",
+    summary: {
+      en: "A compilation-mode crate feature for this WebAssembly interpreter in Rust. The compilation mode is a runtime setting, so every binary contained the translators of all modes. The feature is on by default. A host that turns it off always uses lazy translation and does not contain the eager translation path. A small no_std RISC-V test program is 8.2% smaller without the feature. Also a benchmark of indirect calls into host functions, and tests that a host function that grows a memory does not leave a stale cache in the caller.",
+      fr: "Une fonctionnalité de crate compilation-mode pour cet interpréteur WebAssembly en Rust. Le mode de compilation est un réglage à l’exécution, donc chaque binaire contenait les traducteurs de tous les modes. La fonctionnalité est activée par défaut. Un hôte qui la désactive utilise toujours la traduction paresseuse et ne contient pas le chemin de traduction immédiate. Un petit programme de test no_std pour RISC-V est 8,2 % plus petit sans cette fonctionnalité. Aussi un banc d’essai des appels indirects vers des fonctions de l’hôte, et des tests vérifiant qu’une fonction de l’hôte qui agrandit une mémoire ne laisse pas de cache périmé dans l’appelant.",
+    },
+    pulls: [pull("wasmi-labs/wasmi", 2172), pull("wasmi-labs/wasmi", 2145)],
+  },
+  {
+    project: "tun2proxy",
+    repository: "tun2proxy/tun2proxy",
+    period: "2026",
+    summary: {
+      en: "In this Rust tool, which sends the traffic of a TUN interface through an HTTP or SOCKS proxy, the virtual DNS mode gave an empty answer to queries for SRV, TXT, MX and other records without addresses. mongodb+srv:// connection strings and SRV-based service discovery then failed. These queries now go through the proxy over TCP. At most 64 run at the same time, and a query that fails or takes more than 5 seconds gets a SERVFAIL answer. Since version 0.8.10, the releases also include a static aarch64 build for musl, which runs on Alpine Linux.",
+      fr: "Dans cet outil Rust, qui fait passer le trafic d’une interface TUN par un proxy HTTP ou SOCKS, le mode DNS virtuel donnait une réponse vide aux requêtes d’enregistrements sans adresse, comme SRV, TXT ou MX. Les chaînes de connexion mongodb+srv:// et la découverte de services par SRV échouaient alors. Ces requêtes passent maintenant par le proxy en TCP. Au plus 64 s’exécutent en même temps, et une requête qui échoue ou dure plus de 5 secondes reçoit une réponse SERVFAIL. Depuis la version 0.8.10, les versions publiées comprennent aussi une compilation statique aarch64 pour musl, qui fonctionne sur Alpine Linux.",
+    },
+    pulls: [pull("tun2proxy/tun2proxy", 288), pull("tun2proxy/tun2proxy", 287)],
+  },
+  {
     project: "esp-idf-part",
     repository: "esp-rs/esp-idf-part",
     period: "2026",
@@ -53,16 +73,6 @@ export const contributions = [
       fr: "L’écriture de pixels bruts pour ce pilote d’écrans MIPI en Rust embarqué : les données déjà au format natif de l’écran, issues d’une bibliothèque graphique ou d’un tampon d’image, partent sur le bus sans conversion pixel par pixel. Des transferts de pixels non bloquants permettent à un moteur de rendu de dessiner la bande suivante pendant que la précédente est encore envoyée, par exemple par accès direct à la mémoire.",
     },
     pulls: [pull("almindor/mipidsi", 207), pull("almindor/mipidsi", 205)],
-  },
-  {
-    project: "wasmi",
-    repository: "wasmi-labs/wasmi",
-    period: "2026",
-    summary: {
-      en: "A benchmark of indirect calls into host functions, and tests that a host function that grows a memory does not leave a stale cache in the caller, for this WebAssembly interpreter in Rust.",
-      fr: "Un banc d’essai des appels indirects vers des fonctions de l’hôte, et des tests vérifiant qu’une fonction de l’hôte qui agrandit une mémoire ne laisse pas de cache périmé dans l’appelant, pour cet interpréteur WebAssembly en Rust.",
-    },
-    pulls: [pull("wasmi-labs/wasmi", 2145)],
   },
   {
     project: "ESP-NN",
