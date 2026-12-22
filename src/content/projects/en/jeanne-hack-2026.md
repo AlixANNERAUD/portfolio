@@ -1,13 +1,13 @@
 ---
 title: "Jeanne d'Hack CTF 2026: joint first place"
-description: "Joint first place, tied with two other teams, in the overall ranking of the 2026 Jeanne d'Hack CTF, a cybersecurity competition at the University of Rouen."
+description: "Joint first place, tied with two other teams, in the student ranking of the 2026 Jeanne d'Hack CTF, a cybersecurity competition at the University of Rouen."
 ---
 
-# Jeanne d'Hack CTF 2026: joint first place overall
+# Jeanne d'Hack CTF 2026: joint first place in the student ranking
 
 ## Overview
 
-At the 2026 Jeanne d'Hack CTF, a cybersecurity competition held at the University of Rouen, our team "#JeSuisAlix" finished first in the overall ranking, tied with two other teams.
+At the 2026 Jeanne d'Hack CTF, a cybersecurity competition held at the University of Rouen, our team "#JeSuisAlix" finished first in the student ranking, tied on points with two other teams. This edition had a separate ranking for professionals.
 
 ## Context
 

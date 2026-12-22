@@ -43,7 +43,7 @@ export const experiences: readonly Experience[] = [
     companyUrl: "https://memo.bank/",
     monogram: "M",
     role: { fr: "Ingénieur sécurité", en: "Security Engineer" },
-    period: { fr: "Sept. 2026 – Août 2027", en: "Sep 2026 – Aug 2027" },
+    period: { fr: "Sept. 2026 – août 2027", en: "Sep 2026 – Aug 2027" },
     location: {
       fr: "Alternance · Paris, France",
       en: "Work-study · Paris, France",
@@ -71,7 +71,7 @@ export const experiences: readonly Experience[] = [
       fr: "Technicien réseau et télécoms",
       en: "Network & Telecom Technician",
     },
-    period: { fr: "Déc. 2025 – Sept. 2026", en: "Dec 2025 – Sep 2026" },
+    period: { fr: "Déc. 2025 – sept. 2026", en: "Dec 2025 – Sep 2026" },
     location: {
       fr: "Mont-Saint-Aignan, France",
       en: "Mont-Saint-Aignan, France",
@@ -114,7 +114,7 @@ export const experiences: readonly Experience[] = [
       fr: "Stagiaire en ingénierie logicielle",
       en: "Software Engineering Intern",
     },
-    period: { fr: "Mai – Août 2025", en: "May – Aug 2025" },
+    period: { fr: "Mai – août 2025", en: "May – Aug 2025" },
     location: { fr: "Madrid, Espagne", en: "Madrid, Spain" },
     summary: {
       fr: "Modernisation de l’outil interne qui répond à une question que les équipes marketing d’Amazon se posent sur tout le catalogue mondial : pourquoi ce produit est-il, ou non, dans la sélection d’une campagne ?",
@@ -145,7 +145,7 @@ export const experiences: readonly Experience[] = [
     companyUrl: "https://www.nyu.edu/",
     monogram: "NYU",
     role: { fr: "Stagiaire en recherche", en: "Research Intern" },
-    period: { fr: "Juin – Août 2024", en: "Jun – Aug 2024" },
+    period: { fr: "Juin – août 2024", en: "Jun – Aug 2024" },
     location: { fr: "New York, États-Unis", en: "New York, USA" },
     summary: {
       fr: "Recherche sur la localisation de sources de gaz à partir de réseaux de capteurs.",
@@ -359,12 +359,12 @@ export const experiences: readonly Experience[] = [
     location: { fr: "Rouen, France", en: "Rouen, France" },
     summary: {
       fr: "Baccalauréat général de la réforme de 2020, avec les spécialités mathématiques et physique-chimie, en section européenne, avec mention très bien.",
-      en: "General baccalaureate under the 2020 reform, with mathematics and physics-chemistry as specialties, in the European section, with highest honours.",
+      en: "General baccalaureate under the 2020 reform, with mathematics and physics-chemistry as specialties, in the European section, with highest honors.",
     },
     highlights: [
       {
         fr: "Spécialités : mathématiques et physique-chimie, plus sciences de la vie et de la Terre jusqu’en première.",
-        en: "Specialties: mathematics and physics-chemistry, plus life and Earth sciences until the eleventh grade.",
+        en: "Specialties: mathematics and physics-chemistry, plus life and Earth sciences through eleventh grade.",
       },
       {
         fr: "Option mathématiques expertes en terminale.",

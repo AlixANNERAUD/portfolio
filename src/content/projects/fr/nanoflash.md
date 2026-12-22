@@ -22,7 +22,7 @@ Chaque fabricant fournit son propre outil de flashage (esptool, bossac, avrdude)
 - **Pensé pour le firmware Rust et pour la CI.** `runner = "nanoflash run"` fait que `cargo run` compile, flashe et surveille la carte, les fichiers ELF sont acceptés tels quels et la fonctionnalité `build` écrit `memory.x` à partir de la disposition. Les commandes n’attendent aucune saisie, produisent du `--json` et renvoient des codes de sortie qui distinguent une erreur d’entrée, une erreur de périphérique et un échec de vérification.
 - **S’intègre aux outils existants.** Les images binaires, Intel HEX et ELF sont prises en charge, et les manifestes d’esp-web-tools fonctionnent tels quels. Le paquet pour navigateur est un paquet npm avec un composant web `<nanoflash-button>`, et une page de flashage hébergée fonctionne dans Chrome, Edge et Opera.
 
-USB DFU, UF2, CMSIS-DAP et le DFU série de Nordic ne sont pas encore pris en charge.
+Depuis la version 0.3.0, nanoflash copie aussi des fichiers UF2 sur le lecteur d’une carte, comme une Raspberry Pi Pico, et flashe des cartes STM32 par USB DFU. Il ne vérifie pas une copie UF2. Le DFU est vérifié uniquement avec un simulateur, pas sur une carte. CMSIS-DAP et le DFU série de Nordic ne sont pas encore pris en charge.
 
 ## Explorer le projet
 

@@ -1,6 +1,6 @@
 ---
 title: "dera.page: shared services for INSA students"
-description: "Shared services for INSA Rouen Normandie students, run with two friends who wrote most of the code. I contributed to the Genda calendar and its Matrix server."
+description: "Shared services for INSA Rouen Normandie students, run with two friends who wrote most of the code. I contributed to the Genda calendar and the Matrix server."
 ---
 
 # dera.page: shared services for INSA Rouen Normandie students

@@ -19,10 +19,10 @@ Each vendor ships its own flashing tool (esptool, bossac, avrdude) and its own p
 - **Nothing is erased before every check passes.** Digests, alignment, overlap, partition sizes, flash size and the limits of the bootloader are checked before the first erase. They are checked again against the flash size that the chip reports. A wrong manifest costs an error message, not a board stuck in its bootloader.
 - **One engine for each protocol, native and browser.** The Espressif ROM loader, SAM-BA with the Arduino extensions of bossac, and the STK500v1, STK500v2 and AVR109 bootloaders are written as asynchronous backends over a transport trait. The native transport wraps `serialport`, the browser transport speaks Web Serial, and test transports replay recorded transcripts.
 - **Tested against emulators.** Flashing is checked against recorded transcripts, Espressif's QEMU, the emulated SAM-BA bootloader of BOSSA and the Arduino bootloaders emulated by simavr.
-- **Made for Rust firmware and for CI.** `runner = "nanoflash run"` makes `cargo run` build, flash and monitor, ELF files are accepted as they are, and the `build` feature writes `memory.x` from the layout. Commands take no prompt, print `--json` and use exit codes that tell an input error from a device error and a failed verification.
+- **Made for Rust firmware and for CI.** `runner = "nanoflash run"` makes `cargo run` build, flash and monitor, ELF files are accepted as they are, and the `build` feature writes `memory.x` from the layout. Commands never ask a question, print `--json` and use exit codes that tell an input error from a device error and a failed verification.
 - **Fits existing flashing setups.** Binary, Intel HEX and ELF images are supported, and esp-web-tools manifests work unchanged. The browser package is an npm package with a `<nanoflash-button>` web component, and a hosted flasher page runs in Chrome, Edge and Opera.
 
-USB DFU, UF2, CMSIS-DAP and Nordic serial DFU are not supported yet.
+Since version 0.3.0, nanoflash also copies UF2 files to the drive of a board, such as a Raspberry Pi Pico, and flashes STM32 boards over USB DFU. It does not verify a UF2 copy. DFU is checked against a simulator only, not on a board. CMSIS-DAP and Nordic serial DFU are not supported yet.
 
 ## Explore the project
 

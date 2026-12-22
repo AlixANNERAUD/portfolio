@@ -246,7 +246,7 @@ export const projects = [
     id: "dera",
     title: "dera.page",
     description: {
-      en: "Shared services for INSA Rouen Normandie students, run with two friends who wrote most of the code; I contributed to the Genda calendar and its Matrix server.",
+      en: "Shared services for INSA Rouen Normandie students, run with two friends who wrote most of the code; I contributed to the Genda calendar and the Matrix server.",
       fr: "Des services pour les étudiants de l’INSA Rouen Normandie, menés avec deux amis qui en ont écrit l’essentiel ; j’ai contribué à Genda et au serveur Matrix.",
     },
     period: { start: "2022", end: "present" },
@@ -268,7 +268,7 @@ export const projects = [
     title: "nanobom",
     description: {
       en: "A self-hosted SBOM vulnerability tracker in Rust: matches CI uploads against OSV, flags exploited CVEs (CISA KEV, EPSS) and fails risky builds.",
-      fr: "Un outil Rust auto-hébergé de suivi des vulnérabilités des SBOM : il confronte la CI à OSV, signale les CVE exploitées et bloque les builds à risque.",
+      fr: "Un outil Rust auto-hébergé de suivi des vulnérabilités des SBOM : il confronte les envois de la CI à OSV, signale les CVE exploitées et bloque les builds à risque.",
     },
     period: { start: "2026", end: "present" },
     group: "personal",
@@ -518,8 +518,8 @@ export const projects = [
       fr: "Jeanne d’Hack CTF 2026",
     },
     description: {
-      en: "Joint first place, tied with two other teams, in the overall ranking of the 2026 Jeanne d'Hack CTF, a cybersecurity competition at the University of Rouen.",
-      fr: "Première place ex æquo avec deux autres équipes au classement général du CTF Jeanne d’Hack 2026, une compétition de cybersécurité à l’Université de Rouen.",
+      en: "Joint first place, tied with two other teams, in the student ranking of the 2026 Jeanne d'Hack CTF, a cybersecurity competition at the University of Rouen.",
+      fr: "Première place ex æquo avec deux autres équipes au classement étudiant du CTF Jeanne d’Hack 2026, une compétition de cybersécurité à l’Université de Rouen.",
     },
     period: { start: "2026" },
     group: "competition",
@@ -632,8 +632,8 @@ export const projects = [
       fr: "Cartographie d’occupation évidentielle (EOGM)",
     },
     description: {
-      en: "A ROS node in C++ that fuses LiDAR scans and odometry into an evidential occupancy grid with Dempster-Shafer theory, sped up with AVX2.",
-      fr: "Un nœud ROS en C++ qui fusionne balayages LiDAR et odométrie dans une grille d’occupation évidentielle selon Dempster-Shafer, accéléré par AVX2.",
+      en: "A ROS node in C++ that fuses LiDAR scans and odometry into an evidential occupancy grid with Dempster-Shafer theory, vectorized with AVX2.",
+      fr: "Un nœud ROS en C++ qui fusionne balayages LiDAR et odométrie dans une grille d’occupation évidentielle selon Dempster-Shafer, vectorisé avec AVX2.",
     },
     period: { start: "2024" },
     group: "academic",

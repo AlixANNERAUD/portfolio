@@ -1,13 +1,13 @@
 ---
 title: "Jeanne d’Hack CTF 2026 : 1re place ex æquo"
-description: "Première place ex æquo avec deux autres équipes au classement général du CTF Jeanne d’Hack 2026, une compétition de cybersécurité à l’Université de Rouen."
+description: "Première place ex æquo avec deux autres équipes au classement étudiant du CTF Jeanne d’Hack 2026, une compétition de cybersécurité à l’Université de Rouen."
 ---
 
-# Jeanne d’Hack CTF 2026 : première place ex æquo au classement général
+# Jeanne d’Hack CTF 2026 : première place ex æquo au classement étudiant
 
 ## Présentation
 
-Au CTF Jeanne d’Hack 2026, une compétition de cybersécurité organisée à l’Université de Rouen Normandie, notre équipe « #JeSuisAlix » a terminé première du classement général, à égalité avec deux autres équipes.
+Au CTF Jeanne d’Hack 2026, une compétition de cybersécurité organisée à l’Université de Rouen Normandie, notre équipe « #JeSuisAlix » a terminé première du classement étudiant, à égalité de points avec deux autres équipes. Cette édition avait un classement séparé pour les professionnels.
 
 ## Contexte
 
