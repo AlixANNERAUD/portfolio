@@ -1,4 +1,5 @@
 ---
+import { Pause, Play } from "@lucide/astro";
 import ProjectIcon from "../projects/ProjectIcon.astro";
 import Eyebrow from "../ui/Eyebrow.astro";
 import { experiences } from "../../data/experiences.ts";
@@ -147,6 +148,18 @@ const position = (i: number) => {
       <p class="orbit-hint" hidden>
         {t("home.orbit.hint")}
       </p>
+      {/* The drift never ends by itself, so readers can stop it (WCAG 2.2.2). */}
+      <button
+        type="button"
+        class="orbit-motion"
+        data-pause={t("home.orbit.pause")}
+        data-play={t("home.orbit.play")}
+        hidden
+      >
+        <Pause class="orbit-motion-pause" size={14} aria-hidden="true" />
+        <Play class="orbit-motion-play" size={14} aria-hidden="true" />
+        <span>{t("home.orbit.pause")}</span>
+      </button>
     </div>
   </div>
 
@@ -528,9 +541,16 @@ const position = (i: number) => {
       { passive: true },
     );
 
-    /* Off screen or in a hidden tab: drift pauses, the loop stops. */
+    /*
+     * Off screen or in a hidden tab: drift pauses, the loop stops. The
+     * button stops the drift only: the tiles still answer to the pointer.
+     */
+    let stopped = false;
     const pause = () => {
-      root.toggleAttribute("data-paused", !visible || document.hidden);
+      root.toggleAttribute(
+        "data-paused",
+        stopped || !visible || document.hidden,
+      );
       if (!visible || document.hidden) settle();
     };
     new IntersectionObserver(([entry]) => {
@@ -538,6 +558,14 @@ const position = (i: number) => {
       pause();
     }).observe(field);
     document.addEventListener("visibilitychange", pause);
+    const toggle = root.querySelector<HTMLElement>(".orbit-motion")!;
+    toggle.addEventListener("click", () => {
+      stopped = !stopped;
+      root.toggleAttribute("data-stopped", stopped);
+      toggle.querySelector("span")!.textContent =
+        (stopped ? toggle.dataset.play : toggle.dataset.pause) ?? "";
+      pause();
+    });
 
     /* Connectors: a line per related pair, drawn from tile centre to centre. */
     let lines: { line: SVGLineElement; a: Node; b: Node }[] = [];
@@ -818,7 +846,10 @@ const position = (i: number) => {
   }
   .orbit-chips[hidden],
   .orbit-results,
-  .orbit-hint[hidden] {
+  .orbit-hint[hidden],
+  .orbit-motion[hidden],
+  .orbit:not([data-stopped]) :global(.orbit-motion-play),
+  .orbit[data-stopped] :global(.orbit-motion-pause) {
     display: none;
   }
   /*
@@ -875,6 +906,30 @@ const position = (i: number) => {
     font-family: var(--font-mono);
     font-size: var(--step--2);
     letter-spacing: var(--tracking-mono);
+  }
+
+  /* Shown with scripts, and only when the tiles drift. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .orbit-motion[hidden] {
+      display: inline-flex;
+    }
+  }
+  .orbit-motion {
+    min-height: var(--control-size);
+    align-items: center;
+    gap: 0.5em;
+    margin-top: var(--space-3xs);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    cursor: pointer;
+  }
+  .orbit-motion:hover {
+    color: var(--color-text);
   }
 
   /* The field. */
