@@ -25,14 +25,31 @@ const pull = (repository: string, number: number) => ({
 
 export const contributions = [
   {
+    project: "WAMR",
+    repository: "wasm-micro-runtime/wasm-micro-runtime",
+    period: "2025, 2026",
+    summary: {
+      en: "A memory-safety fix in the WebAssembly Micro Runtime, for builds whose host allocator receives the purpose of each allocation. The size of a linear memory of 4 GiB or more was cut to 32 bits, so a guest could read and write past the end of the block. The runtime now refuses such a size. Also instruction metering for the interpreters: the host can stop a call after a set number of instructions.",
+      fr: "Une correction de sûreté mémoire dans le WebAssembly Micro Runtime, pour les builds dont l’allocateur de l’hôte reçoit l’usage de chaque allocation. La taille d’une mémoire linéaire de 4 Gio ou plus était tronquée à 32 bits, et un invité pouvait lire et écrire après la fin du bloc. Le moteur refuse maintenant une telle taille. S’y ajoute le comptage d’instructions pour les interpréteurs : l’hôte peut arrêter un appel après un nombre d’instructions donné.",
+    },
+    pulls: [
+      pull("wasm-micro-runtime/wasm-micro-runtime", 5253),
+      pull("wasm-micro-runtime/wasm-micro-runtime", 4122),
+    ],
+  },
+  {
     project: "wasmi",
     repository: "wasmi-labs/wasmi",
     period: "2026",
     summary: {
-      en: "A compilation-mode crate feature for this WebAssembly interpreter in Rust. The compilation mode is a runtime setting, so every binary contained the translators of all modes. The feature is on by default. A host that turns it off always uses lazy translation and does not contain the eager translation path. A small no_std RISC-V test program is 8.2% smaller without the feature. Also a benchmark of indirect calls into host functions, and tests that a host function that grows a memory does not leave a stale cache in the caller.",
-      fr: "Une fonctionnalité de crate compilation-mode pour cet interpréteur WebAssembly en Rust. Le mode de compilation est un réglage à l’exécution, donc chaque binaire contenait les traducteurs de tous les modes. La fonctionnalité est activée par défaut. Un hôte qui la désactive utilise toujours la traduction paresseuse et ne contient pas le chemin de traduction immédiate. Un petit programme de test no_std pour RISC-V est 8,2 % plus petit sans cette fonctionnalité. Aussi un banc d’essai des appels indirects vers des fonctions de l’hôte, et des tests vérifiant qu’une fonction de l’hôte qui agrandit une mémoire ne laisse pas de cache périmé dans l’appelant.",
+      en: "A compilation-mode crate feature for this WebAssembly interpreter in Rust. The compilation mode is a runtime setting, so every binary contained the translators of all modes. The feature is on by default. A host that turns it off always uses lazy translation and does not contain the eager translation path. A small no_std RISC-V test program is 8.2% smaller without the feature. A module now reserves the exact size of its active data segments: on the benchmark modules of the repository, the memory kept after loading falls by up to 25.5%. Also a benchmark of indirect calls into host functions, and tests that a host function that grows a memory does not leave a stale cache in the caller.",
+      fr: "Une fonctionnalité de crate compilation-mode pour cet interpréteur WebAssembly en Rust. Le mode de compilation est un réglage à l’exécution, donc chaque binaire contenait les traducteurs de tous les modes. La fonctionnalité est activée par défaut. Un hôte qui la désactive utilise toujours la traduction paresseuse et ne contient pas le chemin de traduction immédiate. Un petit programme de test no_std pour RISC-V est 8,2 % plus petit sans cette fonctionnalité. Un module réserve maintenant la taille exacte de ses segments de données actifs : sur les modules de banc d’essai du dépôt, la mémoire conservée après le chargement baisse jusqu’à 25,5 %. S’y ajoutent un banc d’essai des appels indirects vers des fonctions de l’hôte, et des tests vérifiant qu’une fonction de l’hôte qui agrandit une mémoire ne laisse pas de cache périmé dans l’appelant.",
     },
-    pulls: [pull("wasmi-labs/wasmi", 2172), pull("wasmi-labs/wasmi", 2145)],
+    pulls: [
+      pull("wasmi-labs/wasmi", 2174),
+      pull("wasmi-labs/wasmi", 2172),
+      pull("wasmi-labs/wasmi", 2145),
+    ],
   },
   {
     project: "tun2proxy",
@@ -43,6 +60,16 @@ export const contributions = [
       fr: "Dans cet outil Rust, qui fait passer le trafic d’une interface TUN par un proxy HTTP ou SOCKS, le mode DNS virtuel donnait une réponse vide aux requêtes d’enregistrements sans adresse, comme SRV, TXT ou MX. Les chaînes de connexion mongodb+srv:// et la découverte de services par SRV échouaient alors. Ces requêtes passent maintenant par le proxy en TCP. Au plus 64 s’exécutent en même temps, et une requête qui échoue ou dure plus de 5 secondes reçoit une réponse SERVFAIL. Depuis la version 0.8.10, les versions publiées comprennent aussi une compilation statique aarch64 pour musl, qui fonctionne sur Alpine Linux.",
     },
     pulls: [pull("tun2proxy/tun2proxy", 288), pull("tun2proxy/tun2proxy", 287)],
+  },
+  {
+    project: "LVGL",
+    repository: "lvgl/lvgl",
+    period: "2026",
+    summary: {
+      en: "Two fixes to the dropdown widget. The open list kept reading its options after they were freed or replaced. A text longer than the button ran under the arrow symbol, and is now cut before it.",
+      fr: "Deux corrections du widget de liste déroulante. La liste ouverte continuait de lire ses options après leur libération ou leur remplacement. Un texte plus long que le bouton passait sous le symbole de flèche, et il est maintenant coupé avant.",
+    },
+    pulls: [pull("lvgl/lvgl", 11023), pull("lvgl/lvgl", 10898)],
   },
   {
     project: "esp-idf-part",
@@ -104,8 +131,8 @@ export const contributions = [
     repository: "vendurehq/vendure",
     period: "2026",
     summary: {
-      en: "A complete and corrected French translation of the dashboard of this headless commerce platform: 106 missing messages, 166 corrected ones, and a separate message context for a label, so that French can use two different words.",
-      fr: "Une traduction française complète et corrigée du tableau de bord de cette plateforme de commerce headless : 106 messages manquants, 166 messages corrigés, et un contexte de message distinct pour un libellé, afin que le français puisse employer deux mots différents.",
+      en: "A complete and corrected French translation of the dashboard of this headless commerce platform: 106 messages added, 166 corrected, and a separate message context for a label, so that French can use two different words.",
+      fr: "Une traduction française complète et corrigée du tableau de bord de cette plateforme de commerce headless : 106 messages ajoutés, 166 corrigés, et un contexte de message distinct pour un libellé, afin que le français puisse employer deux mots différents.",
     },
     pulls: [pull("vendurehq/vendure", 6285), pull("vendurehq/vendure", 6286)],
   },
@@ -247,16 +274,6 @@ export const contributions = [
     ],
   },
   {
-    project: "LVGL",
-    repository: "lvgl/lvgl",
-    period: "2026",
-    summary: {
-      en: "A fix to the dropdown widget, whose open list kept reading its options after they were freed or replaced.",
-      fr: "Une correction du widget de liste déroulante, dont la liste ouverte continuait de lire ses options après leur libération ou leur remplacement.",
-    },
-    pulls: [pull("lvgl/lvgl", 10898)],
-  },
-  {
     project: "smolvm",
     repository: "smol-machines/smolvm",
     period: "2026",
@@ -293,16 +310,6 @@ export const contributions = [
       fr: "Une adresse de script personnalisée pour les statistiques Umami dans ce thème Hugo, pour les instances auto-hébergées et les proxys.",
     },
     pulls: [pull("jpanther/congo", 1103)],
-  },
-  {
-    project: "WAMR",
-    repository: "wasm-micro-runtime/wasm-micro-runtime",
-    period: "2025",
-    summary: {
-      en: "Instruction metering in the WebAssembly Micro Runtime: a call hands control back to the host after a set number of instructions, so a cooperative scheduler can share the processor.",
-      fr: "Comptage d’instructions dans le WebAssembly Micro Runtime : un appel rend la main à l’hôte après un nombre d’instructions donné, pour qu’un ordonnanceur coopératif puisse partager le processeur.",
-    },
-    pulls: [pull("wasm-micro-runtime/wasm-micro-runtime", 4122)],
   },
   {
     project: "Embassy",
