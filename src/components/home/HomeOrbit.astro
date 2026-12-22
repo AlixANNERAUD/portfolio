@@ -742,6 +742,12 @@ const position = (i: number) => {
     /* The wrap spans the hero; only the copy itself takes the pointer. */
     pointer-events: none;
   }
+  /* The caption of a tile sits under the copy: keep its three lines free. */
+  @media (min-width: 960px) {
+    .orbit-copy-wrap {
+      padding-bottom: calc(var(--space-l) + 6rem);
+    }
+  }
   .orbit-copy {
     min-width: 0;
     max-width: calc(100% * 7 / 12);

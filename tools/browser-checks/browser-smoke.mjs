@@ -248,6 +248,16 @@ for (const [engineName, engine] of [
               path + " direct links are on the first screen at " + width,
             );
           }
+          if (width >= 960) {
+            const gap = await page.evaluate(
+              () =>
+                document.querySelector(".orbit-caption").getBoundingClientRect()
+                  .top -
+                document.querySelector(".orbit-copy").getBoundingClientRect()
+                  .bottom,
+            );
+            assert.ok(gap >= 0, path + " the caption covers the copy: " + gap);
+          }
           // Wait for the entrance, then check that no tile covers the copy.
           await page.waitForTimeout(1300);
           const overlaps = await page.evaluate(() => {
