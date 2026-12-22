@@ -180,6 +180,37 @@ for (const [engineName, engine] of [
           new RegExp("^" + allName),
         );
         assert.equal(await visibleCards.count(), total);
+        assert.equal(new URL(page.url()).search, "", path + " clean address");
+
+        // Back from a project page returns to the same filtered list.
+        const security = bar.locator("button[value=security]");
+        await security.click();
+        const filtered = await visibleCards.count();
+        assert.ok(filtered < total, path + " security is a subset");
+        await visibleCards.first().getByRole("link").first().click();
+        await page.waitForURL("**/projects/*", {
+          waitUntil: "domcontentloaded",
+          timeout: 10000,
+        });
+        await page.goBack({ waitUntil: "domcontentloaded", timeout: 10000 });
+        await page
+          .locator('button[value=security][aria-pressed="true"]')
+          .waitFor({ timeout: 10000 });
+        assert.equal(
+          await visibleCards.count(),
+          filtered,
+          path + " Back keeps the filter",
+        );
+        await page.goto(base + path + "?category=unknown", {
+          waitUntil: "domcontentloaded",
+          timeout: 10000,
+        });
+        await bar.waitFor({ state: "visible", timeout: 10000 });
+        assert.equal(
+          await visibleCards.count(),
+          total,
+          path + " an unknown category shows every project",
+        );
 
         await page.setViewportSize({ width: 390, height: 844 });
         await page.waitForTimeout(60);
