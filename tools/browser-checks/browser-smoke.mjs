@@ -289,12 +289,31 @@ for (const [engineName, engine] of [
             true,
             path + " chips appear with JavaScript",
           );
+          const actions = hero.locator(".orbit-actions a");
+          assert.equal(await actions.count(), 2, path + " two direct links");
+          for (const action of await actions.all()) {
+            const box = await action.boundingBox();
+            assert.ok(
+              box && box.y + box.height <= height,
+              path + " direct links are on the first screen at " + width,
+            );
+          }
+          if (width >= 960) {
+            const gap = await page.evaluate(
+              () =>
+                document.querySelector(".orbit-caption").getBoundingClientRect()
+                  .top -
+                document.querySelector(".orbit-copy").getBoundingClientRect()
+                  .bottom,
+            );
+            assert.ok(gap >= 0, path + " the caption covers the copy: " + gap);
+          }
           // Wait for the entrance, then check that no tile covers the copy.
           await page.waitForTimeout(1300);
           const overlaps = await page.evaluate(() => {
             const copy = [
               ...document.querySelectorAll(
-                ".orbit-title-line, .orbit-tagline, .orbit-chips button",
+                ".orbit-title-line, .orbit-tagline, .orbit-actions a, .orbit-chips button",
               ),
             ]
               .filter((node) => node.getClientRects().length)
