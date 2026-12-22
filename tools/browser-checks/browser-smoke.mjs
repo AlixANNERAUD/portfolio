@@ -524,6 +524,24 @@ for (const [engineName, engine] of [
           path + " focus shows the caption",
         );
 
+        // The button stops the drift and starts it again.
+        const drift = () =>
+          page
+            .locator(".orbit-drift")
+            .first()
+            .evaluate((node) => getComputedStyle(node).animationPlayState);
+        await page.evaluate(() => document.activeElement.blur());
+        await page.waitForTimeout(200);
+        const motion = page.locator(".orbit-motion");
+        const pauseLabel = await motion.innerText();
+        assert.equal(await drift(), "running", path + " the tiles drift");
+        await motion.click();
+        assert.equal(await drift(), "paused", path + " the button pauses");
+        assert.notEqual(await motion.innerText(), pauseLabel);
+        await motion.click();
+        assert.equal(await drift(), "running", path + " the button resumes");
+        assert.equal(await motion.innerText(), pauseLabel);
+
         // Off screen, the drift pauses.
         await page.setViewportSize({ width: 1440, height: 500 });
         await page.evaluate(() =>
@@ -555,6 +573,11 @@ for (const [engineName, engine] of [
             .evaluate((node) => getComputedStyle(node).animationName),
           "none",
           path + " no drift under reduced motion",
+        );
+        assert.equal(
+          await page.locator(".orbit-motion").isVisible(),
+          false,
+          path + " no pause button without motion",
         );
         await page.locator("[data-id=mini-train-store] a").focus();
         assert.equal(

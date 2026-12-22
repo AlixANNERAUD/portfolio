@@ -50,6 +50,8 @@ const en = {
   "home.orbit.fieldLabel": "Experience and projects",
   "home.orbit.filterLabel": "Highlight a category",
   "home.orbit.all": "All",
+  "home.orbit.pause": "Pause the animation",
+  "home.orbit.play": "Play the animation",
   "home.orbit.hint":
     "Move your cursor through the field. Every tile is a link.",
   "home.now.eyebrow": "Now",
@@ -266,6 +268,8 @@ const fr: Record<UIKey, string> = {
   "home.orbit.fieldLabel": "Parcours et projets",
   "home.orbit.filterLabel": "Mettre en avant une catégorie",
   "home.orbit.all": "Tout",
+  "home.orbit.pause": "Mettre l’animation en pause",
+  "home.orbit.play": "Relancer l’animation",
   "home.orbit.hint":
     "Déplacez le curseur dans le champ. Chaque tuile est un lien.",
   "home.now.eyebrow": "En ce moment",
