@@ -17,7 +17,7 @@ It is published on crates.io as one crate that re-exports a set of smaller ones,
 - **Single-pass pipelines.** Format conversion, channel mapping, volume and mixing chain from a source to a sink. The compiler fuses the chain into a single loop, without intermediate buffers.
 - **Fixed or floating point.** Volume and mixing run in Q31 fixed point on cores without a floating-point unit and in `f32` on cores with one. The default is chosen from the target at build time, can be forced with a feature, or selected at run time once per buffer.
 - **Made for DMA and interrupts.** A lock-free single-producer, single-consumer ring buffer hands out contiguous slices. Every operation is non-blocking: it processes what fits and reports how much it did.
-- **Codecs included.** WAV, G.711 and IMA ADPCM encoders and decoders are bit-exact with the reference implementations. The crate also has codecs for FLAC (decoding only), QOA, G.722 and SBC, reads AIFF files, and decodes MP3 behind an optional feature.
+- **Codecs included.** G.711 and IMA ADPCM encoders and decoders are bit-exact with the reference implementations, and a decoder reads WAV files. The crate also has codecs for FLAC (decoding only), QOA, G.722 and SBC, reads AIFF files, and decodes MP3 behind an optional feature.
 - **Checked in CI.** Tests on every combination of features, runs under Miri, and builds for Cortex-M0, Cortex-M4F and RISC-V targets.
 
 ## Explore the project
