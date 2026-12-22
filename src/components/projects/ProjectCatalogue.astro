@@ -118,21 +118,40 @@ const filters = [
     const buttons = [...bar.querySelectorAll("button")];
     const forms = { one: countOne, other: countOther };
 
+    const select = (button: HTMLButtonElement) => {
+      let shown = 0;
+      for (const card of cards) {
+        card.hidden =
+          button.value !== "all" && card.dataset.category !== button.value;
+        if (!card.hidden) shown++;
+      }
+      for (const other of buttons) {
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+      status.textContent = formatPlural(shown, forms, lang);
+    };
+
+    // The area is kept in the address, so that Back from a project page
+    // returns to the same list. It replaces the history entry: a filter is
+    // not a page of its own.
     for (const button of buttons) {
       button.addEventListener("click", () => {
-        let shown = 0;
-        for (const card of cards) {
-          card.hidden =
-            button.value !== "all" && card.dataset.category !== button.value;
-          if (!card.hidden) shown++;
-        }
-        for (const other of buttons) {
-          other.setAttribute("aria-pressed", String(other === button));
-        }
-        status.textContent = formatPlural(shown, forms, lang);
+        select(button);
+        const url = new URL(location.href);
+        if (button.value === "all") url.searchParams.delete("category");
+        else url.searchParams.set("category", button.value);
+        history.replaceState(history.state, "", url);
       });
     }
+    const requested = new URLSearchParams(location.search).get("category");
+    const initial = buttons.find(({ value }) => value === requested);
+    if (initial) select(initial);
     bar.hidden = false;
+    // On a phone the filters scroll in one row: show the restored one.
+    if (initial) {
+      const inset = parseFloat(getComputedStyle(bar).paddingLeft) || 0;
+      bar.scrollLeft = initial.offsetLeft - bar.offsetLeft - inset;
+    }
   }
 </script>
 
