@@ -13,7 +13,7 @@ Running a neural network on a microcontroller usually means a trade-off. TensorF
 
 ## Technical choices
 
-- **Models loaded at run time, in place.** Loading checks the bytes and runs them where they are: the weights are never copied, even from memory-mapped flash.
+- **Models loaded at run time, in place.** Loading checks the bytes, and inference reads the weights where they are: they are never copied, even from memory-mapped flash.
 - **Each chip's kernels, without an SDK.** Arm's CMSIS-NN on Cortex-M and Espressif's ESP-NN on the ESP32-S3 ship with the crates and are compiled by Cargo. If no optimized kernel supports an operator's configuration, `nanoglia` falls back to portable code. An application can add its own backend, for instance to drive an accelerator.
 - **Memory chosen by the caller.** One allocation per model, one per inference context and none per inference, from the allocator passed in or a static buffer sized ahead of time. The MLPerf Tiny keyword-spotting model needs 23.3 KiB.
 - **Checking model files.** The reader validates the model before use and forbids `unsafe` code. CI fuzzes the reader and the loading path.

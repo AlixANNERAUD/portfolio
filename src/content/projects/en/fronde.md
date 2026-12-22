@@ -10,7 +10,7 @@ description: "A self-hosted personal agent server in Rust: a web chat on the own
 Fronde is a self-hosted personal assistant. It is one Rust binary with two layers.
 
 - The **hub** keeps one set of tools and serves it over the Model Context Protocol (MCP): a memory in Markdown files, a CalDAV calendar with reminders, and the tools of other MCP servers. Any MCP client reaches the same tools at `/mcp`, with a bearer token.
-- The **assistant** drives a coding agent through the Agent Client Protocol (ACP) and shows the conversation in a web chat. The agent is signed in with the owner's own subscription, not with a paid API key. Four agent providers have a profile, and each conversation keeps its provider and its model.
+- The **assistant** drives a coding agent through the Agent Client Protocol (ACP) and shows the conversation in a web chat. Four agent providers have a profile. With three of them, the agent is signed in with the owner's own subscription, not with a paid API key. The fourth can use an API key. Each conversation keeps its provider and its model.
 
 Fronde runs as one binary or one container, configured with one TOML file. Secrets live in files or environment variables, never in the configuration. The chat interface is in French only for now. The project started on 16 November 2026 and is in active development, without a release yet.
 

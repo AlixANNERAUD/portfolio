@@ -13,7 +13,7 @@ Faire tourner un réseau de neurones sur microcontrôleur impose d’habitude un
 
 ## Choix techniques
 
-- **Des modèles chargés à l’exécution, sur place.** Le chargement vérifie les octets et les exécute là où ils se trouvent : les poids ne sont jamais copiés, même depuis une flash projetée en mémoire.
+- **Des modèles chargés à l’exécution, sur place.** Le chargement vérifie les octets, et l’inférence lit les poids là où ils se trouvent : ils ne sont jamais copiés, même depuis une flash projetée en mémoire.
 - **Les noyaux de chaque puce, sans SDK.** CMSIS-NN d’Arm sur Cortex-M et ESP-NN d’Espressif sur ESP32-S3 sont fournis avec les crates et compilés par Cargo. Si aucun noyau optimisé ne prend en charge la configuration d’un opérateur, `nanoglia` utilise du code portable. Une application peut ajouter son propre moteur, par exemple pour piloter un accélérateur.
 - **La mémoire choisie par l’appelant.** Une allocation par modèle, une par contexte d’inférence et aucune par inférence, depuis l’allocateur fourni ou un tampon statique dimensionné à l’avance. Le modèle de détection de mots-clés de MLPerf Tiny tient dans 23,3 Kio.
 - **Vérification des fichiers.** Le lecteur vérifie le modèle avant utilisation et interdit le code `unsafe`. L’intégration continue soumet le lecteur et le reste du chargement à des tests de fuzzing.

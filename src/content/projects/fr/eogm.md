@@ -1,6 +1,6 @@
 ---
 title: "EOGM : cartographie évidentielle sous ROS"
-description: "Un nœud ROS en C++ qui fusionne balayages LiDAR et odométrie dans une grille d’occupation évidentielle (théorie de Dempster-Shafer), accéléré par AVX2."
+description: "Un nœud ROS en C++ qui fusionne balayages LiDAR et odométrie dans une grille d’occupation évidentielle (théorie de Dempster-Shafer), vectorisé avec AVX2."
 ---
 
 # Cartographie d’occupation évidentielle pour un robot mobile
@@ -9,7 +9,7 @@ description: "Un nœud ROS en C++ qui fusionne balayages LiDAR et odométrie dan
 
 Une grille d’occupation classique estime si chaque cellule de l’environnement d’un robot est libre ou occupée. Un vrai robot doit aussi composer avec des observations incomplètes, des mesures contradictoires et des obstacles mobiles, qu’une seule probabilité par cellule masque.
 
-Dans ce projet de troisième année du cycle ingénieur à l’INSA Rouen Normandie (2023-2024), notre binôme a mis en œuvre une grille d’occupation évidentielle (EOGM). Selon la théorie de Dempster-Shafer, chaque cellule porte des masses de croyance pour quatre états : libre, occupé, inconnu et conflit. Le travail s’appuie sur un [article de recherche de notre enseignant](https://www.researchgate.net/publication/337171728_25D_Evidential_Grids_for_Dynamic_Object_Detection) consacré aux grilles évidentielles pour la détection d’objets dynamiques.
+Dans ce projet de troisième année à l’INSA Rouen Normandie (2023-2024), notre binôme a mis en œuvre une grille d’occupation évidentielle (EOGM). Selon la théorie de Dempster-Shafer, chaque cellule porte des masses de croyance pour quatre états : libre, occupé, inconnu et conflit. Le travail s’appuie sur un [article de recherche de notre enseignant](https://www.researchgate.net/publication/337171728_25D_Evidential_Grids_for_Dynamic_Object_Detection) consacré aux grilles évidentielles pour la détection d’objets dynamiques.
 
 ## Architecture
 

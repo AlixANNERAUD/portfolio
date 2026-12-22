@@ -1,6 +1,6 @@
 ---
 title: "EOGM: evidential occupancy mapping in ROS"
-description: "A C++ ROS node that fuses LiDAR scans and odometry into an evidential occupancy grid using Dempster-Shafer theory, sped up with AVX2 and OpenMP."
+description: "A C++ ROS node that fuses LiDAR scans and odometry into an evidential occupancy grid using Dempster-Shafer theory, written with AVX2 and OpenMP."
 ---
 
 # Evidential occupancy grid mapping for a mobile robot
