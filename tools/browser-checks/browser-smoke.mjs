@@ -201,6 +201,25 @@ for (const [engineName, engine] of [
           filtered,
           path + " Back keeps the filter",
         );
+        assert.equal(
+          new URL(page.url()).searchParams.get("category"),
+          "security",
+          path + " the address keeps the filter",
+        );
+        // A new load, so that the back/forward cache cannot hide an error.
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(base + path + "?category=data", {
+          waitUntil: "domcontentloaded",
+          timeout: 10000,
+        });
+        const restored = bar.locator('button[value=data][aria-pressed="true"]');
+        await restored.waitFor({ timeout: 10000 });
+        const box = await restored.boundingBox();
+        assert.ok(
+          box && box.x >= 0 && box.x + box.width <= 390,
+          path + " the restored filter is on the screen",
+        );
+        await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(base + path + "?category=unknown", {
           waitUntil: "domcontentloaded",
           timeout: 10000,

@@ -147,6 +147,11 @@ const filters = [
     const initial = buttons.find(({ value }) => value === requested);
     if (initial) select(initial);
     bar.hidden = false;
+    // On a phone the filters scroll in one row: show the restored one.
+    if (initial) {
+      const inset = parseFloat(getComputedStyle(bar).paddingLeft) || 0;
+      bar.scrollLeft = initial.offsetLeft - bar.offsetLeft - inset;
+    }
   }
 </script>
 
