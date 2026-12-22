@@ -5,7 +5,7 @@ import { experiences } from "../../data/experiences.ts";
 import { getProject } from "../../data/projects.ts";
 import { site } from "../../data/site.ts";
 import { localize } from "../../data/types.ts";
-import type { Locale } from "../../i18n/locales.ts";
+import { localizePath, type Locale } from "../../i18n/locales.ts";
 import { useTranslations } from "../../i18n/ui.ts";
 import { templateParts } from "../../lib/format.ts";
 import {
@@ -96,6 +96,20 @@ const position = (i: number) => {
             part.text
           ),
         )}
+      </p>
+      {/* The two pages most readers look for, on the first screen. */}
+      <p class="orbit-actions">
+        <a href={localizePath("/projects", lang)}>{t("nav.projects")}</a>
+        <a
+          href={site.resumePdf[lang]}
+          hreflang={lang}
+          type="application/pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("resume.pdfTitle")}
+          <span class="visually-hidden"> {t("a11y.newTab")}</span>
+        </a>
       </p>
       <div
         class="orbit-chips"
@@ -775,11 +789,26 @@ const position = (i: number) => {
     font-weight: 600;
   }
 
+  .orbit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-m);
+    margin: var(--space-xs) 0 0;
+  }
+  .orbit-actions a {
+    display: inline-flex;
+    min-height: var(--control-size);
+    align-items: center;
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-underline-offset: 0.18em;
+  }
+
   .orbit-chips {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3xs);
-    margin-top: var(--space-l);
+    margin-top: var(--space-s);
   }
   .orbit-chips[hidden],
   .orbit-results,
