@@ -5,41 +5,32 @@ description: "A C++ ROS node that fuses LiDAR scans and odometry into an evident
 
 # Evidential occupancy grid mapping for a mobile robot
 
-## The problem
+A robot that draws a map usually gives each square one number: the probability that something is there. At 50%, you do not know if it has never looked, or if it looked twice and got two different answers. For a robot, these are very different situations.
 
-A classic occupancy grid estimates whether each cell of a robot's surroundings is free or occupied. A real robot also faces incomplete observations, conflicting measurements and moving obstacles, which a single probability per cell hides.
+An evidential map keeps them apart. Each square has four values: free, occupied, unknown and conflict. The idea comes from Dempster-Shafer theory, and our project follows [a paper co-written by our supervisor](https://www.researchgate.net/publication/337171728_25D_Evidential_Grids_for_Dynamic_Object_Detection). In 2024, two of us at INSA Rouen made it run on a real robot, as a C++ program for ROS, a common set of software tools for robots.
 
-In this third-year engineering project at INSA Rouen Normandie (2023–2024), our team of two implemented an evidential occupancy grid map (EOGM). Following Dempster-Shafer theory, each cell carries belief masses for four states: free, occupied, unknown and conflict. The work builds on a [research paper by our professor](https://www.researchgate.net/publication/337171728_25D_Evidential_Grids_for_Dynamic_Object_Detection) on evidential grids for dynamic object detection.
+## What it does
 
-## Architecture
+The robot turns a laser around itself. Along each beam, the squares are free, and the one where the beam stops is occupied. The program places this small map in the big one with the help of the wheels and the inertial sensor, then combines the two. We also wrote code to make old observations count less, but the version in the repository never stores its result.
 
-The project is a ROS 1 node written in C++11 for ROS Melodic. For each LiDAR scan, it goes through five steps:
+Conflict turned out to be the useful value. When someone walks across the room, the map says "free" and the laser says "occupied". In our tests, a person who walked around shows up as a circle of points on the map.
 
-1. **Observe.** Read the scan and the latest odometry.
-2. **Rasterize.** Trace each beam with Bresenham's algorithm: cells along the beam are marked free, and the cell where it hits an obstacle is marked occupied.
-3. **Assign evidence.** Turn these observations into belief masses in a local evidential grid.
-4. **Fuse.** Align the local grid using odometry, then combine it with the global map using an evidential combination rule, after discounting older information.
-5. **Publish.** Convert the global map into an OctoMap message on the `/global_eogm` topic, displayed in RViz.
+## Eight squares at a time
 
-## Technical choices
+There are many squares, and the calculation must keep up with the laser. My part was mostly this one: the calculation of the four values, the fusion of the maps, and the correction of position. My teammate wrote the conversion of the laser scans into a grid.
 
-- **Uncertainty kept explicit.** Unknown and conflicting evidence each get their own mass, so the map shows where sensors disagree instead of averaging it away.
-- **Temporal discounting.** Older observations count less and less, so the map can follow a changing environment.
-- **AVX2 vectorization.** Belief-mass operations use AVX2 intrinsics on batches of eight single-precision values.
-- **OpenMP parallelism.** Scan conversion and grid fusion run on several cores.
-- **Standard ROS output.** Publishing an OctoMap message lets RViz show free, occupied and conflicting cells without a custom viewer.
+I used AVX2 instructions, which do eight calculations at once. The results were wrong, and I looked for the reason until after midnight. There were two. The instruction that loads eight values takes them in reverse order, so each square received the result of another one. I was also overwriting the first value before the next one had used it. The title of my commit blames "poor AVX documentation", and in less polite words, the bug.
 
-## Results
+I never measured what it gained, so I claim nothing about it.
 
-We tested the node on a Robotnik Summit-XL robot from the INSA P.E.R.M.I.S. platform, in a room of about 7 × 6 m. According to our report, the room boundaries were mapped coherently, moving objects were visible in the observations, and the node ran at about 15 Hz during that experiment. This rate is an observation from one experiment, not a benchmark, and no speedup over a scalar version is claimed for AVX2.
+## On the robot
 
-## Limitations
+We tested it on a Robotnik Summit-XL in a room of about 7 by 6 metres. The walls were in the right place, the moving person was visible, and the program ran at about 15 Hz. This is one test, not a benchmark.
 
-- IMU and odometry noise caused conflicts near the room boundaries; localization and IMU filtering would need further work.
-- The code targets ROS Melodic on Ubuntu 18.04, both end-of-life, and needs an x86 processor with AVX2. It has not been tested on newer ROS versions or ROS 2.
-- Topics, grid size and resolution are set in the source code rather than exposed as ROS parameters.
-- It is a research prototype, not a complete SLAM system.
+The weak point is position. The inertial sensor is noisy, so when the robot moves, the walls no longer fall in quite the same place, and conflicts appear along them. We moved the robot slowly to limit that.
 
-## Explore the project
+The code needs ROS Melodic and Ubuntu 18.04, which are no longer maintained, and the size of the map is written in the source code.
 
-- [Source code and LaTeX report](https://github.com/AlixANNERAUD/Evidential_occupancy_map)
+## Read more
+
+- [Source code and report](https://github.com/AlixANNERAUD/Evidential_occupancy_map)

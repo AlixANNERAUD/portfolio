@@ -5,41 +5,32 @@ description: "Un nœud ROS en C++ qui fusionne balayages LiDAR et odométrie dan
 
 # Cartographie d’occupation évidentielle pour un robot mobile
 
-## Le problème
+Un robot qui dessine une carte donne en général un seul nombre à chaque case : la probabilité qu’il y ait quelque chose. À 50 %, on ne sait pas s’il n’a jamais regardé, ou s’il a regardé deux fois et obtenu deux réponses différentes. Pour un robot, ce sont deux situations très différentes.
 
-Une grille d’occupation classique estime si chaque cellule de l’environnement d’un robot est libre ou occupée. Un vrai robot doit aussi composer avec des observations incomplètes, des mesures contradictoires et des obstacles mobiles, qu’une seule probabilité par cellule masque.
+Une carte évidentielle les sépare. Chaque case a quatre valeurs : libre, occupée, inconnue et conflit. L’idée vient de la théorie de Dempster-Shafer, et notre projet suit [un article cosigné par la personne qui nous encadrait](https://www.researchgate.net/publication/337171728_25D_Evidential_Grids_for_Dynamic_Object_Detection). En 2024, à deux, à l’INSA Rouen, nous l’avons fait tourner sur un vrai robot, sous la forme d’un programme C++ pour ROS, une boîte à outils logicielle courante en robotique.
 
-Dans ce projet de troisième année à l’INSA Rouen Normandie (2023-2024), notre binôme a mis en œuvre une grille d’occupation évidentielle (EOGM). Selon la théorie de Dempster-Shafer, chaque cellule porte des masses de croyance pour quatre états : libre, occupé, inconnu et conflit. Le travail s’appuie sur un [article de recherche de notre enseignant](https://www.researchgate.net/publication/337171728_25D_Evidential_Grids_for_Dynamic_Object_Detection) consacré aux grilles évidentielles pour la détection d’objets dynamiques.
+## Ce qu’il fait
 
-## Architecture
+Le robot fait tourner un laser autour de lui. Le long de chaque rayon, les cases sont libres, et celle où il s’arrête est occupée. Le programme place cette petite carte dans la grande à l’aide des roues et de la centrale inertielle, puis combine les deux. Nous avons aussi écrit du code pour que les vieilles observations comptent moins, mais la version du dépôt n’enregistre jamais son résultat.
 
-Le projet est un nœud ROS 1 écrit en C++11 pour ROS Melodic. Chaque balayage LiDAR passe par cinq étapes :
+Le conflit s’est révélé être la valeur utile. Quand quelqu’un traverse la pièce, la carte dit « libre » et le laser dit « occupée ». Dans nos essais, une personne qui se promenait apparaissait comme un cercle de points sur la carte.
 
-1. **Observer.** Lire le balayage et la dernière odométrie.
-2. **Tracer.** Suivre chaque faisceau avec l’algorithme de Bresenham : les cellules traversées sont marquées libres, et celle où il touche un obstacle est marquée occupée.
-3. **Attribuer les masses.** Convertir ces observations en masses de croyance dans une grille évidentielle locale.
-4. **Fusionner.** Recaler la grille locale grâce à l’odométrie, puis la combiner avec la carte globale selon une règle de combinaison évidentielle, après affaiblissement des informations anciennes.
-5. **Publier.** Convertir la carte globale en message OctoMap sur le topic `/global_eogm`, affiché dans RViz.
+## Huit cases à la fois
 
-## Choix techniques
+Il y a beaucoup de cases, et le calcul doit suivre le laser. C’était surtout ma part : le calcul des quatre valeurs, la fusion des cartes et la correction de la position. L’autre moitié du binôme a écrit la conversion des mesures du laser en grille.
 
-- **Une incertitude explicite.** Les états inconnu et conflit ont chacun leur propre masse : la carte montre où les capteurs se contredisent au lieu de lisser ce désaccord.
-- **Un affaiblissement temporel.** Les observations anciennes comptent de moins en moins, ce qui permet à la carte de suivre un environnement qui change.
-- **Une vectorisation AVX2.** Les opérations sur les masses de croyance utilisent des instructions AVX2 sur des lots de huit valeurs en simple précision.
-- **Un parallélisme OpenMP.** La conversion des balayages et la fusion des grilles s’exécutent sur plusieurs cœurs.
-- **Une sortie ROS standard.** Publier un message OctoMap permet à RViz d’afficher les cellules libres, occupées et en conflit sans visualiseur dédié.
+J’ai utilisé les instructions AVX2, qui font huit calculs d’un coup. Les résultats étaient faux, et j’ai cherché pourquoi jusqu’après minuit. Il y avait deux raisons. L’instruction qui charge huit valeurs les prend dans l’ordre inverse, donc chaque case recevait le résultat d’une autre. J’écrasais aussi la première valeur avant que la suivante s’en soit servie. Le titre de mon commit accuse la « pauvre documentation d’AVX », et, en termes moins polis, le bug.
 
-## Résultats
+Je n’ai jamais mesuré ce que ça faisait gagner, donc je n’en dis rien.
 
-Nous avons testé le nœud sur un robot Robotnik Summit-XL de la plateforme P.E.R.M.I.S. de l’INSA, dans une salle d’environ 7 × 6 m. D’après notre rapport, les limites de la salle étaient cartographiées de façon cohérente, les objets mobiles apparaissaient dans les observations, et le nœud tournait à environ 15 Hz pendant cette expérience. Cette fréquence est une observation issue d’une seule expérience, pas une mesure de performance, et aucun gain d’AVX2 par rapport à une version scalaire n’est revendiqué.
+## Sur le robot
 
-## Limites
+Nous l’avons testé sur un Robotnik Summit-XL, dans une pièce d’environ 7 mètres sur 6. Les murs étaient au bon endroit, la personne en mouvement se voyait, et le programme tournait à environ 15 Hz. C’est un essai, pas un banc de mesure.
 
-- Le bruit de la centrale inertielle et de l’odométrie a créé des conflits près des murs ; la localisation et le filtrage des données inertielles demanderaient du travail supplémentaire.
-- Le code cible ROS Melodic sous Ubuntu 18.04, deux versions en fin de vie, et nécessite un processeur x86 compatible AVX2. Il n’a pas été testé sur des versions plus récentes de ROS ni sur ROS 2.
-- Les topics, la taille de la grille et la résolution sont fixés dans le code source au lieu d’être des paramètres ROS.
-- C’est un prototype de recherche, pas un système SLAM complet.
+Le point faible est la position. La centrale inertielle est bruitée : quand le robot bouge, les murs ne tombent plus tout à fait au même endroit, et des conflits apparaissent le long d’eux. Nous déplacions le robot lentement pour limiter ça.
 
-## Explorer le projet
+Le code a besoin de ROS Melodic et d’Ubuntu 18.04, qui ne sont plus maintenus, et la taille de la carte est écrite dans le code source.
 
-- [Code source et rapport LaTeX](https://github.com/AlixANNERAUD/Evidential_occupancy_map)
+## Pour aller plus loin
+
+- [Code source et rapport](https://github.com/AlixANNERAUD/Evidential_occupancy_map)
