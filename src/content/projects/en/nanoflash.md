@@ -5,28 +5,72 @@ description: "A Rust tool that flashes ESP32, Arduino AVR, SAMD and nRF52 boards
 
 # nanoflash: one tool to flash boards, in the terminal and in the browser
 
-## Overview
+To put a program on an ESP32, you use esptool. On an Arduino Nano 33 BLE, it is bossac. On an Arduino Uno, it is avrdude. Three boards on the desk mean three tools, three ways to describe the memory, and three sets of error messages.
 
-`nanoflash` flashes ESP32 and other Espressif chips, Arduino AVR boards (Uno, Nano, Pro Mini, Mega 2560, Leonardo) and Arduino SAMD21 and Nano 33 BLE boards with one tool. The same engine runs as a command line, as a Cargo runner behind `cargo run`, in a serial monitor that decodes `defmt` logs, and in the browser over Web Serial, compiled to WebAssembly. It is written in Rust and published under the MIT or Apache-2.0 license. Version 0.1.0, the first release, came out in November 2026.
+In November 2026 I looked for one tool that covered them all, and that also worked in a web page. [probe-rs](https://probe.rs) comes close, but it needs a debug probe, and these boards only need their USB cable. Each web flasher that I found handled one vendor or one protocol. I started nanoflash the next day.
 
-Each vendor ships its own flashing tool (esptool, bossac, avrdude) and its own partition format. nanoflash replaces them with one tool and one description of the flash. A project that ships firmware to users can also put a flash button on a web page.
+It is written in Rust. It works as a command, behind `cargo run`, and in Chrome, Edge or Opera. [Xila](/projects/xila) flashes its boards with it.
 
-[Xila](/projects/xila) uses it. Its platform repository flashes its boards with nanoflash, one layout and one manifest for each board, and publishes the manifests with its release images.
+## Nothing is erased until everything is checked
 
-## Technical choices
+The worst moment to find a mistake is after the erase. nanoflash first reads each image and checks its size, its position, that nothing overlaps, and its digest if you give one. Then it connects, learns what the chip and its bootloader allow, and checks again. A file that fails a check costs you an error message, and the old program is still on the board.
 
-- **One layout file for the partitions.** A TOML file gives the flash size and the named partitions. nanoflash computes the offsets, checks the alignment, the overlap and the sizes, and writes what each family needs: an Espressif partition table, an MBR, linker regions or Rust constants. The command, the firmware's `build.rs` and the browser read the same file.
-- **Nothing is erased before every check passes.** Digests, alignment, overlap, partition sizes, flash size and the limits of the bootloader are checked before the first erase. They are checked again against the flash size that the chip reports. A wrong manifest costs an error message, not a board stuck in its bootloader.
-- **One engine for each protocol, native and browser.** The Espressif ROM loader, SAM-BA with the Arduino extensions of bossac, and the STK500v1, STK500v2 and AVR109 bootloaders are written as asynchronous backends over a transport trait. The native transport wraps `serialport`, the browser transport speaks Web Serial, and test transports replay recorded transcripts.
-- **Tested against emulators.** Flashing is checked against recorded transcripts, Espressif's QEMU, the emulated SAM-BA bootloader of BOSSA and the Arduino bootloaders emulated by simavr.
-- **Made for Rust firmware and for CI.** `runner = "nanoflash run"` makes `cargo run` build, flash and monitor, ELF files are accepted as they are, and the `build` feature writes `memory.x` from the layout. Commands never ask a question, print `--json` and use exit codes that tell an input error from a device error and a failed verification.
-- **Fits existing flashing setups.** Binary, Intel HEX and ELF images are supported, and esp-web-tools manifests work unchanged. The browser package is an npm package with a `<nanoflash-button>` web component, and a hosted flasher page runs in Chrome, Edge and Opera.
+There is one trap that I could not remove. On Arduino boards with a SAMD21, the bootloader cannot erase one region: it erases everything from an address to the end of the memory. If you kept data after the program, it is gone. nanoflash tells you which partitions it erased.
 
-Since version 0.3.0, nanoflash also copies UF2 files to the drive of a board, such as a Raspberry Pi Pico, and flashes STM32 boards over USB DFU. It does not verify a UF2 copy. DFU is checked against a simulator only, not on a board. CMSIS-DAP and Nordic serial DFU are not supported yet.
+## The same code in the terminal and in the browser
 
-## Explore the project
+The quick way was to put one interface in front of the existing tools: one library for the command, another one for the browser. I would have had two implementations of each protocol, with different bugs, and tests for only one of them.
 
-- [Source code](https://github.com/AlixANNERAUD/nanoflash)
-- [Documentation: tutorials, how-to guides, reference and explanation](https://alixanneraud.github.io/nanoflash/)
-- [Flasher page in the browser](https://alixanneraud.github.io/nanoflash/flasher/)
-- [Command on crates.io](https://crates.io/crates/nanoflash-cli)
+So each protocol is written once, and compiled for both. It meant more code. No existing library worked for both, so I wrote the Espressif, SAM-BA and AVR protocols from their documentation and from what the bootloaders do. esptool and avrdude are under the GPL and nanoflash is not, so I copied no code from them.
+
+A web page must also stay light. Each WebAssembly module has a limit of 256,000 bytes once compressed. Mostly because of it, only the command-line tool will support debug probes: the library that I would need weighs several megabytes.
+
+## One file for the memory
+
+Each vendor also has its own way to cut the flash memory into partitions. With nanoflash, you write it once:
+
+```toml
+[flash]
+size = "8 MiB"
+
+[[partition]]
+name = "bootloader"
+role = "bootloader"
+offset = 0x0
+size = "32 KiB"
+
+[[partition]]
+name = "partition-table"
+role = "partition-table"
+offset = 0x8000
+size = "4 KiB"
+
+[[partition]]
+name = "application"
+role = "firmware"
+size = "3 MiB"
+alignment = "64 KiB"
+
+[[partition]]
+name = "storage"
+role = "storage"
+size = "remaining"
+```
+
+nanoflash computes the other addresses and, for an ESP32, writes the partition table. A Rust firmware can read the same file when it builds, so the program and the flasher use the same addresses.
+
+## What has not seen a real board yet
+
+Most tests run without hardware: recorded exchanges, and emulators of the chips and their bootloaders. They catch many mistakes, but an emulator is not a board.
+
+- STM32 boards, over USB, have only been tested with a simulator that I wrote. So has the RP2350 of the Raspberry Pi Pico 2, which is not in a release yet.
+- For boards that show up as a USB drive, nanoflash copies the file but cannot check the result. No such board has been tested yet.
+
+If you have one of these boards, [tell me what happens](https://github.com/AlixANNERAUD/nanoflash/issues).
+
+## Read more
+
+- [Flash a board from your browser](https://alixanneraud.github.io/nanoflash/flasher/)
+- [Documentation](https://alixanneraud.github.io/nanoflash/), including [the tools that I looked at first](https://alixanneraud.github.io/nanoflash/explanation/prior-art.html)
+- [Source code](https://github.com/AlixANNERAUD/nanoflash), under the MIT or Apache-2.0 license
+- [The command on crates.io](https://crates.io/crates/nanoflash-cli)
