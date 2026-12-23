@@ -1,23 +1,30 @@
 ---
 title: "ITI Aventure : un jeu d’aventure en Java"
-description: "Un jeu d’aventure textuel en Java 21, écrit à deux à l’INSA Rouen Normandie : pièces, portes verrouillées, clés, monstres et mondes lus dans un fichier texte."
+description: "Un jeu d’aventure textuel en Java 21, écrit à deux à l’INSA Rouen Normandie : pièces, portes verrouillées et clés lues dans un fichier texte."
 ---
 
 # ITI Aventure : un jeu d’aventure textuel orienté objet en Java
 
-## Présentation
+On tape `OuvrirPorte Porte3`, puis `Franchir Porte3`, et on passe la porte. ITI Aventure est un jeu d’aventure en texte, dans le terminal, écrit en Java à deux pour un cours de l’INSA Rouen en 2024. Le cours donnait le sujet, et chaque séance ajoutait une couche : des objets, des pièces, des portes, des exceptions, des monstres, puis un simulateur pour faire tourner le tout.
 
-ITI Aventure est un jeu d’aventure textuel qui se joue dans le terminal. Nous l’avons écrit en Java, en binôme, pour le cours « Programmation avancée et Java » de l’INSA Rouen Normandie, en 2024. Le joueur parcourt un monde de pièces reliées par des portes, dont certaines sont verrouillées, prend et pose des objets, ouvre des portes et des coffres, tandis que des monstres errent de pièce en pièce. La partie se termine par une victoire ou une défaite dès qu’une de ses conditions de fin est remplie.
+L’historique le montre bien. Il y a des commits le lundi après-midi, environ une séance par semaine, et les derniers le soir du 22 avril.
 
-## Choix techniques
+## Des commandes sans liste
 
-- **Une hiérarchie de classes pour le monde.** Chaque élément du monde est une entité au nom unique : objets (clés, serrures, coffres, pied-de-biche), éléments de structure (pièces et portes) et êtres vivants (le joueur humain et les monstres). Des interfaces ajoutent des comportements : `Activable` pour ce qui s’ouvre, éventuellement avec un objet, et `Executable` pour ce qui agit à chaque tour.
-- **Des commandes résolues par réflexion.** Une commande saisie par le joueur, comme `Franchir Porte1`, est associée par réflexion Java à la méthode du joueur qui porte le même nom, `commandeFranchir`. Ajouter une commande revient à ajouter une méthode, sans table de correspondance à maintenir.
-- **Une simulation au tour par tour.** À chaque tour, le simulateur recueille la commande du joueur, puis exécute toutes les entités actives : le joueur applique sa commande, et chaque monstre franchit au hasard une porte ouverte, perd un point de vie et échange ses objets contre ceux de la pièce.
-- **Des mondes décrits dans un fichier texte.** Un fichier de description liste les pièces, les portes, les serrures, les clés, le joueur et les conditions de fin, et le simulateur construit le monde à partir de lui. Les conditions de fin, comme atteindre une pièce, posséder certains objets, mourir ou une combinaison de plusieurs d’entre elles, sont des sous-classes d’une même classe abstraite.
-- **Sauvegarde et reprise.** Le monde et ses conditions de fin sont enregistrés par sérialisation Java, et le menu principal permet de les recharger.
-- **Des erreurs sous forme d’exceptions, testées avec JUnit.** Une action impossible, comme franchir une porte fermée ou utiliser un objet que le joueur ne possède pas, lève une exception dédiée. Une suite JUnit couvre chaque paquetage.
+Chaque commande du joueur est une méthode. Quand on tape `Franchir`, le programme cherche dans la classe du joueur une méthode nommée `commandeFranchir`, et l’appelle. C’est la réflexion de Java. Pour ajouter une commande, on ajoute une méthode, et il n’y a aucune liste à mettre à jour.
 
-## Explorer le projet
+Le prix, c’est que le compilateur ne vérifie plus rien. Avec une faute de frappe dans le nom de la méthode, le jeu compile, et la commande n’existe pas.
 
-- [Code source](https://github.com/AlixANNERAUD/iti_aventure) : sources Java, tests JUnit et scripts de compilation.
+## Les monstres
+
+Nous avons écrit des monstres. À chaque tour, un monstre passe une porte ouverte au hasard, perd un point de vie, et échange ses objets avec ceux de la pièce. Mais on n’en croise jamais. La fonction qui lit la description du monde ne sait pas les créer : ils ne vivent que dans le code et ses tests.
+
+Le monde vient d’un fichier texte : les pièces, les portes, les serrures, les clés, et les conditions qui terminent la partie. On peut enregistrer une partie et la reprendre plus tard.
+
+## Qui a fait quoi
+
+L’autre moitié du binôme a écrit les premières classes, et j’ai écrit une plus grande part du code ensuite. J’ai fait 42 des 57 commits, et 12 d’entre eux portent nos deux noms.
+
+## Pour aller plus loin
+
+- [Code source et tests](https://github.com/AlixANNERAUD/iti_aventure)
