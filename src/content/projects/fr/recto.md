@@ -5,24 +5,46 @@ description: "Serveur d’impression et de numérisation auto-hébergé en Rust�
 
 # recto : un seul endroit pour imprimer et numériser à la maison ou au bureau
 
-## Présentation
+J’ai deux imprimantes chez moi : une vieille laser, d’avant l’impression sans pilote, et une jet d’encre qui fait aussi scanner. J’en avais assez de réinstaller leurs pilotes sur chaque ordinateur. Je voulais un seul serveur qui garde les pilotes, avec une page web par-dessus, à la PaperCut mais pour une maison.
 
-`recto` est un serveur d’impression et de numérisation auto-hébergé. Il réunit sur une page web les imprimantes d’un serveur CUPS et les scanners gérés par SANE, et il se comporte aussi comme une imprimante et un scanner réseau que les ordinateurs et les téléphones ajoutent sans pilote. Chaque appareil l’ajoute depuis sa boîte de dialogue d’impression ou son application de numérisation, par AirPrint, IPP Everywhere ou eSCL. Une numérisation se télécharge ou s’enregistre dans un dossier, par exemple le dossier de consommation de [Paperless-ngx](https://docs.paperless-ngx.com). Les personnes se connectent avec des comptes locaux ou avec un fournisseur OpenID Connect. Les administrateurs fixent des prix et des quotas par imprimante et consultent des rapports d’usage. recto est publié sous la forme d’un seul conteneur sans privilèges root, pour amd64 et arm64, avec un fichier SQLite ou PostgreSQL, sous licence Apache-2.0. Les versions 0.1.0 à 0.1.4 sont sorties le 23 novembre 2026.
+Je n’ai pas trouvé d’application auto-hébergée et maintenue qui fasse les deux. La réponse habituelle, ce sont deux outils côte à côte, par exemple [scanservjs](https://github.com/sbs20/scanservjs) pour le scanner et une autre page pour les imprimantes. J’ai donc écrit recto, en Rust.
 
-recto s’adresse aux homelabs, aux familles, aux associations et aux petits bureaux. C’est une alternative légère au partage d’imprimantes depuis un ordinateur de bureau, et à une suite de gestion d’impression pour quelques imprimantes.
+[CUPS](https://www.cups.org) et [SANE](http://www.sane-project.org) parlent au matériel. recto ajoute une page web, et se comporte aussi comme une imprimante et un scanner réseau qu’un téléphone ou un ordinateur ajoute sans pilote, par AirPrint, IPP Everywhere ou eSCL. On se connecte avec un compte local ou par OpenID Connect. Les administrateurs fixent les prix et les quotas, et consultent les rapports d’usage.
 
-## Choix techniques
+## Deux choix et leur coût
 
-- **Une couche web au-dessus de CUPS et de SANE.** recto ne gère ni les pilotes, ni les langages de description de page, ni les protocoles des appareils. C’est un client IPP de CUPS : il envoie les PDF, JPEG et PNG tels quels, et CUPS les convertit pour chaque imprimante. Les options de la page d’impression sont celles que CUPS déclare pour l’imprimante choisie.
-- **recto est aussi une imprimante.** Il parle IPP dans l’autre sens : un ordinateur ou un téléphone peut l’ajouter comme imprimante réseau sans pilote. Les routes tournent dans le même processus, derrière le même proxy inverse et le même certificat. Chaque appareil a son propre mot de passe, révocable : 160 bits aléatoires, affichés une seule fois et stockés sous forme d’empreinte SHA-256. Un document venu d’un appareil est retenu jusqu’à ce que son propriétaire choisisse une imprimante, ce qui empêche une boîte de dialogue d’impression de contourner les quotas.
-- **libsane dans un seul fil d’exécution.** libsane n’est pas thread-safe : recto la charge dans son propre processus et un seul fil la possède. Chaque demande de liste des scanners, de lecture des options ou de numérisation est un message envoyé à ce fil. Les numérisations s’exécutent une par une, dans l’ordre d’arrivée. Chaque page est compressée dès sa lecture, si bien qu’un long lot passé par le chargeur consomme peu de mémoire.
-- **Enregistrer une numérisation ne perturbe pas un outil de surveillance de dossier.** Le fichier reçoit d’abord un nom caché, est écrit sur le disque, puis reçoit son nom définitif en une seule étape qui refuse de remplacer un fichier existant. L’outil voit un fichier complet, une seule fois, et une nouvelle numérisation n’écrase jamais une plus ancienne.
-- **Des quotas calculés sur un registre.** Chaque travail est inscrit dans un registre avec ses pages, ses feuilles et son coût. Une règle de quota additionne les lignes du registre de sa fenêtre en cours : une règle modifiée s’applique tout de suite et les périodes glissantes sont exactes. La vérification et l’écriture ont lieu dans une même transaction, si bien que deux travaux envoyés en même temps ne peuvent pas utiliser tous les deux la dernière page.
-- **Mots de passe et connexion.** Les mots de passe locaux sont hachés avec Argon2id et les tentatives sont limitées par adresse de client. L’authentification unique utilise OpenID Connect avec PKCE. Les sessions sont stockées dans la base de données : une mise à jour ne déconnecte personne.
-- **Une interface qui fonctionne sans JavaScript.** Les pages sont écrites avec [Leptos](https://leptos.dev) et rendues côté serveur. L’impression et l’annulation sont de simples formulaires HTML. Des îlots WebAssembly ajoutent les parties interactives : le formulaire d’impression, la liste des travaux et la page de numérisation, avec son aperçu et la sélection de zone. L’interface existe en français et en anglais.
-- **Construit avec mes autres crates.** La ligne de commande est analysée avec [getargs-derive](/fr/projects/getargs-derive) et les traductions de l’interface viennent d’[embedded-i18n](/fr/projects/embedded-i18n). J’ai écrit ces deux bibliothèques.
+### Ajouter une base de données pour les quotas
 
-## Explorer le projet
+La première version n’avait pas de base. CUPS connaissait déjà les imprimantes et les travaux : je n’avais rien à stocker.
 
-- [Code source](https://github.com/AlixANNERAUD/recto)
-- [Documentation : tutoriels, guides pratiques, référence et explications](https://alixanneraud.github.io/recto/)
+Puis j’ai voulu des comptes, et limiter ce que chacun imprime. Un quota doit refuser un travail avant l’impression, et beaucoup d’imprimantes ne disent jamais à CUPS combien de pages sont sorties. recto compte donc les pages lui-même. Il inscrit chaque travail dans un registre, avec ses pages, ses feuilles et son coût, et un quota additionne les lignes de sa période. Une nouvelle règle s’applique donc tout de suite, même aux pages de la semaine dernière. Comme le comptage a lieu avant, un travail annulé à mi-chemin compte en entier. La vérification et l’écriture se font dans la même transaction. Sinon, deux travaux envoyés au même moment pourraient tous les deux utiliser la dernière page.
+
+La base est un fichier SQLite, ou PostgreSQL si vous en avez déjà un.
+
+### Charger la bibliothèque du scanner plutôt qu’appeler une commande
+
+Le plus simple pour numériser est de lancer la commande `scanimage`. Si le pilote d’un scanner plante, seule cette commande meurt. Mais ses options arrivent sous forme de texte à analyser, et l’avancement est difficile à suivre.
+
+J’ai choisi de charger directement la bibliothèque de SANE, avec [des bindings que je maintiens](https://github.com/AlixANNERAUD/libsane_rust). La page peut alors proposer exactement ce que votre scanner sait faire, et vous dire que le papier est coincé. En contrepartie, un pilote qui plante peut emporter recto avec lui. La bibliothèque n’est pas non plus faite pour plusieurs fils d’exécution : un seul la possède, et les numérisations passent l’une après l’autre. Pour une maison, je l’accepte.
+
+## Des détails qui m’auraient agacé
+
+recto peut enregistrer une numérisation dans un dossier que [Paperless-ngx](https://docs.paperless-ngx.com) surveille. S’il y écrivait directement le fichier, Paperless pourrait attraper la moitié d’un document. Sur la plupart des systèmes de fichiers, il l’écrit donc sous un nom caché, puis lui donne son nom définitif en une seule étape, sans remplacer un autre fichier.
+
+Par défaut, un document envoyé depuis un téléphone ne s’imprime pas tout de suite. Il attend que son propriétaire choisisse une imprimante dans recto, qui vérifie alors le quota. Chaque appareil a son propre mot de passe, aléatoire, que recto affiche une fois et ne garde que sous forme d’empreinte. Si je perds mon téléphone, je révoque ce mot de passe et rien d’autre ne change.
+
+L’impression et l’annulation sont de simples formulaires HTML, rendus côté serveur avec [Leptos](https://leptos.dev). Elles marchent sans JavaScript. WebAssembly gère les parties interactives, comme l’aperçu de la numérisation et la sélection de la zone.
+
+## Ce qui coince encore
+
+Ajouter recto à un téléphone ou à un ordinateur reste expérimental sous Windows, iOS et Android, et je ne l’ai pas encore vérifié sur de vrais ordinateurs sous macOS et Linux. La page web n’a pas cette limite.
+
+Mon propre scanner a demandé un réglage à la main. Il ne parle pas eSCL, et la découverte automatique ne traverse pas le réseau par défaut de Docker. J’ai dû trouver l’adresse de son service de numérisation et l’écrire dans un fichier de configuration.
+
+recto ne convertit pas non plus les documents Office. Il faudrait ouvrir chaque fichier envoyé avec un logiciel comme LibreOffice, ce qui est un risque pour la sécurité : on exporte donc d’abord en PDF.
+
+## Pour aller plus loin
+
+- [Code source](https://github.com/AlixANNERAUD/recto), sous licence Apache-2.0, avec un conteneur pour amd64 et arm64
+- [Documentation](https://alixanneraud.github.io/recto/) en anglais, dont [une comparaison avec d’autres installations](https://alixanneraud.github.io/recto/explanation/compared-with-other-setups.html)
+- Deux de mes crates utilisées par recto : [getargs-derive](/fr/projects/getargs-derive) pour la ligne de commande et [embedded-i18n](/fr/projects/embedded-i18n) pour les traductions
