@@ -5,24 +5,46 @@ description: "A self-hosted print and scan server in Rust: a web app plus a driv
 
 # recto: one place to print and scan at home or in a small office
 
-## Overview
+I have two printers at home: an old laser printer that predates driverless printing, and an inkjet that also scans. I was tired of installing their drivers again on each computer. I wanted one server to hold the drivers, with a web page on top, like PaperCut but for a household.
 
-`recto` is a self-hosted print and scan server. It puts the printers of a CUPS server and the scanners of SANE on one web page, and it also acts as a network printer and scanner that computers and phones add without a driver. A device adds it from its own print dialog or scan application, through AirPrint, IPP Everywhere or eSCL. A scan can be downloaded or saved in a folder, such as the consume folder of [Paperless-ngx](https://docs.paperless-ngx.com). People sign in with local accounts or with an OpenID Connect provider. Administrators set prices and quotas on printers and read usage reports. recto is published as one non-root container for amd64 and arm64, with a SQLite file or PostgreSQL, under the Apache-2.0 license. Versions 0.1.0 to 0.1.4 came out on 23 November 2026.
+I did not find a maintained self-hosted application that did both. The usual answer is two tools side by side, for example [scanservjs](https://github.com/sbs20/scanservjs) for the scanner and another page for the printers. So I wrote recto, in Rust.
 
-recto is for homelabs, families, associations and small offices. It is a lightweight alternative to sharing printers from a desktop, and to a print management suite for a handful of printers.
+[CUPS](https://www.cups.org) and [SANE](http://www.sane-project.org) talk to the hardware. recto adds a web page, and also acts as a network printer and scanner that a phone or a computer adds without a driver, through AirPrint, IPP Everywhere or eSCL. People sign in with a local account or with OpenID Connect. Administrators set prices and quotas, and read usage reports.
 
-## Technical choices
+## Two choices and their cost
 
-- **A web layer on top of CUPS and SANE.** recto does not handle drivers, page description languages or device protocols. It is an IPP client of CUPS: it sends PDF, JPEG and PNG as they are, and CUPS converts them for each printer. The options of the Print page are the ones CUPS reports for the selected printer.
-- **recto is also a printer.** It speaks IPP the other way round, so a computer or a phone can add it as a driverless network printer. The routes run in the same process, behind the same reverse proxy and certificate. Each device has its own revocable password: 160 random bits, shown once and stored as a SHA-256 digest. A document from a device is held until its owner chooses a printer, which keeps a print dialog from going around the quotas.
-- **libsane in one worker thread.** libsane is not thread-safe, so recto loads it in its own process and one thread owns it. Every request to list scanners, read options or scan is a message to that thread. Scans run one at a time, in arrival order. Each page is compressed when it is read, so a long batch from a feeder uses little memory.
-- **Saving a scan never confuses a folder watcher.** The file gets a hidden name first, is flushed to disk, and then gets its final name in a step that refuses to replace an existing file. The watcher sees a complete file, once, and a new scan never overwrites an older one.
-- **Quotas over a ledger.** Each job is written in a ledger with its pages, sheets and cost. A quota rule sums the ledger rows of its current window, so a changed rule applies at once and rolling periods are exact. The check and the write happen in one database transaction, so two jobs sent together cannot both use the last page.
-- **Passwords and sign-in.** Local passwords are hashed with Argon2id, and attempts are rate limited per client address. Single sign-on uses OpenID Connect with PKCE. Sessions are kept in the database, so an upgrade does not sign anyone out.
-- **An interface that works without JavaScript.** The pages are written with [Leptos](https://leptos.dev) and rendered on the server. Printing and cancelling are plain HTML forms. WebAssembly islands add the interactive parts: the print form, the job list and the scan page, with its preview and area selection. The interface is in English and French.
-- **Shared with my other crates.** The command line is parsed with [getargs-derive](/projects/getargs-derive), and the interface translations come from [embedded-i18n](/projects/embedded-i18n). I wrote both libraries.
+### Adding a database for quotas
 
-## Explore the project
+The first version had no database. CUPS already knew the printers and the jobs, so I had nothing to store.
 
-- [Source code](https://github.com/AlixANNERAUD/recto)
-- [Documentation: tutorials, how-to guides, reference and explanation](https://alixanneraud.github.io/recto/)
+Then I wanted accounts, and a limit on what each person prints. A quota must refuse a job before it prints, and many printers never tell CUPS how many pages came out. So recto counts the pages itself. It writes each job in a ledger, with its pages, sheets and cost, and a quota adds up the lines of its period. A new rule therefore applies immediately, even to last week's pages. The price of counting early is that a job canceled halfway counts in full. The check and the write are in the same transaction. Otherwise, two jobs sent at the same moment could both use the last page.
+
+The database is a SQLite file, or PostgreSQL if you already run one.
+
+### Loading the scanner library instead of calling a command
+
+The simple way to scan is to run the `scanimage` command. If a scanner driver crashes, only that command dies. But its options come back as text to parse, and progress is hard to follow.
+
+I chose to load SANE's library directly, with [bindings that I maintain](https://github.com/AlixANNERAUD/libsane_rust). The page can then offer exactly what your scanner supports, and tell you that the paper is jammed. In return, a driver that crashes can take recto down with it. The library is also not made for several threads, so one thread owns it and scans wait for each other. For a household, I accept that.
+
+## Small things that would have annoyed me
+
+recto can save a scan in a folder that [Paperless-ngx](https://docs.paperless-ngx.com) watches. If it wrote the file there directly, Paperless could pick up half a document. So, on most file systems, it writes the file under a hidden name, then gives it its final name in one step, without replacing another one.
+
+By default, a document sent from a phone does not print at once. It waits until its owner picks a printer in recto, which then checks the quota. Each device has its own password, a random one that recto shows once and stores only as a digest. If I lose my phone, I revoke that password and nothing else changes.
+
+Printing and cancelling are plain HTML forms, rendered on the server with [Leptos](https://leptos.dev). They work without JavaScript. WebAssembly handles the interactive parts, such as the scan preview and its area selection.
+
+## What still gets in the way
+
+Adding recto to a phone or a computer is still experimental on Windows, iOS and Android, and I have not checked it on real macOS and Linux computers yet. The web page does not have this limit.
+
+My own scanner needed manual setup. It does not speak eSCL, and automatic discovery does not cross Docker's default network. I had to find the address of its scan service and write it in a configuration file.
+
+recto does not convert Office documents either. It would have to open each uploaded file with something like LibreOffice, which is a security risk, so you export to PDF first.
+
+## Read more
+
+- [Source code](https://github.com/AlixANNERAUD/recto), under the Apache-2.0 license, with a container for amd64 and arm64
+- [Documentation](https://alixanneraud.github.io/recto/), including [a comparison with other setups](https://alixanneraud.github.io/recto/explanation/compared-with-other-setups.html)
+- Two of my crates that recto uses: [getargs-derive](/projects/getargs-derive) for its command line and [embedded-i18n](/projects/embedded-i18n) for its translations
