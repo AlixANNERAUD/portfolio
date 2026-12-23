@@ -8,58 +8,65 @@ import XilaBrowserDemo from "../../../components/xila/XilaBrowserDemo.astro";
 
 # Xila: a modular embedded operating system in Rust
 
-## The problem
+Most firmware ends up as one program, built for one board. To add an application, you rebuild everything. I wanted the comforts of a computer on a microcontroller: separate drivers, files, tasks, a graphical interface, and applications that are not compiled into the system.
 
-Microcontrollers impose tight memory, storage and CPU budgets, and most firmware ends up as a single program built for one board. I wanted the comforts of a modular system on these devices: separate drivers, a filesystem, tasks, a graphical interface and applications that are not compiled into the system image.
-
-The core of the work is therefore to **define reusable contracts** between system services, hardware and programs, rather than to target one board.
-
-Xila started in 2019 as C++ firmware for ESP32 boards. Since 2023 it has been rewritten in Rust as the modular system described here.
-
-## Architecture
-
-<ArchitectureFlow title="Main layers of Xila" steps={[{ title: 'Drivers', detail: 'Native Linux, browser and hardware targets, assembled in the Platforms repository.' }, { title: 'Subsystems', detail: 'Tasks, VFS, networking, graphics, memory and time, written in Rust.' }, { title: 'Execution boundary', detail: 'WAMR or Wasmi runtime, and guest/host bindings.' }, { title: 'Applications', detail: 'WebAssembly guests such as Calculator and Weather, plus the graphical shell.' }]} />
-
-The system code is split across three repositories. **Core** holds the portable crates, **Applications** the official programs and the WebAssembly runtime, and **Platforms** the concrete drivers and the final assembly for each target. Other repositories hold the package manager, the package registry, the `xila` command-line tools and the website. Every crate has one of four roles: a **subsystem** owns a runtime service, a **library** defines contracts or implementations, a **driver** adapts a capability to a platform, and an **executable** is a program that uses the assembled services.
-
-A file request from a program goes through the VFS, then the filesystem contracts, before reaching a mounted LittleFS instance or a device driver. A WebAssembly guest takes the same path through the runtime bindings: it reaches the same subsystem managers as native programs.
-
-## Technical choices
-
-- **Rust system, WebAssembly applications.** The services are written in Rust. Applications are separate Wasm binaries. An interpreter runs them behind an explicit execution boundary.
-- **Two WebAssembly interpreters.** Xila supports **WAMR** (WebAssembly Micro Runtime) and **Wasmi**. Since 13 December 2026, the WT32-SC01 and WT32-SC01 Plus use the WAMR classic interpreter by default, which runs the Wasm code without a translation step in RAM. On the WT32-SC01, the firmware image is about 25% smaller than with Wasmi, and Calculator shows its first screen 2.6 times sooner with 123 KB less peak heap. The cost is raw speed: CoreMark runs 1.9 times slower. Wasmi still runs the browser demo and the native Linux example, because the WAMR C engine does not build for the browser. It is also the only engine for the ESP32-C6 and ESP32-P4 (RISC-V), where the pinned WAMR SDK does not build.
-- **Cooperative scheduling with instruction budgets.** Each guest runs in slices of a fixed number of instructions: fuel on Wasmi, an instruction limit on WAMR. When the budget runs out, or when the guest yields, control returns to the executor.
-- **Signed packages with post-quantum hybrid keys.** The official packages and the registry entries are signed with both Ed25519 and SLH-DSA-SHA2-128s, a post-quantum signature scheme that relies only on hash functions. A hybrid signature is valid only if both parts verify. The package installer of the WT32 boards checks the chain from a pinned root key to the package key, then the SHA-256 digest of each file. On a Cortex-M4 probe in QEMU, the hybrid check needs about 15 KB more flash than Ed25519 alone, and its peak stack grows from about 8 KB to 28 KB.
-- **Shared interface theme.** The graphical layer uses **LVGL** with [lvgl_theme_shadcn](/projects/lvgl-theme-shadcn), a theme I also maintain as a separate library.
-- **Languages built into the binary.** Each language is embedded at compile time, with English as the fallback and catalogs for French, Spanish, German, Brazilian Portuguese, Italian and Polish.
-- **Develop on Linux and in the browser first.** The native target makes it easier to inspect CPU and memory use before testing shared code on an embedded board.
-
-## Results
-
-Xila is open source under the Apache 2.0 license and documented on [xila.dev](https://www.xila.dev/docs/), with tutorials and a component map. The browser demo runs the system compiled to WebAssembly, with separate WASI applications: Calculator, Clock, Digits, Pixel Painter, Serpent, Story Writer, Synth, Text Editor, Tile Merge and Weather. It stores its disk in the browser through OPFS.
+I started Xila in 2019, in C++, on ESP32 boards. Since 2023 I have been rewriting it in Rust, as the modular system described here. You can try it in this page:
 
 <XilaBrowserDemo lang="en" />
 
-Since November 2026, three results stand out:
+This is the real system, compiled to WebAssembly, with its applications. By default, a reload erases what you did. A setting keeps your files in the browser.
 
-- **A language model on the device.** Story Writer writes a short story from a prompt with stories260K, a language model of 260 thousand parameters with int8 weights (a 507 KB file). The application holds the tokenizer and the sampler. The model runs on [nanoglia](/projects/nanoglia), behind the neural network device of the system. The loader keeps the key and value caches between tokens, which saves about 330 KB of copies per token. On the WT32-SC01 Plus, Story Writer generates about 6 tokens per second. It is also in the browser demo above.
-- **A package registry and a catalogue.** The registry holds the signed entry of each official package, and the website shows these entries as a catalogue. From a package page, the website installs, upgrades or removes the package on a board connected over Web Serial: it checks the SHA-256 digest of the archive, then sends the archive over the serial console. The board needs a network connection to fetch the signed registry files. It then verifies the entry itself. I tested the installation on a real board.
-- **A board flasher in the browser.** In a Chromium-based browser, the website flashes the Arduino Nano 33 BLE, the WT32-SC01 or the WT32-SC01 Plus with [nanoflash](/projects/nanoflash), a tool I also maintain. **Install** writes the firmware and the storage image, and deletes the accounts and files of the board. **Update firmware** keeps the files. The browser checks the SHA-256 digest of each image before the first erase. I tested the flasher on a real board.
+## How it fits together
 
-## Limitations
+<ArchitectureFlow title="Main layers of Xila" steps={[{ title: 'Drivers', detail: 'Native Linux, browser and hardware targets, assembled in the Platforms repository.' }, { title: 'Subsystems', detail: 'Tasks, VFS, networking, graphics, memory and time, written in Rust.' }, { title: 'Execution boundary', detail: 'WAMR or Wasmi runtime, and guest/host bindings.' }, { title: 'Applications', detail: 'WebAssembly guests such as Calculator and Weather, plus the graphical shell.' }]} />
 
-Xila is under active development, and hardware support varies by target. The native and browser examples are development environments: they do not prove that a given board is supported, and checks run on the Linux host do not prove that the code is correct on hardware. Three boards are tested on hardware: the WT32-SC01 (ESP32), the WT32-SC01 Plus (ESP32-S3) and the Arduino Nano 33 BLE (nRF52840). Headless firmware also builds for the Raspberry Pi Pico 2 W (RP2350) and the STM32F746G-DISCO (STM32F7), with no test on hardware yet. The STM32 firmware boots in the Renode emulator. The Wasm interpreter, the abstraction layers and LVGL all cost memory and CPU time, which has to be measured on the target device.
+Drivers know the hardware. The rest of the system only knows interfaces, so it does not change from one board to the next. When a program opens a file, the request goes through one common file layer, then reaches a disk or a device. A WebAssembly application takes the same path as a native program.
 
-These limits apply to the recent work:
+## Three choices and their cost
 
-- The board images and the flasher use development builds. The first release, 0.1, is not published.
-- Story Writer needs about 850 KB of RAM while the model is open (computed on a 64-bit host). The WT32-SC01 board image does not include it: its 832 KiB storage partition cannot hold the Story Writer package (about 565 KB) beside the other applications.
-- The SLH-DSA library that verifies the hybrid signatures has no independent audit.
+### Applications in WebAssembly
 
-## Explore the project
+An application is a separate file that Xila interprets. The same file runs on a board, on Linux and in the browser, and it only reaches what the system gives it.
 
-- [Xila Core source code](https://github.com/xila-project/core)
+An interpreter costs speed and memory, and both are scarce here. I changed my mind twice about which one to use. I started with [WAMR](https://github.com/bytecodealliance/wasm-micro-runtime), written in C. In October 2026, I replaced it with [Wasmi](https://github.com/wasmi-labs/wasmi), to have only Rust in the system. Then I measured both.
+
+On the WT32-SC01, WAMR makes the firmware about 25% smaller. Calculator shows its first screen 2.6 times sooner, with 123 KB less memory at the peak, because WAMR does not translate the program in memory first. But it is 1.9 times slower on CoreMark, a computing benchmark. Memory is my first priority, and drawing limits the interface more than the interpreter does. Since December 13, 2026, the two WT32 boards use WAMR again.
+
+I keep both. WAMR does not build for the browser, nor for the RISC-V chips of Espressif with the version I use.
+
+### Tasks that give the processor back
+
+The first Rust version gave one thread to each task. That works on a computer, but most microcontrollers have no threads to offer. Since 2025, tasks share the processor through [Embassy](https://embassy.dev), and each one gives it back when it waits.
+
+The weak point is a task that never gives it back: it blocks the others. An application cannot do that, because the interpreter pauses it after a fixed number of instructions. A driver or a native program still can. On the WT32 boards, a watchdog then restarts the system.
+
+### Two signatures on each package
+
+If a board installs applications from the internet, it must know who made them. Each official package has two signatures, Ed25519 and SLH-DSA, and both must be valid. The second one is designed to resist quantum computers. A board can trust the same key for years, so I wanted a format that is ready for that change.
+
+The cost is mostly in the memory of the check. The first verifier needed 20 KB for a single function, above the limit I had set for the WT32-SC01 Plus. A version that reads the signature in place needs 2 KB, by a measurement outside the board. This code has no independent audit, which is one more reason to keep Ed25519 beside it.
+
+## What it can do today
+
+**Write stories.** Story Writer runs a language model of 260 thousand parameters on the board itself, with [nanoglia](/projects/nanoglia). On the WT32-SC01 Plus, it writes about 6 tokens (pieces of words) per second. Nothing leaves the device.
+
+**Install an application from a website.** The [catalogue](https://www.xila.dev/packages/) sends a package to a WT32-SC01 Plus plugged in over USB. The board checks the signatures itself, and needs a network connection for that.
+
+**Flash a board without installing anything.** The [board flasher](https://www.xila.dev/board-flasher/) uses [nanoflash](/projects/nanoflash), in a Chromium-based browser. It supports the two WT32 boards and the Arduino Nano 33 BLE. **Install** deletes the accounts and the files of the board, and **Update firmware** keeps them. I tested both the installation and the flasher on a real board.
+
+The interface uses [LVGL](https://lvgl.io), a graphics library for small screens, with [my shadcn theme](/projects/lvgl-theme-shadcn). It exists in nine languages.
+
+## What still gets in the way
+
+There is no stable release: everything above uses development builds, and the signing keys are temporary until version 1.0.
+
+Three boards are tested on hardware: the WT32-SC01, the WT32-SC01 Plus and the Arduino Nano 33 BLE. The firmware also builds for others, such as the Raspberry Pi Pico 2 W and the STM32F746G-DISCO, but I have not run it on them. The STM32 version starts in an emulator. The browser and Linux versions are for development, and prove nothing about a board.
+
+Story Writer needs about 1 MB of RAM to load its model, then 850 KB, by a measurement on a computer. Its package does not fit on the WT32-SC01 beside the other applications.
+
+## Read more
+
+- [Source code](https://github.com/xila-project), under the Apache-2.0 license: Core, Applications, Platforms and the tools
 - [Documentation](https://www.xila.dev/docs/) and [component map](https://www.xila.dev/explanation/architecture/components)
-- [Browser demo](https://platforms.xila.dev/)
-- [Board flasher](https://www.xila.dev/board-flasher/)
-- [Native tutorial](https://www.xila.dev/tutorials/native)
+- [Browser demo](https://platforms.xila.dev/) in full screen
+- [Native tutorial](https://www.xila.dev/tutorials/native), to run Xila on Linux
