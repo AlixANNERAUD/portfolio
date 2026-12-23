@@ -1354,6 +1354,20 @@ for (const [engineName, engine] of [
               );
             }
           }
+          // One move off the card, then a still mouse: the frame must be gone.
+          await hover("/projects", card, [[0.5, 0.5]]);
+          await cursorPage.mouse.move(2, 450);
+          await cursorPage.waitForTimeout(300);
+          const left = await cursorPage.evaluate(() => {
+            const cursor = document.querySelector(".site-cursor");
+            const { width, height } = cursor.getBoundingClientRect();
+            return { mode: cursor.dataset.mode, width, height };
+          });
+          assert.deepEqual(
+            left,
+            { mode: "dot", width: 18, height: 18 },
+            "the frame stays after the pointer leaves the card",
+          );
           // A filter can hide the hovered card: the animation loop must not
           // start a second time.
           await hover("/projects", card, [[0.5, 0.5]]);

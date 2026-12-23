@@ -299,11 +299,9 @@
     const instantX = !target;
     const instantY = mode === "dot";
     let moving = false;
-    let changed = false;
     for (const key of keys) {
       const gap = goal[key] - current[key];
       if (gap === 0) continue;
-      changed = true;
       const settled =
         (key === "x" && instantX) ||
         (key === "y" && instantY) ||
@@ -311,7 +309,9 @@
       current[key] = settled ? goal[key] : current[key] + gap * k;
       if (!settled) moving = true;
     }
-    if (changed) render();
+    // Always: leaving a frame sets the current shape at once, with no gap left
+    // to ease. Unchanged values are not written again.
+    render();
     if (mode === "frame") placeDot();
     // `setTarget` may have asked for the next frame already.
     if (moving || target) wake();
