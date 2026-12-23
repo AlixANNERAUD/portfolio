@@ -5,42 +5,30 @@ description: "Une application web Django et Vue qui transforme les extraits Deez
 
 # Deez’Nalyzer : voir comment les morceaux se ressemblent
 
-## Le problème
+Deux chansons peuvent avoir la même étiquette de genre et ne pas se ressembler du tout. Nous voulions les comparer par leur son, et voir le résultat comme une carte. C’était notre projet d’apprentissage automatique à l’INSA Rouen, à l’automne 2024, à trois.
 
-Les genres et les listes de lecture disent peu de choses sur le son réel d’un morceau, ou sur sa proximité avec un autre. Dans ce projet d’apprentissage automatique à l’INSA Rouen Normandie, notre équipe de trois voulait décrire chaque morceau par des nombres calculés à partir de l’audio lui-même, puis explorer ces nombres : voir quels morceaux sont proches, chercher des morceaux similaires et tenter de prédire les genres.
+On donne une playlist à Deez'Nalyzer. Il télécharge les extraits de 30 secondes que Deezer propose, et transforme chacun en une liste de nombres avec [MERT](https://huggingface.co/m-a-p/MERT-v1-330M), un modèle déjà entraîné sur de la musique. L’idée est que des morceaux qui sonnent pareil obtiennent des nombres proches. On peut ensuite faire tourner la carte en 3D, demander les voisins d’un morceau, ou laisser le programme deviner un genre.
 
-Deez’Nalyzer est un prototype universitaire pour expérimenter la recherche d’information musicale. Ce n’est pas un lecteur de streaming, et il ne génère pas d’audio.
+## Ça a commencé avec Spotify
 
-## Architecture
+Les deux premiers mois du projet parlent de Spotify. Quelqu’un de l’équipe a écrit un outil pour collecter des morceaux, et s’est battu avec la limite du nombre de requêtes. J’ai construit une première interface sur ces données, avec une connexion Spotify.
 
-L’application a deux parties. Une API Django REST Framework en Python 3.11 gère l’intégration avec Deezer et la chaîne de traitement audio et d’apprentissage automatique. Une interface Vue 3 et TypeScript affiche les résultats avec des graphiques Plotly interactifs.
+En novembre, la troisième personne de l’équipe a ajouté le modèle audio. Nous n’avions plus besoin des nombres calculés par Spotify, seulement du son lui-même. Début décembre, j’ai fait passer l’application à Deezer, et supprimé la partie Spotify.
 
-Les données passent par quatre étapes :
+## Ma part
 
-1. **Collecter.** L’API recherche des morceaux et des listes de lecture publics sur Deezer et télécharge les extraits disponibles. Les listes importées passent par des files de téléchargement et de calcul que l’interface permet de suivre.
-2. **Représenter.** Le modèle préentraîné MERT-v1-330M transforme chaque extrait en une représentation numérique de l’audio, stockée dans un jeu de données local.
-3. **Explorer.** Une ACP ou UMAP projette ces représentations de grande dimension en trois dimensions, pour une vue 3D interactive.
-4. **Découvrir.** La similarité cosinus entre représentations trouve les morceaux proches, et un classifieur scikit-learn prédit les genres.
+J’ai écrit la plus grande partie de l’application : le serveur en Python avec Django, l’interface avec Vue, les vues 3D, la file qui télécharge et analyse les morceaux, la prédiction de genre et les images Docker. En décembre, j’ai jeté ma première interface, faite de simples pages HTML, pour recommencer avec Vue. Pour la seule journée du 9 décembre, j’ai fait plus de trente commits.
 
-## Choix techniques
+Les deux autres membres de l’équipe ont écrit les outils de collecte, l’analyse audio et sa version pour carte graphique, huit fois plus rapide d’après le commit, et la première recherche de morceaux similaires.
 
-- **Un modèle audio préentraîné.** MERT, chargé avec Hugging Face Transformers et PyTorch, fournit les représentations à la place de descripteurs choisis à la main ; librosa, torchaudio et FFmpeg préparent l’audio.
-- **Deux projections côte à côte.** L’ACP et UMAP peuvent être comparées sur le même jeu de données, et un graphique montre la variance expliquée cumulée des composantes de l’ACP, c’est-à-dire la part de la variance conservée par les trois axes affichés.
-- **Plusieurs genres par morceau.** Un morceau peut appartenir à plusieurs genres : le classifieur peut donc lui attribuer plusieurs étiquettes.
-- **Des morceaux similaires, pas de génération.** La fonction Compose cherche des morceaux existants proches. Elle ne synthétise pas d’audio et ne publie pas de liste de lecture sur Deezer.
-- **Des images de conteneurs.** GitHub Actions construit les images Docker de l’interface et de l’API et les publie sur GitHub Container Registry.
+## Ce que la carte ne dit pas
 
-## Résultats
+Le modèle audio donne beaucoup de nombres par morceau, et un écran en montre trois. PCA et UMAP sont deux façons de les réduire, et elles ne dessinent pas la même carte. Nous avons gardé les deux, avec un graphique qui montre combien d’information les trois axes de la PCA conservent. Deux points proches à l’écran ne sont pas toujours proches en réalité.
 
-Le prototype couvre toute la chaîne : recherche Deezer et import de listes de lecture, représentations MERT, exploration 3D par ACP et UMAP, recherche de similarité et classification par genre. Le code est ouvert, sous licence MIT. Deez’Nalyzer est un projet étudiant indépendant, sans lien avec Deezer et non approuvé par Deezer.
+La prédiction de genre a besoin de beaucoup de morceaux pour apprendre, et un morceau peut avoir plusieurs genres. Avec moins de cinq morceaux, le programme refuse de s’entraîner. Avec à peine plus, il ne faut pas en attendre grand-chose.
 
-## Limites
+« Compose » est un nom trompeur que nous avons gardé : la fonction trouve des morceaux similaires et ne crée pas de musique. L’étape qui mélange les couches du modèle audio utilise des poids aléatoires, tirés à chaque démarrage : nous ne l’avons jamais entraînée. Il ne faut donc pas comparer les nombres de deux exécutions différentes. Le modèle est aussi lourd, et lent sans carte graphique.
 
-- MERT est un modèle volumineux : son chargement demande du temps et beaucoup de mémoire, surtout sur processeur.
-- La plupart des analyses nécessitent d’abord un jeu de données rempli, et dépendent des extraits que Deezer met à disposition.
-- Le fichier Docker Compose est un exemple, pas un déploiement prêt pour la production.
-- Les recommandations personnalisées, l’export de listes de lecture et l’analyse des paroles restent des idées, pas des fonctions.
+## Pour aller plus loin
 
-## Explorer le projet
-
-- [Code source et instructions d’installation](https://github.com/AlixANNERAUD/deez_nalyzer)
+- [Code source et instructions](https://github.com/AlixANNERAUD/deez_nalyzer), sous licence MIT. C’est un projet étudiant, sans lien avec Deezer.

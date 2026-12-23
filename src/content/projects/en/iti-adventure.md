@@ -1,23 +1,30 @@
 ---
 title: "ITI Aventure: text adventure game in Java"
-description: "A terminal text adventure in Java 21, built by a team of two at INSA Rouen Normandie: rooms, locked doors, keys and roaming monsters, loaded from a text file."
+description: "A terminal text adventure in Java 21, built by a team of two at INSA Rouen Normandie: rooms, locked doors and keys, loaded from a text file."
 ---
 
 # ITI Aventure: an object-oriented text adventure in Java
 
-## Overview
+You type `OuvrirPorte Porte3`, then `Franchir Porte3`, and you go through a door. ITI Aventure is a text adventure in the terminal, written in Java by two of us for a course at INSA Rouen in 2024. The course gave the subject, and each session added a layer: objects, rooms, doors, exceptions, monsters, then a simulator to run it all.
 
-ITI Aventure is a text adventure game played in the terminal. We wrote it in Java as a team of two for the "Advanced programming and Java" course at INSA Rouen Normandie, in 2024. The player moves through a world of rooms connected by doors, some of them locked, picks up and drops objects, and opens doors and chests, while monsters wander from room to room. The game ends in success or failure as soon as one of its end conditions is met.
+The history shows it well. There are commits on Monday afternoons, about one session a week, and the last ones on the evening of 22 April.
 
-## Technical choices
+## Commands without a list
 
-- **A class hierarchy for the world.** Every element of the world is an entity with a unique name: objects (keys, locks, chests, a crowbar), structural elements (rooms and doors) and living beings (the human player and monsters). Interfaces add behaviors: `Activable` for what can be opened, possibly with an object, and `Executable` for what acts on each turn.
-- **Commands resolved by reflection.** A command typed by the player, such as `Franchir Porte1`, is mapped through Java reflection to the player's method of the same name, `commandeFranchir`. Adding a command means adding a method, with no dispatch table to maintain.
-- **Turn-based simulation.** On each turn, the simulator collects the player's command, then runs every executable entity: the player carries out the command, and each monster goes through a random open door, loses a health point and swaps its objects for those in the room.
-- **Worlds described in a text file.** A description file lists the rooms, doors, locks, keys, the player and the end conditions, and the simulator builds the world from it. End conditions, such as reaching a room, carrying given objects, dying or a combination of several, are subclasses of one abstract class.
-- **Save and resume.** The world and its end conditions are saved with Java serialization, and the main menu loads them back.
-- **Errors as exceptions, tested with JUnit.** Invalid actions, such as going through a closed door or using an object the player does not carry, raise dedicated exceptions. A JUnit suite covers each package.
+Each command of the player is a method. When you type `Franchir`, the program looks in the class of the player for a method named `commandeFranchir`, and calls it. This is Java reflection. To add a command, you add a method, and there is no list to update.
 
-## Explore the project
+The price is that the compiler no longer checks anything. If you make a typo in the name of the method, the game compiles, and the command does not exist.
 
-- [Source code](https://github.com/AlixANNERAUD/iti_aventure): Java sources, JUnit tests and build scripts.
+## Monsters
+
+We wrote monsters. On each turn, a monster goes through an open door at random, loses one health point, and swaps its objects with those of the room. You will never meet one, though. The function that reads the description of the world does not know how to create them, so they live only in the code and its tests.
+
+The world comes from a text file: rooms, doors, locks, keys, and the conditions that end the game. You can save a game and continue it later.
+
+## Who did what
+
+My teammate wrote the first classes, and I wrote more of the code after that. I made 42 of the 57 commits, and 12 of these carry both our names.
+
+## Read more
+
+- [Source code and tests](https://github.com/AlixANNERAUD/iti_aventure) (in French)

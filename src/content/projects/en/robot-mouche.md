@@ -5,20 +5,30 @@ description: "A Raspberry Pi 4 robot in C++, built by a team of four at INSA Rou
 
 # Robot mouche: a remote-controlled, line-following robot
 
-## Overview
+The subject was simple: a robot that follows a black line on the floor. We also wanted a web page, a gamepad, a distance sensor, sounds and a screen, on a Raspberry Pi 4. There were four of us, for a course on electronics for embedded systems at INSA Rouen, in 2023.
 
-For the "Electronics for embedded systems" course at INSA Rouen Normandie, in 2023, our team of four built a robot with two modes: driven freely from a web control panel over Wi-Fi, or following a line on the floor with its camera while watching for obstacles with a LiDAR sensor.
+Driving it by hand worked well. The line is another story.
 
-The robot is built around a Raspberry Pi 4, with an L293D driver for its two motors, a Benewake TF-Luna short-range LiDAR, a camera module based on the OV5647 sensor, a 16×2 LCD driven through an I2C expander, and a MAX98357A amplifier to play sounds.
+## Three ways to look for a line
 
-## Technical choices
+We started with QTR sensors, which measure the light reflected by the floor. We found no library that worked well on a Raspberry Pi, so I ended up writing a small driver myself. The values were mostly noise. We never knew if the fault was in our code or in the sensors, and we gave up on them in December.
 
-- **A C++ program on Linux.** The main program, built with PlatformIO, uses WiringPi for GPIO access and cpp-httplib for its HTTP server.
-- **A web control panel.** A static web page drives the robot through a small HTTP API: joystick direction and speed, settings such as the current mode, and sounds to play. The program turns the direction into a speed for each motor.
-- **Line detection in a separate process.** When line-following mode starts, the C++ program launches a Python script that captures camera frames with Picamera2 and reduces the top rows of each frame to a brightness profile of 640 values. The C++ side reads this profile, locates the line from the pixels above a threshold and converts its position into a steering angle. When the line is lost, the robot turns toward the side where it was last seen.
-- **Stop before obstacles.** In line-following mode, the robot stops while the LiDAR measures an obstacle closer than 5 cm. The LCD shows the measured distance or an obstacle warning, and a sound plays.
-- **Testable without the robot.** GPIO access goes through a pin interface with a Raspberry Pi 4 implementation and a native one, so the code builds off the robot. GitHub Actions runs a Unity test of the PID controller, which the final line follower does not use.
+The next idea was a camera. A Python script keeps only the top of each picture, reduced to 640 brightness values. The C++ program finds the line in them. This worked, but the camera had a narrow view, so our PID controller, the classic way to steer smoothly, received its information too late.
 
-## Explore the project
+The final version drops the PID: the position of the line directly gives the steering angle. When the robot lost the line, it was meant to search on the side where it had last seen it. Because of a bug, after a few seconds it always turned the same way. The camera was now at the front, so we also had to move the wheels.
 
-- [Source code](https://github.com/AlixANNERAUD/robot_mouche): C++ program, Python camera script and web control panel.
+On the last day, at 6:22 in the evening, I made a commit called "Barely working line following". That is still the right description. Our report says that the robot is "not perfect", particularly in the difficult parts of the track.
+
+## My part
+
+I wrote most of the layer between the program and the hardware: the motors, the pins, the distance sensor and the screen. The same code also runs without the robot, and then writes to a log instead of moving a motor. The web page, the gamepad and the soundboard are the work of a teammate.
+
+## Things that also went wrong
+
+The sound output of the Raspberry Pi gave a continuous beep as soon as the rest of the robot was running. We tried other cables, other settings and another amplifier. In the end, we stopped using that output and used a small board that converts and amplifies the sound itself.
+
+The robot can be driven from anywhere in the school, over its Wi-Fi network. The network sometimes drops for a few seconds, and you lose control of the robot. Our report names the IT department as responsible for any accident.
+
+## Read more
+
+- [Source code, schematics and report](https://github.com/AlixANNERAUD/robot_mouche) (report in French)

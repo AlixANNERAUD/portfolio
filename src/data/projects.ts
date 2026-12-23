@@ -654,8 +654,8 @@ export const projects = [
     id: "iti-adventure",
     title: "ITI Aventure",
     description: {
-      en: "A terminal text adventure in Java 21, built by a team of two at INSA Rouen Normandie: rooms, locked doors, keys and roaming monsters, loaded from a text file.",
-      fr: "Un jeu d’aventure textuel en Java 21, écrit à deux à l’INSA Rouen Normandie : pièces, portes verrouillées, clés, monstres et mondes lus dans un fichier texte.",
+      en: "A terminal text adventure in Java 21, built by a team of two at INSA Rouen Normandie: rooms, locked doors and keys, loaded from a text file.",
+      fr: "Un jeu d’aventure textuel en Java 21, écrit à deux à l’INSA Rouen Normandie : pièces, portes verrouillées et clés lues dans un fichier texte.",
     },
     period: { start: "2024" },
     group: "academic",
