@@ -1156,8 +1156,10 @@ for (const [engineName, engine] of [
 
     // Adaptive pointer (site/Cursor): with a fine pointer, the dot replaces
     // the system pointer, turns into the highlight over a nav link and into
-    // a text bar over prose; with reduced motion, nothing is created and the
-    // system pointer stays. Headless Chromium has no fine pointer: it is
+    // a text bar over prose. It frames a large link or a whole project card,
+    // from whichever side the pointer enters, and only the hovered line of a
+    // wrapped link. With reduced motion, nothing is created and the system
+    // pointer stays. Headless Chromium has no fine pointer: it is
     // emulated through CDP. Firefox checks the dot only when its headless
     // pointer already reports as fine.
     {
@@ -1229,6 +1231,51 @@ for (const [engineName, engine] of [
         await cursorPage.waitForTimeout(400);
         return { nav, text: await probe() };
       };
+      // The pointer over a point of an element (shares of its box), then the
+      // mode and how far the highlight is from that box, or from the hovered
+      // line of a wrapped link.
+      const hover = async (path, selector, points) => {
+        await cursorPage.goto(base + path, { waitUntil: "load" });
+        const node = cursorPage.locator(selector).first();
+        await node.evaluate((element) =>
+          element.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+        await cursorPage.mouse.move(2, 450);
+        for (const [shareX, shareY] of points) {
+          const point = await node.evaluate(
+            (element, share) => {
+              const box = element.getBoundingClientRect();
+              return {
+                x: box.left + box.width * share[0],
+                y: box.top + box.height * share[1],
+              };
+            },
+            [shareX, shareY],
+          );
+          await cursorPage.mouse.move(point.x, point.y, { steps: 3 });
+        }
+        await cursorPage.waitForTimeout(700);
+        return node.evaluate((element) => {
+          const cursor = document.querySelector(".site-cursor");
+          const shape = cursor.getBoundingClientRect();
+          const rects = [...element.getClientRects()];
+          const middle = shape.top + shape.height / 2;
+          const box = rects.reduce((best, rect) =>
+            Math.abs(rect.top + rect.height / 2 - middle) <
+            Math.abs(best.top + best.height / 2 - middle)
+              ? rect
+              : best,
+          );
+          return {
+            mode: cursor.dataset.mode,
+            lines: rects.length,
+            gap: Math.max(
+              Math.abs(shape.width - box.width),
+              Math.abs(shape.height - box.height),
+            ),
+          };
+        });
+      };
       try {
         await emulate("no-preference");
         const shown = await visit();
@@ -1244,6 +1291,43 @@ for (const [engineName, engine] of [
           );
           assert.ok(shown.nav.opacity > 0.9, "hovered nav link: dot hidden");
           assert.equal(shown.text.mode, "bar", "text: no text bar");
+          const card = ".showcase-card:has(.showcase-card-link)";
+          for (const [name, path, selector, points] of [
+            ["home doorway", "/", ".home-doors a", [[0.5, 0.5]]],
+            ["card, from its art", "/projects", card, [[0.5, 0.1]]],
+            [
+              "card, from its art to its title",
+              "/projects",
+              card,
+              [
+                [0.5, 0.1],
+                [0.15, 0.6],
+              ],
+            ],
+          ]) {
+            const framed = await hover(path, selector, points);
+            assert.equal(framed.mode, "frame", name + ": no frame");
+            assert.ok(framed.gap <= 20, name + ": frame off by " + framed.gap);
+          }
+          // A link that breaks across lines.
+          await cursorPage.goto(base + "/legal-notice", { waitUntil: "load" });
+          const wrapped = await cursorPage.evaluate(() =>
+            [...document.querySelectorAll("main a")].findIndex(
+              (link) => link.getClientRects().length > 1,
+            ),
+          );
+          assert.ok(wrapped >= 0, "no wrapped link to check");
+          const link = await hover(
+            "/legal-notice",
+            `:nth-match(main a, ${wrapped + 1})`,
+            [[0.02, 0.8]],
+          );
+          assert.ok(link.lines > 1, "the link does not wrap");
+          assert.ok(
+            ["snap", "frame"].includes(link.mode),
+            "wrapped link: no highlight, " + link.mode,
+          );
+          assert.ok(link.gap <= 20, "wrapped link: off by " + link.gap);
         }
         await emulate("reduce");
         const reduced = await visit();
