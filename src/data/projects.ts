@@ -163,8 +163,8 @@ export const projects = [
     id: "mini-train-store",
     title: "Mini Train Store",
     description: {
-      en: "A self-hosted Vendure and Next.js shop for a family model railway business, migrated from Odoo, and a browser extension that collects its Leboncoin listings.",
-      fr: "Une boutique Vendure et Next.js auto-hébergée pour un commerce familial de trains miniatures, migrée depuis Odoo, et une extension qui collecte ses annonces Leboncoin.",
+      en: "A Vendure and Next.js shop that will replace the Odoo shop of a family model railway business, and a browser extension that collects its Leboncoin listings.",
+      fr: "Une boutique Vendure et Next.js qui remplacera la boutique Odoo d’un commerce familial de trains miniatures, et une extension qui collecte ses annonces Leboncoin.",
     },
     period: { start: "2025", end: "present" },
     group: "personal",
