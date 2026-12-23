@@ -813,7 +813,6 @@ export const projects = [
       evidence: 3,
     },
     team: 2,
-    externalUrl: "https://github.com/AlixANNERAUD/odor_localization",
   },
   {
     id: "medical-image-deep-learning",

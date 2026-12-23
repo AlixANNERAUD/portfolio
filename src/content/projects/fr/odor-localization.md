@@ -5,37 +5,34 @@ description: "Prototype de recherche issu d’un stage à NYU : des nœuds ESP3
 
 # Localiser une source de gaz avec un réseau de capteurs
 
-## Le problème
+Quand un gaz s’échappe dans une pièce, quelques capteurs bon marché peuvent-ils dire d’où il vient ? C’était le sujet de mon stage de recherche à l’université de New York, à l’été 2024. Nous étions deux, et nous avons construit toute la chaîne : une simulation, les nœuds de capteurs et le programme qui calcule une position. Il affiche une position. Nous n’avons pas prouvé que c’est la bonne.
 
-Quand un gaz se répand dans une pièce, quelques capteurs bon marché placés à des positions connues peuvent-ils indiquer d’où il vient ? C’était le sujet de mon stage de recherche à l’Université de New York (NYU), à l’été 2024. Notre équipe de deux a construit un prototype pour l’étudier : une simulation de la diffusion du gaz, le micrologiciel des nœuds de mesure et un programme de traitement.
+## Le gaz arrive en retard
 
-## Architecture
+L’idée est la même que pour un son enregistré par plusieurs micros. Le capteur le plus proche réagit en premier, et les retards entre les capteurs donnent la position de la source.
 
-Les mesures passent par quatre étapes :
+Mais un son avance à vitesse constante, et un gaz qui diffuse, non. La distance qu’il parcourt augmente avec la racine carrée du temps. Le programme compare donc les racines carrées des retards, et cherche la position et le coefficient de vitesse qui les expliquent le mieux.
 
-1. **Acquérir.** Chaque nœud est un ESP32 qui lit des capteurs de gaz MQ sur ses entrées analogiques, horodate chaque mesure grâce à l’heure réseau et affiche son état sur un petit écran OLED.
-2. **Transmettre.** Les nœuds publient leurs mesures en JSON, par Wi-Fi, auprès d’un courtier MQTT.
-3. **Traiter.** Un programme Python abonné au courtier convertit chaque mesure en résistance du capteur puis en concentration de gaz, filtre les signaux et estime la position de la source.
-4. **Afficher.** Une fenêtre Tkinter avec des graphiques Matplotlib montre les signaux bruts et filtrés, les décalages entre capteurs et la position estimée de la source.
+Il y a là une approximation. Le temps devrait partir du moment où le gaz s’échappe, et personne ne le connaît. Le programme part du premier capteur qui réagit.
 
-## Choix techniques
+## Du capteur à l’écran
 
-- **La simulation d’abord.** Un carnet Jupyter simule un gaz émis en continu en un point d’un plan, selon la deuxième loi de Fick, résolue par différences finies dans le respect de la condition de stabilité CFL. Il produit les mesures de capteurs virtuels pour plusieurs coefficients de diffusion et positions de source, enregistrées au format HDF5.
-- **Un étalonnage par capteur.** Au démarrage, le programme peut enregistrer de l’air propre pendant une durée donnée et indiquer la résistance de référence de chaque capteur, R₀, avec sa dispersion. R₀ sert ensuite de point d’ancrage à la courbe qui convertit la résistance en concentration.
-- **Un filtrage sans déphasage.** Un filtre passe-bas de Butterworth d’ordre 4, appliqué dans les deux sens, lisse chaque signal sans le retarder. Un capteur est considéré comme réagissant lorsque la dérivée de son signal filtré franchit un seuil.
-- **Les décalages, puis la position.** Une fois que tous les capteurs ont réagi, les décalages entre leurs signaux sont estimés par intercorrélation dans le domaine fréquentiel. Une optimisation de Nelder-Mead ajuste ensuite une position de source et un coefficient de propagation à ces décalages, à la manière d’une localisation par différence de temps d’arrivée (TDOA).
+Chaque nœud est un ESP32 avec des capteurs de gaz de la famille MQ. La localisation utilise le MQ-3, qui réagit à l’alcool. Le nœud horodate ses mesures avec l’heure du réseau et les envoie en Wi-Fi avec MQTT. Un programme Python filtre les signaux et attend que tous les capteurs aient réagi. Il compare alors chaque signal au premier pour mesurer les retards, et montre le résultat dans une fenêtre.
 
-## Résultats
+## Quatre capteurs du même modèle
 
-Le dépôt couvre toute la chaîne, de la diffusion simulée aux mesures en direct et à l’affichage d’une estimation de la position de la source. Il ne consigne pas de précision de localisation mesurée : cette page n’en revendique donc aucune.
+Un capteur de ce type est une résistance qui change avec le gaz : il faut donc connaître sa valeur dans l’air propre. Pour trois des nôtres, elle était comprise entre 49 000 et 58 000 ohms. Pour le quatrième, elle était de 238 000.
 
-## Limites
+Le programme peut donc passer sa première minute dans l’air propre et donner la valeur de référence de chaque capteur. La localisation n’utilise pas ces valeurs. Elle compare les signaux bruts filtrés pour mesurer les retards.
 
-- La documentation est minimale : le README ne contient que le schéma d’architecture.
-- L’adresse du courtier, la position des capteurs et les constantes d’étalonnage sont inscrites dans un fichier de configuration propre à un seul montage.
-- La localisation n’a pas été validée sur le terrain.
-- C’est un prototype de recherche, pas un produit fini.
+## Une simulation réécrite encore et encore
 
-## Explorer le projet
+J’ai commencé par une simulation, en mars 2024, avant le stage. Elle libère du gaz en un point d’une zone ouverte et calcule comment il se répand. La dernière version lance 180 cas : 36 positions de la source et 5 coefficients de diffusion, avec quatre capteurs virtuels.
 
-- [Code source](https://github.com/AlixANNERAUD/odor_localization) : micrologiciel ESP32, programme de traitement Python et carnet de simulation.
+Je l’ai réécrite le 31 juillet, puis reprise trois fois en août et deux fois le 20 septembre. Les nœuds avaient aussi une version qui marchait sans le serveur. Je l’ai écrite en juillet et supprimée en octobre.
+
+## Ce qui manque
+
+Nous n’avons aucune mesure de la précision, ni aucune validation avec une vraie fuite. La zone simulée n’a ni murs, ni meubles, ni courants d’air. Une pièce a les trois.
+
+J’ai fait 70 des 72 commits. Le code n’est pas public.

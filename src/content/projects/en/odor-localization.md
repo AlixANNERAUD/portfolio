@@ -5,37 +5,34 @@ description: "A research prototype from an internship at NYU: ESP32 nodes send M
 
 # Locating a gas source with a network of low-cost sensors
 
-## The problem
+When a gas escapes in a room, can a few cheap sensors tell where it comes from? This was the subject of my research internship at New York University, in the summer of 2024. There were two of us, and we built the whole chain: a simulation, the sensor nodes and the program that computes a position. It displays a position. We did not prove that it is the right one.
 
-When a gas is released in a room, can a few low-cost sensors placed at known positions tell where it comes from? This was the subject of my research internship at New York University, in the summer of 2024. Our team of two built a prototype to study it: a simulation of gas diffusion, the firmware of the sensor nodes and a processing backend.
+## The gas arrives late
 
-## Architecture
+The idea is the same as for a sound recorded by several microphones. The nearest sensor reacts first, and the delays between the sensors give the position of the source.
 
-Readings go through four stages:
+But a sound travels at a constant speed, and a gas that diffuses does not. The distance that it covers grows with the square root of time. So the program compares the square roots of the delays, and looks for the position and the speed coefficient that explain them best.
 
-1. **Acquire.** Each node is an ESP32 that reads MQ gas sensors on its analog inputs, timestamps each reading with network time and shows its status on a small OLED screen.
-2. **Transmit.** Nodes publish their readings as JSON messages over Wi-Fi to an MQTT broker.
-3. **Process.** A Python backend subscribes to the broker, converts each reading into a sensor resistance and a gas concentration, filters the signals and estimates the source position.
-4. **Display.** A Tkinter window with Matplotlib charts shows the raw and filtered signals, the delays between sensors and the estimated position of the source.
+There is an approximation in this. The time should start when the gas is released, and nobody knows that moment. The program starts from the first sensor that reacts.
 
-## Technical choices
+## From the sensor to the screen
 
-- **Simulation first.** A notebook simulates gas released continuously at one point of a plane, following Fick's second law of diffusion, solved by finite differences within the CFL stability condition. It generates readings from virtual sensors for several diffusion coefficients and source positions, stored in HDF5 files.
-- **Per-sensor calibration.** At startup, the backend can record clean air for a set duration and report each sensor's baseline resistance, R₀, with its spread. R₀ then anchors the curve that converts resistance into concentration.
-- **Zero-phase filtering.** A fourth-order Butterworth low-pass filter, applied forward and backward, smooths each signal without delaying it. A sensor counts as reacting when the gradient of its filtered signal crosses a threshold.
-- **Delays, then position.** Once every sensor has reacted, the delays between their signals are estimated by cross-correlation in the frequency domain. A Nelder-Mead optimization then fits a source position and a propagation coefficient to these delays, in the manner of time-difference-of-arrival (TDOA) localization.
+Each node is an ESP32 with gas sensors of the MQ family. The localization uses the MQ-3, which reacts to alcohol. The node timestamps its readings with network time and sends them over Wi-Fi with MQTT. A Python program filters the signals and waits until every sensor has reacted. Then it compares each signal with the first one to measure the delays, and shows the result in a window.
 
-## Results
+## Four sensors of the same model
 
-The repository covers the whole chain, from simulated diffusion to live sensor readings and a displayed estimate of the source position. It does not record a measured localization accuracy, so this page claims none.
+A sensor of this type is a resistor that changes with the gas, so you must know its resistance in clean air. For three of ours, it was between 49,000 and 58,000 ohms. For the fourth, it was 238,000.
 
-## Limitations
+So the program can spend its first minute in clean air and give the reference value of each sensor. The localization does not use these values. It compares the filtered raw signals to measure the delays.
 
-- Documentation is minimal: the README holds only the architecture diagram.
-- The broker address, the sensor positions and the calibration constants are written in a configuration file for one specific setup.
-- The localization was not validated in the field.
-- It is a research prototype, not a finished product.
+## A simulation written again and again
 
-## Explore the project
+I started with a simulation, in March 2024, before the internship. It releases gas at one point of an open area and computes how it spreads. The last version runs 180 cases: 36 positions of the source and 5 diffusion coefficients, with four virtual sensors.
 
-- [Source code](https://github.com/AlixANNERAUD/odor_localization): ESP32 firmware, Python backend and simulation notebook.
+I rewrote it on 31 July, then reworked it three times in August and twice on 20 September. The nodes also had a version that worked without the server. I wrote it in July and deleted it in October.
+
+## What is missing
+
+We have no measurement of the accuracy, and no validation with a real leak. The simulated area has no walls, no furniture and no draught. A room has all three.
+
+I made 70 of the 72 commits. The code is not public.
