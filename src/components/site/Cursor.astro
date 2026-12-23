@@ -98,6 +98,14 @@
 
   const setMode = (next: Mode) => {
     if (next === mode) return;
+    if (mode === "frame") {
+      // The frame's dot is already on the pointer: carry on from it. A shape
+      // as large as a card must not shrink across the page.
+      current.x = pointerX;
+      current.y = pointerY;
+      current.w = current.h = DOT;
+      current.r = DOT / 2;
+    }
     mode = next;
     if (element) element.dataset.mode = next;
   };
@@ -198,7 +206,22 @@
    * the pointer, as the box of all its lines covers the text around it.
    */
   const boxOf = (node: HTMLElement) => {
-    const lines = [...node.getClientRects()];
+    const lines: DOMRect[] = [];
+    for (const box of node.getClientRects()) {
+      const line = lines.at(-1);
+      const middle = box.top + box.height / 2;
+      // An icon or hidden text splits a line into several boxes: join them.
+      if (line && middle > line.top && middle < line.bottom) {
+        const left = Math.min(line.left, box.left);
+        const top = Math.min(line.top, box.top);
+        lines[lines.length - 1] = new DOMRect(
+          left,
+          top,
+          Math.max(line.right, box.right) - left,
+          Math.max(line.bottom, box.bottom) - top,
+        );
+      } else lines.push(box);
+    }
     if (lines.length < 2) return node.getBoundingClientRect();
     const distance = (box: DOMRect) =>
       Math.max(box.left - pointerX, 0, pointerX - box.right) +
@@ -237,12 +260,6 @@
 
   /** Off any target: a dot or a text bar. */
   const aimAtPointer = () => {
-    if (mode === "frame") {
-      // The frame's dot is already on the pointer: carry on from it. A shape
-      // as large as a card must not shrink across the page.
-      current.w = current.h = DOT;
-      current.r = DOT / 2;
-    }
     goal.x = pointerX;
     goal.y = pointerY;
     if (moved) line = textLineAt(pointerX, pointerY);
@@ -296,7 +313,8 @@
     }
     if (changed) render();
     if (mode === "frame") placeDot();
-    if (moving || target) frame = requestAnimationFrame(tick);
+    // `setTarget` may have asked for the next frame already.
+    if (moving || target) wake();
     else last = 0;
   };
   const wake = () => {
@@ -521,15 +539,21 @@
     box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-bg) 70%, transparent);
     content: "";
     translate: var(--dot-x, 0) var(--dot-y, 0);
+    transition: scale var(--dur-fast) var(--ease-out);
   }
 
   .site-cursor.is-pressed {
     scale: 0.9;
   }
 
-  /* 90% of a card would be a jump: the frame only gives a little. */
+  /* The dot shrinks inside the frame. The frame does not: it would move the
+     dot off the pointer. */
   .site-cursor[data-mode="frame"].is-pressed {
-    scale: 0.99;
+    scale: 1;
+  }
+
+  .site-cursor[data-mode="frame"].is-pressed::after {
+    scale: 0.9;
   }
 
   @media (prefers-reduced-motion: reduce),

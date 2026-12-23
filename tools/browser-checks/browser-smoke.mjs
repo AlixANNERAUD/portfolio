@@ -1231,50 +1231,57 @@ for (const [engineName, engine] of [
         await cursorPage.waitForTimeout(400);
         return { nav, text: await probe() };
       };
-      // The pointer over a point of an element (shares of its box), then the
-      // mode and how far the highlight is from that box, or from the hovered
-      // line of a wrapped link.
-      const hover = async (path, selector, points) => {
+      // Move the pointer over points of an element (shares of its box). Give
+      // the mode, how far the highlight is from the element (or from the
+      // hovered line of a wrapped link), and how far the dot of a frame is
+      // from the pointer.
+      const hover = async (path, selector, points, prepare) => {
         await cursorPage.goto(base + path, { waitUntil: "load" });
+        if (prepare) await cursorPage.evaluate(prepare);
         const node = cursorPage.locator(selector).first();
         await node.evaluate((element) =>
           element.scrollIntoView({ block: "center", behavior: "instant" }),
         );
         await cursorPage.mouse.move(2, 450);
-        for (const [shareX, shareY] of points) {
-          const point = await node.evaluate(
-            (element, share) => {
-              const box = element.getBoundingClientRect();
-              return {
-                x: box.left + box.width * share[0],
-                y: box.top + box.height * share[1],
-              };
-            },
-            [shareX, shareY],
-          );
+        let point;
+        for (const share of points) {
+          point = await node.evaluate((element, [shareX, shareY]) => {
+            const box = element.getBoundingClientRect();
+            return {
+              x: box.left + box.width * shareX,
+              y: box.top + box.height * shareY,
+            };
+          }, share);
           await cursorPage.mouse.move(point.x, point.y, { steps: 3 });
         }
         await cursorPage.waitForTimeout(700);
-        return node.evaluate((element) => {
-          const cursor = document.querySelector(".site-cursor");
-          const shape = cursor.getBoundingClientRect();
-          const rects = [...element.getClientRects()];
-          const middle = shape.top + shape.height / 2;
-          const box = rects.reduce((best, rect) =>
-            Math.abs(rect.top + rect.height / 2 - middle) <
-            Math.abs(best.top + best.height / 2 - middle)
-              ? rect
-              : best,
-          );
-          return {
-            mode: cursor.dataset.mode,
-            lines: rects.length,
-            gap: Math.max(
-              Math.abs(shape.width - box.width),
-              Math.abs(shape.height - box.height),
-            ),
-          };
-        });
+        return node.evaluate(
+          (element, { point, wrapped }) => {
+            const cursor = document.querySelector(".site-cursor");
+            const shape = cursor.getBoundingClientRect();
+            const box = wrapped
+              ? [...element.getClientRects()].find(
+                  (rect) => point.y >= rect.top && point.y <= rect.bottom,
+                )
+              : element.getBoundingClientRect();
+            const [dotX, dotY = 0] = getComputedStyle(cursor, "::after")
+              .translate.split(" ")
+              .map(parseFloat);
+            return {
+              mode: cursor.dataset.mode,
+              gap: Math.max(
+                ...["left", "top", "right", "bottom"].map((side) =>
+                  Math.abs(shape[side] - box[side]),
+                ),
+              ),
+              dotGap: Math.max(
+                Math.abs(shape.left + 1 + dotX - point.x),
+                Math.abs(shape.top + 1 + dotY - point.y),
+              ),
+            };
+          },
+          { point, wrapped: selector === "#wrapped-link" },
+        );
       };
       try {
         await emulate("no-preference");
@@ -1292,11 +1299,13 @@ for (const [engineName, engine] of [
           assert.ok(shown.nav.opacity > 0.9, "hovered nav link: dot hidden");
           assert.equal(shown.text.mode, "bar", "text: no text bar");
           const card = ".showcase-card:has(.showcase-card-link)";
-          for (const [name, path, selector, points] of [
-            ["home doorway", "/", ".home-doors a", [[0.5, 0.5]]],
-            ["card, from its art", "/projects", card, [[0.5, 0.1]]],
+          const middle = [[0.5, 0.5]];
+          for (const [name, mode, path, selector, points, prepare] of [
+            ["home doorway", "frame", "/", ".home-doors a", middle],
+            ["card, from its art", "frame", "/projects", card, [[0.5, 0.1]]],
             [
               "card, from its art to its title",
+              "frame",
               "/projects",
               card,
               [
@@ -1304,30 +1313,71 @@ for (const [engineName, engine] of [
                 [0.15, 0.6],
               ],
             ],
+            // Its hidden text splits the line into two boxes.
+            [
+              "link with hidden text",
+              "snap",
+              "/about",
+              "#split-link",
+              [[0.5, 0.5]],
+              () => {
+                const text = document.createElement("p");
+                text.innerHTML =
+                  '<a id="split-link" href="/">Text before<span class="visually-hidden">hidden</span> and text after</a>';
+                document.querySelector("main p").after(text);
+              },
+            ],
+            [
+              "wrapped link",
+              "snap",
+              "/about",
+              "#wrapped-link",
+              [[0.1, 0.9]],
+              () => {
+                const text = document.createElement("p");
+                text.style.width = "8rem";
+                text.innerHTML =
+                  'Text <a id="wrapped-link" href="/">a link that wraps on several lines</a>';
+                document.querySelector("main p").after(text);
+              },
+            ],
           ]) {
-            const framed = await hover(path, selector, points);
-            assert.equal(framed.mode, "frame", name + ": no frame");
-            assert.ok(framed.gap <= 20, name + ": frame off by " + framed.gap);
+            const result = await hover(path, selector, points, prepare);
+            assert.equal(result.mode, mode, name + ": wrong mode");
+            // The padding, plus some parallax off the center of the line.
+            const limit = selector === "#wrapped-link" ? 14 : 9;
+            assert.ok(result.gap <= limit, name + ": off by " + result.gap);
+            if (mode === "frame") {
+              assert.ok(
+                result.dotGap <= 1,
+                name + ": dot off the pointer by " + result.dotGap,
+              );
+            }
           }
-          // A link that breaks across lines.
-          await cursorPage.goto(base + "/legal-notice", { waitUntil: "load" });
-          const wrapped = await cursorPage.evaluate(() =>
-            [...document.querySelectorAll("main a")].findIndex(
-              (link) => link.getClientRects().length > 1,
-            ),
-          );
-          assert.ok(wrapped >= 0, "no wrapped link to check");
-          const link = await hover(
-            "/legal-notice",
-            `:nth-match(main a, ${wrapped + 1})`,
-            [[0.02, 0.8]],
-          );
-          assert.ok(link.lines > 1, "the link does not wrap");
+          // A filter can hide the hovered card: the animation loop must not
+          // start a second time.
+          await hover("/projects", card, [[0.5, 0.5]]);
+          const callbacks = await cursorPage.evaluate(async () => {
+            const nextFrame = () => new Promise((resolve) => native(resolve));
+            const native = window.requestAnimationFrame.bind(window);
+            const cards = document.querySelectorAll(".showcase-card");
+            for (const hidden of [true, false, true, false]) {
+              cards[0].style.display = hidden ? "none" : "";
+              for (let i = 0; i < 4; i++) await nextFrame();
+            }
+            let calls = 0;
+            window.requestAnimationFrame = (callback) => {
+              calls++;
+              return native(callback);
+            };
+            for (let i = 0; i < 10; i++) await nextFrame();
+            window.requestAnimationFrame = native;
+            return calls;
+          });
           assert.ok(
-            ["snap", "frame"].includes(link.mode),
-            "wrapped link: no highlight, " + link.mode,
+            callbacks <= 12,
+            "the animation loop runs more than once: " + callbacks,
           );
-          assert.ok(link.gap <= 20, "wrapped link: off by " + link.gap);
         }
         await emulate("reduce");
         const reduced = await visit();
