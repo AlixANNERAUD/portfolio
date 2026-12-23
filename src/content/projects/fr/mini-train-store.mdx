@@ -19,19 +19,17 @@ La première version tourne sur [Odoo](https://www.odoo.com), sur mon serveur. E
 
 La vitrine ne parle qu’à l’API de la boutique. Les paiements passent par Stripe, par carte ou PayPal. Les clients choisissent une livraison, par exemple un point relais Mondial Relay, ou retirent leur commande en magasin.
 
-## Trois choix et leur coût
-
-### Partir de ce qui existe
+## Partir de ce qui existe
 
 Pour une petite boutique, un tunnel de commande à entretenir est un risque. J’utilise d’abord ce que Vendure fournit, puis des plugins maintenus, et je n’écris du code que pour le reste. Ce reste n’est pas petit : frais de port au poids, paiement au retrait, alertes pour le vendeur, et une partie des factures et des e-mails. Je dois tout revérifier à chaque mise à jour de Vendure.
 
 Je voulais aussi qu’une panne de mon code ne bloque jamais une commande. Ce n’est pas entièrement possible : les frais de port font partie du tunnel de commande. Ils passent par les points d’extension que Vendure prévoit pour cela.
 
-### Garder la file de tâches dans la base
+## Garder la file de tâches dans la base
 
 Les e-mails, les factures PDF et l’index de recherche tournent dans un worker séparé, pour que le client ne les attende pas. Vendure peut utiliser Redis pour cette file. Je l’ai laissée dans PostgreSQL, dont la boutique a besoin de toute façon. La file partage donc la base avec la boutique, mais à cette échelle, je préfère un service de moins à exploiter.
 
-### Déménager l’ancienne boutique plutôt que repartir de zéro
+## Déménager l’ancienne boutique plutôt que repartir de zéro
 
 Des scripts transforment le catalogue Odoo en un fichier pour l’importeur officiel de Vendure, avec les photos. D’autres reprennent les clients, et les commandes passées avec leurs factures. Ils uniformisent aussi les noms des marques, des échelles et des compagnies, et redirigent les anciennes adresses. C’est beaucoup de code pour un seul déménagement.
 

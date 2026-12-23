@@ -11,9 +11,7 @@ I looked for a lighter tool that does the same job, and did not find one. I star
 
 The CI of each project sends an SBOM (software bill of materials, the list of the components of a program), in the CycloneDX or SPDX format. nanobom compares it with [OSV](https://osv.dev), a public vulnerability database, at each upload and again every night. A new vulnerability in old code therefore shows up without a new build. My own instance watches nanobom itself and the services that I host.
 
-## Three choices and their cost
-
-### Asking OSV instead of copying it
+## Asking OSV instead of copying it
 
 Dependency-Track keeps its own copy of the vulnerability databases, and compares versions itself. nanobom sends package names and versions to OSV, which already knows the version rules of each ecosystem, and keeps the records it receives.
 
@@ -21,13 +19,13 @@ That leaves much less to run. nanobom is one container of 27 MB to download, and
 
 In return, nanobom knows only what OSV knows, and it needs OSV to answer. If OSV is unreachable, no finding is added or closed. A CI job that waits for a verdict gets an error, not a green light.
 
-### Showing what is exploited first
+## Showing what is exploited first
 
 A list sorted by severity is long, and says little about what attackers really use. nanobom puts first the vulnerabilities that the CISA, the American cybersecurity agency, lists as exploited. Then it sorts by severity, and by EPSS, an estimate of the probability of exploitation.
 
 These two sources only know CVE identifiers. A vulnerability without one is sorted by severity alone.
 
-### One process, one database file
+## One process, one database file
 
 There is no queue server and no cache server: one process, and a SQLite file, or PostgreSQL if you prefer. My own instance uses PostgreSQL. The checks therefore run one at a time, and an upload can wait for the previous one.
 

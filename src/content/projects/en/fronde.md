@@ -5,28 +5,47 @@ description: "A self-hosted personal agent server in Rust: a web chat on the own
 
 # Fronde: one binary between your agents and your tools
 
-## Overview
+I wanted an assistant that is always on, at home, for me and my family: one that knows the calendar, sends reminders and remembers what we tell it. I installed an existing one, and gave up because it was too painful to configure. Another one was far too heavy. Neither could talk to my calendar server on its own.
 
-Fronde is a self-hosted personal assistant. It is one Rust binary with two layers.
+So in November 2026 I started Fronde. It does not contain a model. It drives the coding agents that I already pay for by subscription, and gives them a memory, a calendar and tools that stay on my machine. I talk to it in a web page. Other agents, on other computers, can use the same memory and the same tools through [MCP](https://modelcontextprotocol.io), a common protocol for that.
 
-- The **hub** keeps one set of tools and serves it over the Model Context Protocol (MCP): a memory in Markdown files, a CalDAV calendar with reminders, and the tools of other MCP servers. Any MCP client reaches the same tools at `/mcp`, with a bearer token.
-- The **assistant** drives a coding agent through the Agent Client Protocol (ACP) and shows the conversation in a web chat. Four agent providers have a profile. With three of them, the agent is signed in with the owner's own subscription, not with a paid API key. The fourth can use an API key. Each conversation keeps its provider and its model.
+A _fronde_ is a sling, the weapon of the small against giants. _La Fronde_ was also a French revolt against central power, in the 17th century. The giants here are the platforms.
 
-Fronde runs as one binary or one container, configured with one TOML file. Secrets live in files or environment variables, never in the configuration. The chat interface is in French only for now. The project started on 16 November 2026 and is in active development, without a release yet.
+## What I changed my mind about
 
-A _fronde_ is a sling, the small one's weapon against giants, and _la Fronde_ was the 17th-century French revolt against central power. Here, the giants are the platforms: Fronde uses their agents through subscriptions that the owner already pays for, and keeps the memory and the tools at home.
+The project is a few weeks old, and has already gone back on several decisions. I write each one down, with its price, in [the documentation](https://github.com/AlixANNERAUD/fronde/tree/main/docs/src/explanation/decisions).
 
-## Technical choices
+### The interface, twice
 
-- **Tools found on demand.** The tools of upstream MCP servers stay out of the tool list. An agent finds them with `search_tools` and calls them with `use_tool`. With a dozen servers, the list would otherwise put hundreds of tool schemas in the context of every turn.
-- **Tool components in WebAssembly.** The calendar and the reminders are WebAssembly components, run by Wasmtime through a WIT interface. A component that fails to load is skipped with a warning. An upstream server that is down is retried with a backoff. Exact calculations run in a sandboxed CPython build for WASI, with the standard library only, and no files or network.
-- **A confined agent on Linux.** Each conversation has its own agent process. It starts through a chain of programs, and each program replaces itself with the next one. When a systemd user manager is present, the first step is a systemd scope with memory, CPU and task limits. Then a `fronde __confine` step keeps only the environment that the agent needs and confines it with Landlock and seccomp. On macOS and Windows, the agent runs without this confinement.
-- **Providers as data.** What differs between agents is one profile per provider, data rather than code: the session metadata, the permission options a card may offer, where the sign-in token goes and where the agent reports its usage of the subscription.
-- **Nothing on screen that a crash can lose.** Fronde numbers each event of a turn and commits it to SQLite before it sends it to the open pages. A page that reconnects gets only the entries it missed. The session id is saved with its conversation, so a restart resumes the same conversation.
-- **Memory in plain files.** `USER.md`, `MEMORY.md` and a dated journal hold what the assistant remembers. They are searchable and can be versioned with git. Stored secrets are encrypted with XChaCha20-Poly1305.
-- **Clients.** The web chat is a React application. Tauri makes it a desktop application for Linux, with experimental builds for macOS and Windows, and an Android development client that connects to a server. A browser extension for Chrome, Edge and Firefox lets the server reach a site as the owner, with the owner's cookies, on the sites that the owner allows.
-- **Documented decisions.** The documentation follows the Diátaxis structure, and 27 decision records explain the design.
+The plan was Rust everywhere. The first web page used Leptos, and I replaced it with Dioxus on the first day. Three weeks later I moved to React. It gives me one modern set of tools for the chat and its notifications. The types still come from the Rust code, so the page and the server agree on the messages.
 
-## Explore the project
+### An agent without a shell
 
-- [Source code](https://github.com/AlixANNERAUD/fronde)
+At first the agent could only use the tools that I gave it, plus web search. That was safer, and too limited: one task can need hundreds of calls to an accounting tool or a document archive. It now has a shell and can write scripts. The price is that I must confine it. On Linux, Fronde limits the files that it can reach. On macOS and Windows it cannot, and there the agent can read and change all your files.
+
+### Plugins in WebAssembly
+
+A service without a good MCP server was meant to get its own small isolated component. The calendar and the reminders work that way, and still do. But Fronde now reaches other services through their MCP server, their API or a browser extension. I froze the components rather than maintain one more path.
+
+### One server for the whole family
+
+Sharing accounts and conversations between people added code everywhere. Now one server belongs to one person. A family needs one for each member, and can add a second program that signs people in and sends them to their own.
+
+## What I kept
+
+Nothing on the screen can be lost. Each piece of an answer is saved before it is displayed. If the server crashes or the phone loses its connection, the page asks only for what it missed.
+
+The memory is made of text files. I can read what the assistant knows about me, correct it, and keep the history in git.
+
+The agent searches for a tool when it needs one. With a dozen services connected, a complete list would add hundreds of tool descriptions to every request.
+
+## Where it stands
+
+There is no release yet, and some messages are still only in French. You need a subscription of your own, and when its limit is reached, the assistant waits like everyone else. One of the four supported agents can use a paid API key instead.
+
+My order of priorities is also written down: simplicity, then features and comfort, then security. So some protections are postponed, on purpose.
+
+## Read more
+
+- [Source code and documentation](https://github.com/AlixANNERAUD/fronde)
+- [The decisions, one page each](https://github.com/AlixANNERAUD/fronde/tree/main/docs/src/explanation/decisions)

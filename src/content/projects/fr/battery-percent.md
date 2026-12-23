@@ -5,22 +5,40 @@ description: "Une bibliothèque C99, avec liaisons Rust no_std, qui convertit la
 
 # battery-percent : de la tension au pourcentage de charge
 
-## Présentation
+Une cellule lithium-polymère affiche 3,7 V au repos. Il en reste combien ? Si l’on trace une ligne droite entre 3,0 V pour vide et 4,2 V pour pleine, la réponse est 58 %. La courbe de décharge d’une cellule typique dit 13 %.
 
-`battery-percent` estime l’état de charge d’une batterie à partir de sa tension. C’est une petite bibliothèque C99 avec des liaisons Rust `no_std`, publiée sur crates.io et dans le registre PlatformIO. L’application lit la tension comme sa carte le permet et transmet des millivolts ; la bibliothèque renvoie un pourcentage.
+Je connais bien la ligne droite : la bibliothèque que j’ai publiée en 2021, pour mes propres projets, l’utilisait. En octobre 2026, je l’ai réécrite de zéro, avec de vraies courbes de décharge.
 
-Une correspondance linéaire entre la tension d’une batterie vide et celle d’une batterie pleine est trompeuse : une cellule lithium passe l’essentiel de sa vie entre 3,6 et 3,9 V, si bien qu’une droite affiche une batterie à moitié pleine alors qu’elle est presque vide. La bibliothèque utilise donc des courbes de décharge, intégrées pour les cellules LiPo, Li-ion 18650, LiFePO4, NiMH et alcalines, et accepte des courbes personnalisées, mesurées sur les cellules utilisées.
+| Tension au repos | Ligne droite | Courbe LiPo |
+| --- | --- | --- |
+| 4,0 V | 83 % | 79 % |
+| 3,9 V | 75 % | 62 % |
+| 3,8 V | 67 % | 43 % |
+| 3,7 V | 58 % | 13 % |
+| 3,6 V | 50 % | 4 % |
 
-## Choix techniques
+Les deux sont d’accord en haut, et c’est pour ça que l’erreur passe inaperçue. Puis la batterie « à moitié pleine » s’éteint.
 
-- **Des courbes issues de données publiées.** Chaque courbe intégrée provient d’une fiche technique, d’une note d’application ou de mesures en laboratoire, et la bibliothèque interpole entre ses points.
-- **Aucune dépendance au matériel.** La bibliothèque reçoit des millivolts et ne lit aucune broche : le même code tourne sur n’importe quel microcontrôleur, sous Linux et dans les tests unitaires. Une fonction convertit une mesure brute du CAN en millivolts en tenant compte d’un pont diviseur, et les batteries de plusieurs cellules en série sont prises en charge.
-- **Des mesures qui ne sautent pas.** Une moyenne glissante entière lisse le bruit du CAN. Un stabilisateur d’affichage ne laisse ensuite le pourcentage que descendre pendant la décharge et monter pendant la charge, avec une hystérésis et une vitesse de variation limitée.
-- **C99, arithmétique entière, sans allocation.** Le README annonce environ 1 Ko de mémoire flash sur un Cortex-M4 avec toutes les fonctions et courbes. Le cœur C est testé avec AddressSanitizer et UndefinedBehaviorSanitizer, et la crate Rust le compile avec `cc`.
+## Une tension entre, un pourcentage sort
 
-La tension ne donne qu’une estimation : elle est plus fiable au repos et à température ambiante, et certaines chimies, comme le LiFePO4, ont une courbe presque plate sur une large plage. Une jauge de batterie dédiée reste la solution précise.
+La bibliothèque contient des courbes pour les cellules LiPo, Li-ion 18650, LiFePO4, NiMH et alcalines. Elles viennent de fiches techniques, d’une note d’application et de mesures en laboratoire, et le README donne la source de chacune. On peut aussi lui fournir la courbe de ses propres cellules.
 
-## Explorer le projet
+La version de 2021 lisait elle-même la broche, elle était donc liée à Arduino. La nouvelle reçoit des millivolts et renvoie un pourcentage, et la façon de mesurer ne la regarde pas. C’est du C99 simple, sans virgule flottante ni allocation de mémoire, environ 1 Ko de flash sur un Cortex-M4 d’après le README. Le même code tourne sur n’importe quel microcontrôleur, et dans des tests sur un ordinateur. Une crate Rust `no_std` est posée par-dessus.
 
-- [Code source, courbes et exemples](https://github.com/AlixANNERAUD/battery-percent)
-- [battery-percent sur crates.io](https://crates.io/crates/battery-percent)
+## Un chiffre qui ne saute pas
+
+Quand un moteur ou une radio démarre, la tension baisse. Quand l’appareil s’arrête, elle remonte, et le pourcentage avec. Personne ne croit une batterie qui passe toute seule de 40 à 45 %.
+
+Deux outils facultatifs s’en occupent. L’un fait la moyenne des mesures. L’autre décide quoi afficher : le chiffre ne fait que descendre pendant la décharge, que monter pendant la charge, et bouge d’un point au plus par intervalle de temps, à vous de choisir lequel.
+
+## Quand ne pas l’utiliser
+
+La tension ne donne qu’une estimation. Elle est bonne au repos et à température ambiante, moins bonne quand la batterie débite beaucoup, dans le froid ou avec une vieille cellule. Le LiFePO4 est le cas difficile : entre 40 et 90 %, sa tension ne change que d’environ 50 mV.
+
+S’il vous faut de la précision et que vous concevez la carte, ajoutez une puce de jauge de batterie. Cette bibliothèque sert quand on n’a qu’une broche qui mesure une tension.
+
+## Pour aller plus loin
+
+- [Code source, courbes et exemples](https://github.com/AlixANNERAUD/battery-percent), sous licence MIT
+- [battery-percent sur crates.io](https://crates.io/crates/battery-percent), pour Rust
+- [battery-percent dans le registre PlatformIO](https://registry.platformio.org/libraries/alix-anneraud/battery-percent), pour le C et le C++
