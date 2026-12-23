@@ -209,7 +209,7 @@ export const projects = [
       en: "An ESP32 that controls a hi-fi amplifier over Wi-Fi or with learned infrared remotes, from a web interface served by the board itself.",
       fr: "Un ESP32 qui commande un amplificateur hi-fi en Wi-Fi ou par des télécommandes infrarouges dont il apprend les codes, depuis une interface web servie par la carte.",
     },
-    period: { start: "2023" },
+    period: { start: "2020", end: "2021" },
     group: "personal",
     category: "embedded",
     symbol: "◉",
@@ -813,7 +813,6 @@ export const projects = [
       evidence: 3,
     },
     team: 2,
-    externalUrl: "https://github.com/AlixANNERAUD/odor_localization",
   },
   {
     id: "medical-image-deep-learning",

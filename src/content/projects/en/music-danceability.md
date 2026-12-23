@@ -5,45 +5,36 @@ description: "A team data science project that models Spotify's danceability sco
 
 # Explaining Spotify's danceability score with linear regression
 
-## The problem
+Our report opens with a question: what links data analysis to a successful party? We organized student parties, and making the playlist by hand took time. So in 2023, for an introductory data science course, our team of three looked for what makes a song danceable.
 
-Spotify gives every track a danceability score computed from its audio. For our introductory data science course, in 2023, our team of three asked which characteristics of a song explain this score, and how closely a simple statistical model can reproduce it.
+We started from 169,909 songs released between 1921 and 2020, with the values that Spotify computes for each one: energy, tempo, acousticness, and danceability itself. There is the catch. The model does not learn what makes people dance. It learns to imitate a score that Spotify already gives.
 
-We started from a Kaggle dataset of about 160,000 songs released between 1921 and 2020, extracted from the Spotify Web API. The target is Spotify's own estimate, not an assessment of how people actually dance: a model fitted to it learns to imitate Spotify's calculation, biases included.
+## A matrix of 231 GB
 
-## Architecture
+The model is a multiple linear regression. To find the songs that distort it, you compute their leverage, and the formula of the course goes through a matrix with one row and one column for each song. With 169,909 songs and 8 bytes for each number, it takes 231 GB.
 
-The analysis is a single Jupyter notebook in Python, written up in a LaTeX report. It goes through five steps:
+So we cut the data into blocks of 1,000 songs, and the largest matrix went down to 8 MB. The cost is that each song is compared only with the other songs of its block. The report says that the result can be imprecise. Our code also builds each whole matrix, then keeps only its diagonal.
 
-1. **Prepare.** Load the dataset, drop redundant columns such as the release date, encode the musical key and standardize the data.
-2. **Explore.** Plot the distribution of each variable and the correlation matrix, then run a principal component analysis.
-3. **Model.** Fit a multiple linear regression of danceability on the other variables.
-4. **Diagnose.** Reduce the set of variables, remove outliers and fit the model again.
-5. **Apply.** Search tracks through the Spotify API, predict their danceability and compare the prediction with the score Spotify returns.
+## From 0.49 to 0.65
 
-## Technical choices
+The commit of 7 June at 15:26 says "Regression enfin fonctionnelle" (regression works at last). The one at 00:38 the following night says "I have no words for this commit".
 
-- **Common Python tools.** pandas and NumPy for the data, scikit-learn for the regression and the PCA, SciPy for the statistical tests, Matplotlib for the charts and Spotipy for the API.
-- **One-hot encoding.** The musical key becomes twelve binary columns, so the regression can give each key its own coefficient.
-- **Forward selection.** Variables are added one at a time, and the subset with the lowest Mallows' Cp is kept.
-- **Outliers from leverage and contribution.** Each song's leverage and contribution to the model are computed in blocks of 1,000 songs to limit memory use; songs above the thresholds are removed.
-- **Statistical tests.** A Shapiro-Wilk test checks whether danceability follows a normal distribution, and Student's t-tests compare explicit and non-explicit songs on danceability and on popularity.
+The first model explained about half of the variance: an R² of 0.49. We removed four musical keys that added nothing, and it did not move. Then we removed the outliers, and it rose to 0.65.
 
-## Results
+But our threshold for an outlier was the value that 20% of the songs exceed. So we removed 33,982 songs, exactly those that pulled the model the most, and we measured again on the songs that remained. The opposite result would have been a surprise. No songs were set aside for a test.
 
-- Valence, speechiness, year and popularity were the variables most associated with a higher danceability, while acousticness, energy and liveness lowered it. The key had no significant effect.
-- The model chosen by forward selection reached an R² of about 0.49, and about 0.65 after removing outliers. Both values were computed on the data used to fit the model.
-- The notebook also compares popularity between explicit and non-explicit songs, but that test selects the wrong columns, so we draw no conclusion from it. For danceability, the test returned a p-value of exactly 0, which we flagged as suspicious.
-- On tracks fetched from the API, predictions differed from Spotify's scores. We attributed the gaps to a dataset that may be outdated and to variables Spotify uses but the dataset lacks.
+## Eighteen songs
 
-## Limitations
+At the end, the notebook searches 18 songs on Spotify, from Katy Perry to Liszt, predicts their danceability and compares it with the score of Spotify. The average gap is 5.7 points out of 100. "Bohemian Rhapsody" is off by 1 point, and "Riptide" by 12. The model is too low for 12 songs out of 18.
 
-- The model can at best reproduce Spotify's calculation, not a human judgment of danceability.
-- There is no separate test set, so the R² values say how well the model fits, not how well it predicts new songs.
-- The year is treated as a continuous variable, which the notebook itself suggests revisiting.
-- Only linear models were tried.
-- Running the application step requires your own Spotify API credentials.
+The program keeps the first result of each search. We asked for Liszt's Hungarian Rhapsody No. 2 and got No. 11.
+
+## The wrong columns
+
+The report also concludes that explicit songs are more popular. The notebook does not test that. Two column numbers are wrong, and the code compares the danceability of the songs that have a popularity of 1 with that of the songs that have a popularity of 0. The conclusion is still true in our data: the mean popularity is 47 for explicit songs and 30 for the others. Our test has nothing to do with it.
+
+I made 30 of the 36 commits, and several of them carry two or three names.
 
 ## Explore the project
 
-- [Notebook, data and LaTeX report](https://github.com/AlixANNERAUD/music_danceability_prediction) (in French).
+- [Notebook, data and report](https://github.com/AlixANNERAUD/music_danceability_prediction) (in French). You need your own Spotify credentials to run the last part.
