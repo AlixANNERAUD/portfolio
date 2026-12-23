@@ -29,7 +29,7 @@ The cluster did not help. The queue was long, and one node was partly blocked by
 
 ## HoVer-Net, the one that left the slides
 
-In April I wrote the preparation of the data for HoVer-Net: the masks, the cutting into patches, the images to check them, and the script for the cluster. Its training curves entered the slides on 30 April at 9:11 in the morning. At 9:27, I removed the whole section. The comparison of the three models never happened.
+In April I wrote the preparation of the data for HoVer-Net: the masks, the cutting into patches, the images to check them, and the script for the cluster. Its training curves entered the slides on 30 April at 9:11 in the morning. At 9:27, I removed the whole section, for lack of time for the presentation. The comparison of the three models never happened.
 
 ## Who did what
 

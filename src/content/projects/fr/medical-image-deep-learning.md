@@ -29,7 +29,7 @@ Le cluster n’aidait pas. La file d’attente était longue, et un nœud était
 
 ## HoVer-Net, celui qui a quitté les diapositives
 
-En avril, j’ai écrit la préparation des données pour HoVer-Net : les masques, la découpe en morceaux, les images pour les vérifier, et le script pour le cluster. Ses courbes d’entraînement sont entrées dans les diapositives le 30 avril à 9 h 11. À 9 h 27, j’ai retiré toute la partie. La comparaison des trois modèles n’a jamais eu lieu.
+En avril, j’ai écrit la préparation des données pour HoVer-Net : les masques, la découpe en morceaux, les images pour les vérifier, et le script pour le cluster. Ses courbes d’entraînement sont entrées dans les diapositives le 30 avril à 9 h 11. À 9 h 27, j’ai retiré toute la partie, faute de temps pour la présentation. La comparaison des trois modèles n’a jamais eu lieu.
 
 ## Qui a fait quoi
 
