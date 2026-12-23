@@ -5,42 +5,30 @@ description: "A Django and Vue web app that turns Deezer previews into MERT audi
 
 # Deez'Nalyzer: seeing how songs relate to each other
 
-## The problem
+Two songs can have the same genre label and sound nothing alike. We wanted to compare them by their sound, and see the result as a map. This was our machine learning project at INSA Rouen in the autumn of 2024, with three of us.
 
-Genre labels and playlists say little about how songs actually sound, or how close two of them are. In this machine learning project at INSA Rouen Normandie, our team of three wanted to describe each track with numbers computed from the audio itself, then explore those numbers: see which songs sit close together, look for similar tracks and try to predict genres.
+You give Deez'Nalyzer a playlist. It downloads the 30-second previews that Deezer offers, and turns each one into a list of numbers with [MERT](https://huggingface.co/m-a-p/MERT-v1-330M), a model already trained on music. The idea is that songs that sound alike get similar numbers. You can then rotate the map in 3D, ask for the neighbours of a song, or let the program guess a genre.
 
-Deez'Nalyzer is an academic prototype for experimenting with music information retrieval. It is not a streaming client, and it does not generate audio.
+## It started with Spotify
 
-## Architecture
+The first two months of the project are about Spotify. One teammate wrote a tool to collect tracks, and fought with the limit on the number of requests. I built a first interface on top of that data, with a Spotify login.
 
-The application has two parts. A Django REST Framework API in Python 3.11 handles the Deezer integration and the audio and machine learning pipeline. A Vue 3 and TypeScript interface displays the results with interactive Plotly charts.
+In November, another teammate added the audio model. We no longer needed the numbers that Spotify computes, only the sound itself. In early December I moved the application to Deezer, and deleted the Spotify part.
 
-Data goes through four steps:
+## My part
 
-1. **Collect.** The API searches public Deezer tracks and playlists and downloads the available preview clips. Imported playlists go through download and embedding queues that the interface can monitor.
-2. **Represent.** The pretrained MERT-v1-330M model turns each preview into a numerical audio representation, stored in a local dataset.
-3. **Explore.** PCA or UMAP projects these high-dimensional representations into three dimensions for an interactive 3D view.
-4. **Discover.** Cosine similarity between embeddings finds nearby tracks, and a scikit-learn classifier predicts genres.
+I wrote most of the application: the Python server with Django, the interface with Vue, the 3D views, the queue that downloads and analyses the tracks, the genre prediction, and the Docker images. In December I threw away my first interface, which was made of plain HTML pages, and started again with Vue. On 9 December alone I made more than thirty commits.
 
-## Technical choices
+The two others wrote the collection tools, the audio analysis and its version for graphics cards, eight times faster according to the commit, and the first search for similar tracks.
 
-- **A pretrained audio model.** MERT, loaded with Hugging Face Transformers and PyTorch, provides the representations instead of hand-picked features; librosa, torchaudio and FFmpeg prepare the audio.
-- **Two projections side by side.** PCA and UMAP can be compared on the same dataset, and a chart shows the cumulative explained variance of the PCA components, which tells how much of the data the three displayed axes keep.
-- **Multi-label genres.** A track can belong to several genres, so the classifier can assign more than one label.
-- **Similarity, not generation.** The Compose feature looks for similar existing tracks. It does not synthesize audio or publish Deezer playlists.
-- **Container images.** GitHub Actions build the frontend and backend Docker images and publish them to GitHub Container Registry.
+## What the map does not say
 
-## Results
+The audio model gives many numbers for each song, and a screen shows three. PCA and UMAP are two ways to reduce them, and they do not draw the same map. We kept both, with a chart that shows how much information the three axes of PCA keep. Two points that are close on the screen are not always close in reality.
 
-The prototype covers the whole chain: Deezer search and playlist import, MERT embeddings, 3D exploration with PCA and UMAP, similarity search and genre classification. The code is open source under the MIT license. Deez'Nalyzer is an independent student project, not affiliated with or endorsed by Deezer.
+The genre prediction needs many tracks to learn from, and a track can have several genres. With fewer than five tracks, the program refuses to train. With a few more, do not expect much.
 
-## Limitations
+"Compose" is a misleading name that we kept: it finds similar tracks and does not create music. The step that mixes the layers of the audio model uses random weights, drawn at each start: we never trained it. So do not compare numbers from two different runs. The model is also heavy, and slow without a graphics card.
 
-- MERT is a large model: loading it takes time and a lot of memory, especially on a CPU.
-- Most analysis features need a populated dataset first, and depend on the previews Deezer makes available.
-- The Docker Compose file is an example, not a ready-to-use production deployment.
-- Personalized recommendations, playlist export and lyrics analysis remain ideas, not features.
+## Read more
 
-## Explore the project
-
-- [Source code and setup instructions](https://github.com/AlixANNERAUD/deez_nalyzer)
+- [Source code and instructions](https://github.com/AlixANNERAUD/deez_nalyzer), under the MIT license. It is a student project, not affiliated with Deezer.
