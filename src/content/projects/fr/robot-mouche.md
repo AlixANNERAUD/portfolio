@@ -5,20 +5,30 @@ description: "Un robot Raspberry Pi 4 programmé en C++ à quatre à l’INSA Ro
 
 # Robot mouche : un robot télécommandé et suiveur de ligne
 
-## Présentation
+Le sujet était simple : un robot qui suit une ligne noire au sol. Nous voulions aussi une page web, une manette, un capteur de distance, des sons et un écran, sur un Raspberry Pi 4. Nous étions quatre, pour un cours d’électronique pour systèmes embarqués à l’INSA Rouen, en 2023.
 
-Pour le cours « Électronique pour les systèmes embarqués » de l’INSA Rouen Normandie, en 2023, notre équipe de quatre a construit un robot à deux modes : piloté librement en Wi-Fi depuis un panneau de commande web, ou suivant une ligne au sol grâce à sa caméra tout en surveillant les obstacles avec un capteur LiDAR.
+Le piloter à la main marchait bien. La ligne, c’est une autre histoire.
 
-Le robot s’articule autour d’un Raspberry Pi 4, avec un pilote L293D pour ses deux moteurs, un LiDAR courte portée Benewake TF-Luna, un module caméra à capteur OV5647, un écran LCD 16×2 relié par un extenseur I²C et un amplificateur MAX98357A pour jouer des sons.
+## Trois façons de chercher une ligne
 
-## Choix techniques
+Nous avons commencé avec des capteurs QTR, qui mesurent la lumière renvoyée par le sol. Nous n’avons trouvé aucune bibliothèque qui marche bien sur un Raspberry Pi, et j’ai fini par écrire moi-même un petit pilote. Les valeurs étaient surtout du bruit. Nous n’avons jamais su si la faute venait de notre code ou des capteurs, et nous les avons abandonnés en décembre.
 
-- **Un programme C++ sous Linux.** Le programme principal, compilé avec PlatformIO, utilise WiringPi pour accéder aux GPIO et cpp-httplib pour son serveur HTTP.
-- **Un panneau de commande web.** Une page web statique pilote le robot par une petite API HTTP : direction et vitesse du joystick, réglages comme le mode actif, et sons à jouer. Le programme convertit la direction en une vitesse pour chaque moteur.
-- **La détection de ligne dans un processus séparé.** Au passage en mode suiveur de ligne, le programme C++ lance un script Python qui capture les images de la caméra avec Picamera2 et réduit les premières lignes de chaque image à un profil de luminosité de 640 valeurs. Le programme C++ lit ce profil, repère la ligne d’après les pixels qui dépassent un seuil et convertit sa position en angle de braquage. Quand la ligne est perdue, le robot tourne du côté où il l’a vue en dernier.
-- **Un arrêt devant les obstacles.** En mode suiveur de ligne, le robot s’arrête tant que le LiDAR mesure un obstacle à moins de 5 cm. L’écran affiche la distance mesurée ou une alerte, et un son est joué.
-- **Testable sans le robot.** L’accès aux GPIO passe par une interface d’abstraction des broches, avec une implémentation pour le Raspberry Pi 4 et une implémentation native : le code se compile ainsi hors du robot. GitHub Actions exécute un test Unity du régulateur PID, que la version finale du suivi de ligne n’utilise pas.
+L’idée suivante était une caméra. Un script Python ne garde que le haut de chaque image, réduit à 640 valeurs de luminosité. Le programme C++ y cherche la ligne. Ça marchait, mais la caméra avait un champ étroit, et notre régulateur PID, la façon classique de braquer en douceur, recevait ses informations trop tard.
 
-## Explorer le projet
+La version finale abandonne le PID : la position de la ligne donne directement l’angle de braquage. Quand le robot perdait la ligne, il devait la chercher du côté où il l’avait vue en dernier. À cause d’un bug, au bout de quelques secondes, il tournait toujours du même côté. La caméra était maintenant à l’avant, il a donc aussi fallu déplacer les roues.
 
-- [Code source](https://github.com/AlixANNERAUD/robot_mouche) : programme C++, script Python de la caméra et panneau de commande web.
+Le dernier jour, à 18 h 22, j’ai fait un commit intitulé « Barely working line following », « suivi de ligne qui marche à peine ». C’est toujours la bonne description. Notre rapport dit que le robot « n’est pas parfait », notamment sur les passages difficiles du parcours.
+
+## Ma part
+
+J’ai écrit l’essentiel de la couche entre le programme et le matériel : les moteurs, les broches, le capteur de distance et l’écran. Le même code tourne aussi sans le robot, et écrit alors dans un journal au lieu de faire bouger un moteur. La page web, la manette et la boîte à sons sont le travail de quelqu’un d’autre dans l’équipe.
+
+## Ce qui a raté aussi
+
+La sortie son du Raspberry Pi donnait un bip continu dès que le reste du robot fonctionnait. Nous avons essayé d’autres câbles, d’autres réglages et un autre amplificateur. Finalement, nous avons arrêté d’utiliser cette sortie et pris une petite carte qui convertit et amplifie le son elle-même.
+
+Le robot se pilote de n’importe où dans l’école, par son réseau Wi-Fi. Le réseau coupe parfois quelques secondes, et on perd le contrôle du robot. Notre rapport désigne la DSI comme responsable d’éventuels accidents.
+
+## Pour aller plus loin
+
+- [Code source, schémas et rapport](https://github.com/AlixANNERAUD/robot_mouche)
