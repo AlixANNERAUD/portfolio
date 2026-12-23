@@ -84,8 +84,8 @@ export const skillDomains: readonly SkillDomain[] = [
       en: "Backend, APIs & data",
     },
     description: {
-      fr: "Conception d’API, intégration de données et pipelines de traitement. J’aime relier le modèle métier à une implémentation simple et maintenable.",
-      en: "API design, data integration and processing pipelines. I focus on connecting domain needs to simple, maintainable implementations.",
+      fr: "Conception d’API, intégration de données et pipelines de traitement.",
+      en: "API design, data integration and processing pipelines.",
     },
     technologies: [
       "Python",
@@ -139,8 +139,8 @@ export const skillDomains: readonly SkillDomain[] = [
       en: "Web interfaces & applications",
     },
     description: {
-      fr: "Interfaces Vue et React, applications web interactives et extensions navigateur. Le design doit servir l’usage autant que le code.",
-      en: "Vue and React interfaces, interactive web applications and browser extensions. Design should serve the user as much as the code.",
+      fr: "Interfaces Vue et React, applications web interactives et extensions navigateur.",
+      en: "Vue and React interfaces, interactive web applications and browser extensions.",
     },
     technologies: [
       "Vue 3",
@@ -234,8 +234,8 @@ export const skillDomains: readonly SkillDomain[] = [
       en: "Networking & security",
     },
     description: {
-      fr: "Diagnostic réseau L2/L3, téléphonie IP et cybersécurité. Une pratique nourrie par l’exploitation télécom et les CTF en équipe.",
-      en: "L2/L3 network diagnostics, IP telephony and cybersecurity, informed by telecom operations and team-based CTFs.",
+      fr: "Diagnostic réseau L2/L3, téléphonie IP et cybersécurité, pratiqués en exploitation télécom et dans des CTF en équipe.",
+      en: "L2/L3 network diagnostics, IP telephony and cybersecurity, practiced in telecom operations and in team CTFs.",
     },
     technologies: [
       "L2/L3",
@@ -289,8 +289,8 @@ export const skillDomains: readonly SkillDomain[] = [
       en: "Agent-assisted development",
     },
     description: {
-      fr: "J’utilise les agents de code pour explorer, implémenter et relire, sans déléguer la validation : tests, revues Git et CI restent essentiels.",
-      en: "I use coding agents to explore, implement and review, while keeping validation in the loop through tests, Git reviews and CI.",
+      fr: "J’utilise des agents de code pour explorer, implémenter et relire. Je fixe les objectifs, je tranche les choix de conception et je réponds du résultat, vérifié par des tests et la CI.",
+      en: "I use coding agents to explore, implement and review. I set the goals, make the design decisions, and answer for the result, which tests and CI verify.",
     },
     technologies: [
       "OpenCode",
