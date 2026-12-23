@@ -5,7 +5,7 @@ description: "Un moteur Rust no_std qui charge des modèles TensorFlow Lite à l
 
 # nanoglia : des réseaux de neurones chargés à l’exécution sur microcontrôleur
 
-nanoglia vient de [touchwood](https://github.com/AlixANNERAUD/touchwood), un projet de mon cours d’IA embarquée. Avec un autre étudiant, je veux transformer une table en surface tactile. Des cartes Arduino placées sous la table doivent reconnaître où l’on tape, avec un réseau de neurones qui tourne sur les cartes elles-mêmes.
+nanoglia vient de [touchwood](https://github.com/AlixANNERAUD/touchwood), un projet de mon cours d’IA embarquée. Avec [Augustin Bressac](https://github.com/abressac), je veux transformer une table en surface tactile. Des cartes Arduino placées sous la table doivent reconnaître où l’on tape, avec un réseau de neurones qui tourne sur les cartes elles-mêmes.
 
 Le premier firmware utilisait [MicroFlow](https://github.com/matteocarnelos/microflow-rs), un moteur en Rust qui transforme le modèle en code à la compilation. Il n’avait ni concaténation, ni addition, ni max pooling : nous avons donc conçu le réseau autour de ces manques. Il n’utilisait pas non plus les routines optimisées qu’Arm publie pour ses processeurs. TensorFlow Lite Micro a tout cela, mais en C++, et nous écrivions notre firmware en Rust.
 
