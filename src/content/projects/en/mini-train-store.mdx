@@ -19,19 +19,17 @@ The first version runs on [Odoo](https://www.odoo.com), on my own server. It wor
 
 The storefront only talks to the shop API. Payments go through Stripe, by card or PayPal. Customers choose a delivery, for example a Mondial Relay pickup point, or collect their order in store.
 
-## Three choices and their cost
-
-### Starting from what exists
+## Starting from what exists
 
 For a small shop, a checkout to maintain is a risk. I use what Vendure provides first, then maintained plugins, and I write code only for the rest. The rest is not small: shipping rates by weight, payment on collection, alerts for the seller, and parts of the invoices and emails. I have to check all of it at each Vendure update.
 
 I also wanted a failure in my own code never to block an order. That is not entirely possible: the shipping rates are part of the checkout. They go through the extension points that Vendure provides for this.
 
-### Keeping the job queue in the database
+## Keeping the job queue in the database
 
 Emails, PDF invoices and the search index run in a separate worker, so a customer does not wait for them. Vendure can use Redis for that queue. I kept it in PostgreSQL, which the shop needs anyway. The queue then shares the database with the shop, but at this scale I prefer one less service to run.
 
-### Moving the old shop instead of starting over
+## Moving the old shop instead of starting over
 
 Scripts turn the Odoo catalog into a file for Vendure's official importer, with the photos. Others bring the customers, and the past orders with their invoices. They also clean up the names of brands, scales and railway companies, and redirect the old addresses. That is a lot of code for a single move.
 

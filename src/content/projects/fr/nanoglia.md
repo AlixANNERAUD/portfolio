@@ -11,21 +11,19 @@ Le premier firmware utilisait [MicroFlow](https://github.com/matteocarnelos/micr
 
 J’ai donc écrit nanoglia. Il exécute des modèles TensorFlow Lite (LiteRT) sur microcontrôleur, en Rust `no_std`, avec une API C pour les firmwares en C ou en C++.
 
-## Trois choix et leur coût
-
-### Garder le modèle sous forme de fichier
+## Garder le modèle sous forme de fichier
 
 nanoglia lit le modèle quand le programme tourne, depuis la flash, la RAM, une carte SD ou le réseau. On peut changer de modèle sans recompiler le firmware. Les poids sont lus là où ils se trouvent, et jamais copiés.
 
 Le coût, c’est la flash. Un moteur qui accepte n’importe quel modèle doit contenir le code de tous les opérateurs. Avec le même petit modèle d’essai, notre firmware prenait 34 Ko avec MicroFlow et [249 Ko avec nanoglia 0.2.0](https://github.com/AlixANNERAUD/touchwood/blob/1c4516909298e21f1b5572e3cba72ccacde2779c/README.md). J’ai ensuite ajouté une option de compilation par opérateur, ce qui l’a ramené à 113 Ko. En contrepartie, un modèle qui demande un opérateur laissé de côté est refusé au chargement.
 
-### Utiliser les routines des fabricants de puces, sans leurs outils
+## Utiliser les routines des fabricants de puces, sans leurs outils
 
 Arm publie CMSIS-NN, et Espressif publie ESP-NN pour l’ESP32-S3. Les deux sont en C. nanoglia les fournit, et Cargo les compile avec le reste : il faut un compilateur C, mais aucun SDK de constructeur. Quand ces routines ne gèrent pas un cas, du code Rust portable prend le relais.
 
 L’accord exact avec TensorFlow Lite a une exception. Dans un modèle de détection d’anomalies, [CMSIS-NN calcule en virgule fixe là où LiteRT calcule en virgule flottante](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/documentation/explanation/bit-exactness.md#where-litert-and-tensorflow-lite-micro-disagree), et les sorties diffèrent d’une ou deux unités.
 
-### Laisser l’appelant fournir la mémoire
+## Laisser l’appelant fournir la mémoire
 
 nanoglia fait une allocation pour le modèle, une pour chaque contexte d’inférence, et aucune pendant l’inférence. La mémoire peut être un tampon statique dont on connaît la taille à l’avance : environ 23 Kio pour le modèle de détection de mots-clés de MLPerf Tiny. Un modèle reçu par le réseau peut être abîmé : le chargement le vérifie donc d’abord, et la CI soumet cette étape à des fichiers aléatoires.
 

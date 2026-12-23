@@ -11,9 +11,7 @@ J’ai cherché un outil plus léger qui fasse le même travail, sans en trouver
 
 La CI de chaque projet envoie un SBOM (la nomenclature d’un logiciel, c’est-à-dire la liste de ses composants), au format CycloneDX ou SPDX. nanobom le compare à [OSV](https://osv.dev), une base publique de vulnérabilités, à chaque envoi puis chaque nuit. Une nouvelle faille dans du vieux code apparaît donc sans nouveau build. Ma propre instance surveille nanobom lui-même et les services que j’héberge.
 
-## Trois choix et leur coût
-
-### Interroger OSV plutôt que le copier
+## Interroger OSV plutôt que le copier
 
 Dependency-Track garde sa propre copie des bases de vulnérabilités, et compare lui-même les versions. nanobom envoie les noms et les versions des paquets à OSV, qui connaît déjà les règles de version de chaque écosystème, et garde les fiches reçues.
 
@@ -21,13 +19,13 @@ Il reste beaucoup moins de choses à faire tourner. nanobom est un seul conteneu
 
 En contrepartie, nanobom ne sait que ce qu’OSV sait, et il a besoin de sa réponse. Si OSV est injoignable, aucune vulnérabilité n’est ajoutée ni fermée. Une CI qui attend un verdict reçoit une erreur, pas un feu vert.
 
-### Montrer d’abord ce qui est exploité
+## Montrer d’abord ce qui est exploité
 
 Une liste triée par sévérité est longue, et dit peu de ce que les attaquants utilisent vraiment. nanobom place en tête les vulnérabilités que la CISA, l’agence américaine de cybersécurité, signale comme exploitées. Il trie ensuite par sévérité, puis par EPSS, une estimation de la probabilité d’exploitation.
 
 Ces deux sources ne connaissent que les identifiants CVE. Une vulnérabilité qui n’en a pas est triée par sa seule sévérité.
 
-### Un processus, un fichier de base de données
+## Un processus, un fichier de base de données
 
 Il n’y a ni serveur de file d’attente ni serveur de cache : un seul processus, et un fichier SQLite, ou PostgreSQL si vous préférez. Ma propre instance utilise PostgreSQL. Les analyses passent donc l’une après l’autre, et un envoi peut attendre le précédent.
 
