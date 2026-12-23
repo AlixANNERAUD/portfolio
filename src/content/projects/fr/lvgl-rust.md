@@ -5,28 +5,50 @@ description: "Bindings Rust no_std sûrs pour LVGL 9, générés depuis votre lv
 
 # lvgl-rust : LVGL 9 en Rust sûr, sur microcontrôleur
 
-## Présentation
+[Xila](/fr/projects/xila) dessine son interface avec [LVGL](https://lvgl.io), une bibliothèque graphique en C pour microcontrôleurs. En juillet 2024, la crate Rust du projet LVGL en était encore à la version 8. Je lui envoyais des corrections, et j’ai demandé que ses bindings bruts aient [leur propre dépôt](https://github.com/lvgl/lv_binding_rust/issues/176), pour suivre LVGL 9 sans attendre le reste. L’issue est toujours ouverte.
 
-`lvgl-rust` permet à un programme Rust de construire une interface embarquée avec [LVGL](https://lvgl.io) 9, la bibliothèque graphique C pour microcontrôleurs, sans écrire `unsafe` à chaque appel. Il est `no_std` et n’alloue rien par défaut. Il cible les puces ESP32, STM32, RP2040 et nRF, les cœurs RISC-V, Linux embarqué, WebAssembly et les simulateurs de bureau. Les crates `lvgl-rust` et `lvgl-rust-sys` sont sur crates.io, sous licence MIT. La version actuelle est construite pour LVGL 9.6.0. Le dépôt date de septembre 2024.
+En septembre 2024, j’ai créé le dépôt moi-même. Pendant deux ans, il n’a contenu que des bindings bruts : chaque appel était `unsafe`, et le compilateur me souhaitait bonne chance. La couche sûre date d’octobre 2026.
 
-Dans LVGL, supprimer un panneau libère aussi ses boutons. Que devient alors la poignée Rust qu’on avait gardée pour l’un d’eux ? Dans [Delete the panel, bury the button](https://blog.dera.page/posts/rust-c-ownership/) (DeraPage, en anglais), je pars d’un bogue rencontré dans Xila pour expliquer pourquoi `lvgl-rust` distingue les vues empruntées des poignées qu’on peut conserver.
+## Supprimer le panneau, et le bouton avec
 
-[Xila](/fr/projects/xila) l’utilise pour sa couche graphique, au moyen de sessions et de poignées. Le thème `lvgl_theme_shadcn` cible le même LVGL 9 et a ses propres bindings Rust.
+Dans LVGL, supprimer un panneau libère aussi ses boutons. Si Rust garde un pointeur vers l’un d’eux, rien dans ce pointeur ne dit que le bouton n’existe plus.
 
-C’est un projet distinct du dépôt amont `lvgl/lv_binding_rust`, auquel j’ai aussi contribué (voir la [page À propos](/fr/about)).
+`lvgl-rust` a donc deux façons de désigner un objet. Une vue, comme `&Label`, sert tout de suite : elle emprunte la session, et le compilateur refuse qu’elle survive à un appel qui risque de supprimer des objets. Une poignée sert plus tard : on peut la stocker ou l’envoyer à un autre thread, et elle répond `Error::Dead` dès que l’objet a disparu, quel que soit le responsable.
 
-## Choix techniques
+Je n’ai pas réussi du premier coup. Trois semaines après la première version, du code sûr pouvait encore supprimer une fenêtre de Xila qui appartenait à une autre partie du système, et l’appel renvoyait `Ok(())`. Je raconte cette histoire dans [Delete the panel, bury the button](https://blog.dera.page/posts/rust-c-ownership/), sur DeraPage (en anglais).
 
-- **Une sûreté acquise par construction.** Une vue comme `&Label` emprunte la session : elle ne peut pas survivre à un appel qui risque de supprimer des objets. Créer, supprimer et déplacer des objets exige un accès exclusif. Une poignée peut être stockée et envoyée entre threads, et renvoie `Error::Dead` dès que son objet a disparu. Un audit du graphe d’appels de LVGL décide quelle fonction exige quel accès. Une suite de tests qui doivent échouer à la compilation, Miri, loom et AddressSanitizer le vérifient en CI.
-- **Ni allocateur ni verrou.** Le cœur et les enveloppes générées n’allouent rien : les pilotes, les styles et les gestionnaires vivent dans des `static`, et les styles constants restent en flash. Les fermetures et les images possédées n’utilisent le tas de LVGL qu’avec la fonctionnalité `heap`. La crate ne prend jamais de verrou. L’application implémente `LvglAccess` sur le garde du verrou qu’elle possède déjà, qui peut être un mutex, un mutex de RTOS ou une section critique.
-- **Généré pour votre configuration.** LVGL se configure à la compilation avec `lv_conf.h`. `lvgl-rust-sys` compile LVGL pour ce fichier, et le script de build de `lvgl-rust` génère l’API sûre à partir des bindings exacts de ce build. Un widget que la configuration désactive est absent de l’API, et ce qui n’est pas encore enveloppé reste accessible par les bindings bruts.
-- **Un surcoût mesuré.** Sur un ordinateur, un setter appelé par une vue coûte à peu près autant que l’appel C brut (1,6 ns contre 1,7 ns), et un événement atteint une fermeture Rust 2,0 à 2,6 ns plus tard qu’un rappel C brut. L’empreinte sur Cortex-M0 est de quelques kilo-octets de code. Le dépôt régénère et publie ces mesures, et la CI impose des budgets de taille.
-- **Compilé en CI pour la plupart des cibles.** Cortex-M0, M4F et M33, RISC-V (RV32IMC) et WebAssembly sont compilés, et les tests s’exécutent sous Linux et sous WASI. Les builds Xtensa (ESP32) et Emscripten ne font pas partie de la CI.
-- **Un chemin de migration.** La crate sûre s’appuie sur la crate brute sans la modifier : un code existant peut migrer module par module.
+## C’est toujours la liste déroulante
 
-## Explorer le projet
+Certains appels d’apparence anodine peuvent déplacer ou supprimer des objets. On cache le bouton qui a le focus, et le focus passe à l’objet suivant. Si c’est une liste déroulante, elle peut s’ouvrir, et sa liste change alors de parent. Un simple setter vient de réorganiser l’arbre.
 
-- [Code source](https://github.com/AlixANNERAUD/lvgl_rust)
+Personne ne peut trier deux mille fonctions C à la main sans se tromper. Un outil lit donc le graphe d’appels de LVGL et décide quelles fonctions exigent un accès exclusif. Sur 1 983 fonctions, 442 sont dans ce cas. Pour 394 d’entre elles, le chemin relevé par l’outil passe par la liste déroulante.
+
+Si une nouvelle version de LVGL ajoute un tel chemin, la fonction passe du côté exclusif, et les programmes qui comptaient sur l’ancien comportement ne compilent plus. C’est pénible, mais au bon moment.
+
+## Ni allocateur ni verrou
+
+Par défaut, la crate n’alloue rien : les pilotes et les styles vivent dans des `static`. Les fermetures qui capturent des variables demandent la fonctionnalité `heap`, et utilisent le tas de LVGL.
+
+Par défaut, elle ne prend pas de verrou non plus. Un Cortex-M0 n’a pas d’instruction compare-and-swap : un spinlock portable n’y était pas possible. Et votre programme a déjà un verrou, qui peut être un mutex ou une section critique. Vous écrivez un seul `unsafe impl` sur son garde, pour promettre qu’il protège LVGL, et le reste de votre code peut rester sûr.
+
+LVGL se configure à la compilation, dans un fichier nommé `lv_conf.h`. L’API sûre est générée à partir du même fichier : un widget désactivé n’existe pas en Rust.
+
+## Ce que ça coûte
+
+Sur un ordinateur, un setter appelé par une vue prend 1,6 ns, et l’appel C brut 1,7 ns. Je ne prétends pas aller plus vite que le C : c’est un match nul. Un événement atteint une fermeture Rust 2,0 à 2,6 ns plus tard qu’une fonction de rappel en C.
+
+Sur un Cortex-M0, la couche sûre ajoute 5 182 octets de code et 228 octets de mémoire statique, avec de la place pour 16 poignées. Le dépôt [régénère ces mesures](https://github.com/AlixANNERAUD/lvgl_rust/blob/main/documentation/reference/overhead.md), et la CI échoue quand le code dépasse son budget de taille. Je n’ai pas publié de temps mesurés sur un microcontrôleur.
+
+## À savoir avant de l’utiliser
+
+- La CI compile pour Cortex-M0, M4F et M33, RISC-V et WebAssembly, mais pas pour Xtensa, le processeur de l’ESP32 et de l’ESP32-S3.
+- La crate rend sûr le côté Rust. Un bug dans LVGL reste un bug dans LVGL. J’en ai corrigé deux [en amont](/fr/about), tous les deux dans la liste déroulante, évidemment.
+- Une poignée compte les réutilisations de son emplacement sur 16 bits. Après 65 536 réutilisations, une vieille poignée peut désigner un autre objet.
+- Elle est jeune : la première version sur crates.io date du 28 octobre 2026. La documentation [la compare aux autres solutions](https://github.com/AlixANNERAUD/lvgl_rust/blob/main/documentation/explanation/alternatives.md), et dit quand choisir l’une d’elles.
+
+## Pour aller plus loin
+
+- [Démonstration dans le navigateur](https://alixanneraud.github.io/lvgl_rust/) : un petit panneau de commande, compilé en WebAssembly
+- [Code source](https://github.com/AlixANNERAUD/lvgl_rust), sous licence MIT
 - [Documentation de l’API sur docs.rs](https://docs.rs/lvgl-rust)
-- [Crate sur crates.io](https://crates.io/crates/lvgl-rust)
-- [Bindings bruts sur crates.io](https://crates.io/crates/lvgl-rust-sys)
+- [Crate sûre](https://crates.io/crates/lvgl-rust) et [bindings bruts](https://crates.io/crates/lvgl-rust-sys) sur crates.io
