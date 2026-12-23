@@ -61,8 +61,9 @@ nanoflash calcule les autres adresses et, pour un ESP32, écrit la table de part
 
 ## Ce qui n’a pas encore vu de vraie carte
 
-La plupart des tests tournent sans matériel : des échanges enregistrés, et des émulateurs des puces et de leurs chargeurs. Ils attrapent beaucoup d’erreurs, mais un émulateur n’est pas une carte.
+La plupart des tests tournent sans matériel : des échanges enregistrés, et des émulateurs des puces et de leurs chargeurs. Ils attrapent beaucoup d’erreurs, mais un émulateur n’est pas une carte. J’ai flashé une vraie Arduino Nano 33 BLE. D’autres attendent encore :
 
+- Les cartes AVR, comme la Uno, et les cartes à SAMD21 n’ont été testées qu’avec des chargeurs d’amorçage émulés.
 - Les cartes STM32, par USB, n’ont été testées qu’avec un simulateur que j’ai écrit. Pareil pour le RP2350 de la Raspberry Pi Pico 2, qui n’est pas encore dans une version publiée.
 - Pour les cartes qui apparaissent comme une clé USB, nanoflash copie le fichier mais ne peut pas vérifier le résultat. Aucune carte de ce type n’a encore été testée.
 

@@ -61,8 +61,9 @@ nanoflash computes the other addresses and, for an ESP32, writes the partition t
 
 ## What has not seen a real board yet
 
-Most tests run without hardware: recorded exchanges, and emulators of the chips and their bootloaders. They catch many mistakes, but an emulator is not a board.
+Most tests run without hardware: recorded exchanges, and emulators of the chips and their bootloaders. They catch many mistakes, but an emulator is not a board. I have flashed a real Arduino Nano 33 BLE. Others are still waiting:
 
+- The AVR boards, such as the Uno, and the SAMD21 boards have only been tested with emulated bootloaders.
 - STM32 boards, over USB, have only been tested with a simulator that I wrote. So has the RP2350 of the Raspberry Pi Pico 2, which is not in a release yet.
 - For boards that show up as a USB drive, nanoflash copies the file but cannot check the result. No such board has been tested yet.
 
