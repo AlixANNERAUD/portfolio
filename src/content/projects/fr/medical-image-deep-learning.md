@@ -5,42 +5,38 @@ description: "Adaptation de CellViT++, nnU-Net et HoVer-Net pour classer les noy
 
 # Apprentissage profond pour l’histopathologie du mélanome
 
-## Le problème
+En 2025, pour notre projet d’apprentissage profond à l’INSA Rouen Normandie, nous avons passé beaucoup de temps, à deux, à chercher un sujet. La plupart des idées avaient déjà été vues et revues. Le [concours PUMA](https://puma.grand-challenge.org/) était une niche, ce qui nous laissait libres d’explorer, et il touche à la lutte contre le cancer.
 
-Le [challenge PUMA](https://puma.grand-challenge.org/) porte sur la segmentation des noyaux et des tissus dans des images histopathologiques de mélanome avancé. Il réunit deux tâches : localiser chaque noyau cellulaire et identifier son type, par exemple cellule tumorale ou lymphocyte, et segmenter des régions de tissu plus vastes, comme la tumeur et le stroma. Le jeu de données fournit des régions colorées à l’hématoxyline-éosine de 1 024 × 1 024 pixels, avec des annotations relues par des experts au format GeoJSON.
+Le jeu de données contient 310 images de mélanome prises au microscope, de 1 024 × 1 024 pixels chacune. Des spécialistes y ont tracé chaque noyau de cellule, en 10 classes, et chaque tissu, en 5 classes. Le but est de les retrouver automatiquement, car les cellules immunitaires présentes dans une tumeur aident à prédire la réponse du patient au traitement.
 
-Pour notre projet d’apprentissage profond à l’INSA Rouen Normandie, en 2025, notre binôme a étudié comment adapter des modèles existants d’imagerie médicale à ces tâches, plutôt que de concevoir un nouveau réseau.
+Nous n’avons pas conçu de réseau. Nous en avons pris trois qui existaient, avec l’idée de les comparer. Nos diapositives finales montrent les résultats d’un seul.
 
-## Architecture
+## CellViT++, celui des diapositives
 
-Le dépôt consacre un répertoire à chaque modèle, avec son propre environnement Python, et intègre les implémentations d’origine sous forme de sous-modules Git :
+CellViT++ est fourni avec un grand réseau déjà entraîné à trouver les noyaux. On n’entraîne que le petit classifieur placé derrière, qui nomme chaque noyau. L’autre moitié du binôme a mené cet entraînement et la recherche de ses réglages.
 
-- **CellViT++.** Conversion des annotations PUMA, entraînement d’une tête de classification des noyaux sur un encodeur (backbone) CellViT-SAM-H, et recherche d’hyperparamètres suivie avec Weights & Biases.
-- **nnU-Net.** Préparation des jeux de données PUMA et NSCLC, une classe d’entraînement (trainer) et une fonction de perte personnalisées qui ignorent une valeur d’étiquette, et une chaîne qui préentraîne le modèle sur NSCLC avant de l’affiner sur PUMA.
-- **HoVer-Net.** Préparation de vignettes d’images et de masques d’annotation.
+Sur les images de validation, l’AUROC est d’environ 0,93, le score F1 d’environ 0,77 et la précision moyenne d’environ 0,45. Ce ne sont ni des résultats de test, ni des résultats du concours. La perte de validation commence à remonter après l’étape 10 sur 50 : c’est un début de surapprentissage.
 
-Les entraînements ont tourné sous forme de tâches SLURM sur une grappe de GPU. Un carnet de présentation rassemble la motivation, le choix des modèles, les journaux d’expériences et les résultats.
+Les classes sont aussi très déséquilibrées. Les noyaux tumoraux sont partout. Les cellules en train de mourir sont rares, parce qu’elles ne restent pas longtemps.
 
-## Choix techniques
+## nnU-Net, celui qui n’a rien dit
 
-- **Des modèles reconnus.** S’appuyer sur CellViT++, nnU-Net et HoVer-Net nous a permis de consacrer le projet à la préparation des données, à l’entraînement et à l’analyse.
-- **Une conversion des annotations.** Des scripts Python transforment les annotations GeoJSON en masques et dans les formats attendus par chaque modèle.
-- **Un environnement par modèle.** Chaque répertoire possède son propre projet uv et son fichier de verrouillage, car les trois modèles ne partagent pas leurs dépendances.
-- **Un apprentissage par transfert.** La chaîne nnU-Net part d’un modèle préentraîné sur le jeu NSCLC, consacré au cancer du poumon, avant l’entraînement sur les images de mélanome.
+nnU-Net est vendu comme un outil clé en main : il regarde les données et se configure tout seul. Nous voulions l’entraîner d’abord sur des images de cancer du poumon, puis sur le mélanome.
 
-## Résultats
+Sur le cluster, avec un GPU de 80 Go, l’entraînement se figeait. Il n’y avait aucun message d’erreur. Avec un débogueur, je l’ai vu s’arrêter au chargement d’un tenseur sur le GPU. Nos diapositives listent les causes possibles, et chacune finit par un point d’interrogation. Nous n’avons pas trouvé la réponse.
 
-Notre principale expérience aboutie utilise CellViT++ avec une tête de classification entraînée. Sur le jeu de validation, notre présentation indique une AUROC d’environ 0,93, un score F1 d’environ 0,77 et une précision moyenne d’environ 0,45. Ces valeurs ont été obtenues sur le jeu de validation : ce ne sont ni des résultats sur un jeu de test ni un classement PUMA.
+Le cluster n’aidait pas. La file d’attente était longue, et un nœud était en partie bloqué par une tâche qui ne se terminait jamais.
 
-L’entraînement de nnU-Net s’est bloqué dans l’environnement de la grappe, et HoVer-Net est resté une intégration expérimentale : le projet ne compare donc pas les trois modèles.
+## HoVer-Net, celui qui a quitté les diapositives
 
-## Limites
+En avril, j’ai écrit la préparation des données pour HoVer-Net : les masques, la découpe en morceaux, les images pour les vérifier, et le script pour le cluster. Ses courbes d’entraînement sont entrées dans les diapositives le 30 avril à 9 h 11. À 9 h 27, j’ai retiré toute la partie. La comparaison des trois modèles n’a jamais eu lieu.
 
-- Les expériences se sont heurtées au déséquilibre des classes, à la disponibilité limitée des GPU, à des conflits de dépendances et à des difficultés de reproductibilité.
-- Les scripts SLURM contiennent des chemins et des réglages propres à notre grappe, et une exécution complète à partir du seul dépôt n’est pas garantie.
-- Les jeux de données et les poids des modèles ne sont pas inclus, et les correspondances d’étiquettes des scripts de conversion ne sont pas entièrement configurées.
-- C’est du code de recherche pédagogique, pas un outil de diagnostic validé cliniquement.
+## Qui a fait quoi
 
-## Explorer le projet
+J’ai fait 101 des 143 commits. Avant d’applaudir, 45 d’entre eux datent de la dernière nuit et du dernier matin, sur les diapositives. L’autre moitié du binôme a entraîné CellViT++ et écrit la préparation des données et la fonction de perte pour nnU-Net. J’ai travaillé sur HoVer-Net, sur une partie des données de CellViT++, et sur le lancement de nnU-Net sur le cluster.
 
-- [Code source, scripts et présentation](https://github.com/AlixANNERAUD/deep_learning_project)
+Les scripts contiennent les chemins de notre cluster, et ni les images ni les poids ne sont dans le dépôt. On ne peut pas tout relancer à partir du code seul. C’est un projet d’étudiants, pas un outil de diagnostic.
+
+## Pour aller plus loin
+
+- [Code source, scripts et diapositives](https://github.com/AlixANNERAUD/deep_learning_project)
