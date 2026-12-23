@@ -5,29 +5,40 @@ description: "Un moteur Rust no_std qui charge des modèles TensorFlow Lite à l
 
 # nanoglia : des réseaux de neurones chargés à l’exécution sur microcontrôleur
 
-## Présentation
+nanoglia vient de [touchwood](https://github.com/AlixANNERAUD/touchwood), un projet de mon cours d’IA embarquée. Avec un autre étudiant, je veux transformer une table en surface tactile. Des cartes Arduino placées sous la table doivent reconnaître où l’on tape, avec un réseau de neurones qui tourne sur les cartes elles-mêmes.
 
-`nanoglia` exécute des modèles TensorFlow Lite (LiteRT) sur microcontrôleur. Le modèle reste un fichier : il est lu à l’exécution depuis la flash, la RAM, une carte SD ou le réseau, et peut donc être mis à jour sans reflasher le firmware. C’est une crate Rust `no_std` publiée sur crates.io, avec une API C pour les firmwares en C et C++, sous licence Apache-2.0.
+Le premier firmware utilisait [MicroFlow](https://github.com/matteocarnelos/microflow-rs), un moteur en Rust qui transforme le modèle en code à la compilation. Il n’avait ni concaténation, ni addition, ni max pooling : nous avons donc conçu le réseau autour de ces manques. Il n’utilisait pas non plus les routines optimisées qu’Arm publie pour ses processeurs. TensorFlow Lite Micro a tout cela, mais en C++, et nous écrivions notre firmware en Rust.
 
-Faire tourner un réseau de neurones sur microcontrôleur impose d’habitude un compromis. TensorFlow Lite Micro est écrit en C++ et l’accès aux noyaux optimisés peut nécessiter le SDK du constructeur. Certains moteurs en Rust compilent le modèle dans le firmware : changer de modèle oblige alors à recompiler le firmware.
+J’ai donc écrit nanoglia. Il exécute des modèles TensorFlow Lite (LiteRT) sur microcontrôleur, en Rust `no_std`, avec une API C pour les firmwares en C ou en C++.
 
-## Choix techniques
+## Trois choix et leur coût
 
-- **Des modèles chargés à l’exécution, sur place.** Le chargement vérifie les octets, et l’inférence lit les poids là où ils se trouvent : ils ne sont jamais copiés, même depuis une flash projetée en mémoire.
-- **Les noyaux de chaque puce, sans SDK.** CMSIS-NN d’Arm sur Cortex-M et ESP-NN d’Espressif sur ESP32-S3 sont fournis avec les crates et compilés par Cargo. Si aucun noyau optimisé ne prend en charge la configuration d’un opérateur, `nanoglia` utilise du code portable. Une application peut ajouter son propre moteur, par exemple pour piloter un accélérateur.
-- **La mémoire choisie par l’appelant.** Une allocation par modèle, une par contexte d’inférence et aucune par inférence, depuis l’allocateur fourni ou un tampon statique dimensionné à l’avance. Le modèle de détection de mots-clés de MLPerf Tiny tient dans 23,3 Kio.
-- **Vérification des fichiers.** Le lecteur vérifie le modèle avant utilisation et interdit le code `unsafe`. L’intégration continue soumet le lecteur et le reste du chargement à des tests de fuzzing.
-- **Du Cortex-M0+ au WebAssembly.** L’intégration continue compile la bibliothèque pour Cortex-M0+, M4F et M33, l’ESP32-S3, RISC-V et WebAssembly. Sur la machine hôte et en WebAssembly, les tests comparent les sorties à celles des noyaux de référence de LiteRT.
+### Garder le modèle sous forme de fichier
 
-## Essai sur Arduino Nano 33 BLE
+nanoglia lit le modèle quand le programme tourne, depuis la flash, la RAM, une carte SD ou le réseau. On peut changer de modèle sans recompiler le firmware. Les poids sont lus là où ils se trouvent, et jamais copiés.
 
-Le 10 novembre 2026, j’ai testé `nanoglia` 0.2.0 sur une carte Arduino Nano 33 BLE (Cortex-M4F), avec les noyaux DSP de CMSIS-NN. [Les résultats concordaient avec ceux de LiteRT dans 373 cas sur 376](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/hardware/results/nano33ble/nano33ble-repeat-5.json). Les tests comparaient les sorties quantifiées à l’octet près. Pour les `float32`, la tolérance relative était de zéro ou de `1e-5` selon le cas.
+Le coût, c’est la flash. Un moteur qui accepte n’importe quel modèle doit contenir le code de tous les opérateurs. Avec le même petit modèle d’essai, notre firmware prenait 34 Ko avec MicroFlow et [249 Ko avec nanoglia 0.2.0](https://github.com/AlixANNERAUD/touchwood/blob/1c4516909298e21f1b5572e3cba72ccacde2779c/README.md). J’ai ensuite ajouté une option de compilation par opérateur, ce qui l’a ramené à 113 Ko. En contrepartie, un modèle qui demande un opérateur laissé de côté est refusé au chargement.
 
-Les trois écarts concernent le même modèle de détection d’anomalies, `ad01_int8`. Sur ses trois échantillons, l’écart maximal en sortie était respectivement de 1, 2 et 2 unités. Dans ses couches entièrement connectées, [LiteRT requantifie en virgule flottante, tandis que CMSIS-NN utilise la virgule fixe](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/documentation/explanation/bit-exactness.md#where-litert-and-tensorflow-lite-micro-disagree).
+### Utiliser les routines des fabricants de puces, sans leurs outils
 
-Les noyaux Helium de CMSIS-NN et les noyaux SIMD d’ESP-NN pour l’ESP32-S3 n’ont pas été testés sur matériel.
+Arm publie CMSIS-NN, et Espressif publie ESP-NN pour l’ESP32-S3. Les deux sont en C. nanoglia les fournit, et Cargo les compile avec le reste : il faut un compilateur C, mais aucun SDK de constructeur. Quand ces routines ne gèrent pas un cas, du code Rust portable prend le relais.
 
-## Explorer le projet
+L’accord exact avec TensorFlow Lite a une exception. Dans un modèle de détection d’anomalies, [CMSIS-NN calcule en virgule fixe là où LiteRT calcule en virgule flottante](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/documentation/explanation/bit-exactness.md#where-litert-and-tensorflow-lite-micro-disagree), et les sorties diffèrent d’une ou deux unités.
 
-- [Code source, documentation et mesures de performance](https://github.com/AlixANNERAUD/nanoglia)
-- [Documentation de l’API sur docs.rs](https://docs.rs/nanoglia)
+### Laisser l’appelant fournir la mémoire
+
+nanoglia fait une allocation pour le modèle, une pour chaque contexte d’inférence, et aucune pendant l’inférence. La mémoire peut être un tampon statique dont on connaît la taille à l’avance : environ 23 Kio pour le modèle de détection de mots-clés de MLPerf Tiny. Un modèle reçu par le réseau peut être abîmé : le chargement le vérifie donc d’abord, et la CI soumet cette étape à des fichiers aléatoires.
+
+## Ce qui a tourné sur de vraies cartes
+
+Le 10 novembre 2026, j’ai lancé les cas de référence de nanoglia 0.2.0 sur une Arduino Nano 33 BLE. [373 cas sur 376 concordaient avec LiteRT](https://github.com/AlixANNERAUD/nanoglia/blob/9c0e2697bceaa98e1a4609d7b379e66d53cae9d7/hardware/results/nano33ble/nano33ble-repeat-5.json), à l’octet près pour les sorties quantifiées, et avec une erreur relative d’au plus `1e-5` pour les `float32`. Les trois autres viennent du modèle de détection d’anomalies cité plus haut.
+
+Un [modèle de gestes du même cours](https://github.com/AlixANNERAUD/touchwood/blob/main/firmware/gesture/README.md) tourne aussi sur cette carte, en 53,4 ms par inférence, avec les mêmes sorties que TensorFlow Lite sur les quatre échantillons comparés. Dans [Xila](/fr/projects/xila), nanoglia fait tourner un petit modèle de langage sur une WT32-SC01 Plus, à environ 6 jetons par seconde.
+
+Le modèle qui localise les tapes n’est pas encore sur les cartes : nous enregistrons encore les données. Les routines Helium de CMSIS-NN et les routines SIMD d’ESP-NN n’ont jamais tourné sur du matériel dans les tests de nanoglia.
+
+## Pour aller plus loin
+
+- [Code source, documentation et mesures](https://github.com/AlixANNERAUD/nanoglia), sous licence Apache-2.0
+- [Documentation de l’API](https://docs.rs/nanoglia)
+- [touchwood](https://github.com/AlixANNERAUD/touchwood), le projet pour lequel il a été écrit
