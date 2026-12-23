@@ -5,7 +5,7 @@ description: "A no_std Rust engine that loads TensorFlow Lite models at run time
 
 # nanoglia: neural networks loaded at run time on a microcontroller
 
-nanoglia comes from [touchwood](https://github.com/AlixANNERAUD/touchwood), a project for my embedded AI course. A classmate and I want to turn a table into a touch surface. Arduino boards under the table must recognize where you tap, with a neural network that runs on the boards themselves.
+nanoglia comes from [touchwood](https://github.com/AlixANNERAUD/touchwood), a project for my embedded AI course. [Augustin Bressac](https://github.com/abressac) and I want to turn a table into a touch surface. Arduino boards under the table must recognize where you tap, with a neural network that runs on the boards themselves.
 
 The first firmware used [MicroFlow](https://github.com/matteocarnelos/microflow-rs), a Rust engine that turns the model into code at build time. It had no concatenation, no addition and no max pooling, so we designed the network around these gaps. It also did not use the optimized routines that Arm publishes for its processors. TensorFlow Lite Micro has all of that, but in C++, and we wrote our firmware in Rust.
 
