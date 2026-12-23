@@ -5,25 +5,50 @@ description: "A self-hosted SBOM vulnerability tracker in one container: CI uplo
 
 # nanobom: know what you ship, and what is actually exploited
 
-## Overview
+I wanted to know when a dependency of my projects, or of a service that I host, has a known vulnerability. The reference tool for that is [OWASP Dependency-Track](https://dependencytrack.org). Version 4, the one I looked at, asked for at least 2 GB of memory for its server alone, and recommended 8. Version 5 has replaced it since, and also starts at 2 GB. I found that very heavy for a list of packages.
 
-`nanobom` is a lightweight, self-hosted vulnerability tracker for SBOMs (software bills of materials, the component lists of a program). Each project's CI uploads a CycloneDX or SPDX SBOM; nanobom checks every component against [OSV](https://osv.dev) after each upload and every night, keeps the history of each vulnerability, shows which ones are actually exploited, and can fail the pipeline before a vulnerable build ships. It is published as one container, for amd64 and arm64, with a SQLite file or PostgreSQL, under the Apache-2.0 license. Version 0.1.0, the first release, came out in November 2026.
+I looked for a lighter tool that does the same job, and did not find one. I started nanobom, in Rust, the same day.
 
-Software composition analysis usually means a heavy platform: OWASP Dependency-Track runs on a Java stack with a database server and a mirror of the vulnerability databases. nanobom is for small teams and homelabs that want the answers without the operations.
+The CI of each project sends an SBOM (software bill of materials, the list of the components of a program), in the CycloneDX or SPDX format. nanobom compares it with [OSV](https://osv.dev), a public vulnerability database, at each upload and again every night. A new vulnerability in old code therefore shows up without a new build. My own instance watches nanobom itself and the services that I host.
 
-## Technical choices
+## Three choices and their cost
 
-- **Exploitation before severity.** Most critical vulnerabilities are never exploited, and some medium ones are exploited widely. Findings with a CVE carry the CISA Known Exploited Vulnerabilities catalog (date added, remediation due date, ransomware use) and their EPSS probability, and are listed known-exploited first, then by severity and EPSS score.
-- **One finding per vulnerability, with its history.** The aliases of one vulnerability (GHSA, CVE, RustSec…) merge into a single finding, opened, fixed, reopened or ignored with a reason and an expiry date. The SBOM's dependency graph names the direct dependency to upgrade.
-- **A gate in CI.** An upload can wait for its evaluation and fail on critical, high or known-exploited findings. A companion GitHub Action generates the SBOM with Syft, uploads it and writes the summary to the job; any other CI needs one `curl` call, and pipelines built for Dependency-Track only change the address and key.
-- **One process, one database.** Runs are serialized in the process and requests for the same scope are merged. OSV is queried in batches and its records cached, so later runs only fetch what changed. Exploitation data is refreshed before waiting uploads are answered, and webhooks are stored before they are sent, so a slow or unreachable receiver never delays CI and never causes a lost notification.
-- **Isolation in the domain layer.** Every operation on an organization's data, from the interface or the API, goes through one permission check, and organizations a user does not belong to answer "not found". Upload tokens carry 256 random bits, are stored as digests and are scoped to an organization or a project. Single sign-on uses OpenID Connect with PKCE and matches users by issuer and subject, never by email address. The workspace forbids `unsafe` code.
-- **Fits the tools around it.** CycloneDX VEX export and import, webhooks as JSON or straight to Slack and Microsoft Teams, Prometheus metrics, online backups, and roles mapped from identity provider groups.
-- **An interface that works without JavaScript.** Written with Leptos and rendered on the server, in English and French, light and dark; a small WebAssembly bundle adds interactivity where the browser runs it. The test suite runs on both SQLite and PostgreSQL.
+### Asking OSV instead of copying it
 
-## Explore the project
+Dependency-Track keeps its own copy of the vulnerability databases, and compares versions itself. nanobom sends package names and versions to OSV, which already knows the version rules of each ecosystem, and keeps the records it receives.
 
-- [Source code](https://github.com/AlixANNERAUD/nanobom)
-- [Documentation: tutorials, how-to guides, reference and architecture](https://alixanneraud.github.io/nanobom/)
-- [GitHub Action for CI](https://github.com/AlixANNERAUD/nanobom-action)
-- [Listed in the CycloneDX Tool Center](https://cyclonedx.org/tool-center/)
+That leaves much less to run. nanobom is one container of 27 MB to download, and an empty instance uses 5 to 18 MiB of memory. Dependency-Track 5 needs three containers and 285 MB. The [method and the other measurements](https://alixanneraud.github.io/nanobom/explanation/compared-with-dependency-track.html) are public.
+
+In return, nanobom knows only what OSV knows, and it needs OSV to answer. If OSV is unreachable, no finding is added or closed. A CI job that waits for a verdict gets an error, not a green light.
+
+### Showing what is exploited first
+
+A list sorted by severity is long, and says little about what attackers really use. nanobom puts first the vulnerabilities that the CISA, the American cybersecurity agency, lists as exploited. Then it sorts by severity, and by EPSS, an estimate of the probability of exploitation.
+
+These two sources only know CVE identifiers. A vulnerability without one is sorted by severity alone.
+
+### One process, one database file
+
+There is no queue server and no cache server: one process, and a SQLite file, or PostgreSQL if you prefer. My own instance uses PostgreSQL. The checks therefore run one at a time, and an upload can wait for the previous one.
+
+## Small things that matter every day
+
+The same vulnerability often has several names: one at GitHub, one in the CVE list, one in the Rust database. nanobom merges them into one finding, with its history. When the SBOM contains the dependency graph, it also names the direct dependency to upgrade, not only the library buried four levels down.
+
+You can ignore a finding, but you must give a reason. You can also give an end date, and the finding then comes back by itself.
+
+If you ask for an organization that you do not belong to, the answer is "not found", not "forbidden". The names of the others do not leak.
+
+A [GitHub Action](https://github.com/AlixANNERAUD/nanobom-action) creates the SBOM, sends it and fails the job from a chosen severity. Elsewhere, one `curl` command is enough. nanobom also answers [part of the Dependency-Track API](https://alixanneraud.github.io/nanobom/explanation/dependency-track.html), so some existing pipelines only need a new address and a new key.
+
+## What it does not do
+
+nanobom does not scan anything: a component missing from the SBOM is invisible, and one without a package URL, its standard identifier, is not checked. It does not know whether your program calls the vulnerable code either. That judgment stays yours.
+
+Dependency-Track has more sources, more policies and more integrations. For a large portfolio with a team to manage it, take Dependency-Track.
+
+## Read more
+
+- [Source code](https://github.com/AlixANNERAUD/nanobom), under the Apache-2.0 license, with a container for amd64 and arm64
+- [Documentation](https://alixanneraud.github.io/nanobom/)
+- [CycloneDX Tool Center](https://cyclonedx.org/tool-center/), which lists nanobom
