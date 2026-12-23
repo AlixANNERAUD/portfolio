@@ -212,8 +212,8 @@ export const skillDomains: readonly SkillDomain[] = [
         kind: "project",
         projectId: "mini-train-store",
         detail: {
-          fr: "Boutique Vendure auto-hébergée pour un usage réel.",
-          en: "Self-hosted Vendure shop for a real business.",
+          fr: "Boutique Odoo en service et nouvelle boutique Vendure en test.",
+          en: "Live Odoo shop, and a new Vendure shop in test.",
         },
       },
       {

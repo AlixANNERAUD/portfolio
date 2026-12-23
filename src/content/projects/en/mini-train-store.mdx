@@ -1,46 +1,48 @@
 ---
 title: "Mini Train Store: Vendure shop and extension"
-description: A self-hosted Vendure and Next.js shop for a family model railway business, migrated from Odoo, with a browser extension for its Leboncoin listings.
+description: A Vendure and Next.js shop built to replace the Odoo shop of a family model railway business, and a browser extension for its Leboncoin listings.
 ---
 
 import ArchitectureFlow from "../../../components/mdx/ArchitectureFlow.astro";
 
 # Mini Train Store: an online shop for a family model railway business
 
-## The problem
+My father sells model trains, partly through listings on Leboncoin, a French classifieds site. He is not at ease with computers. His own shop therefore has to take payments, send emails and write invoices on its own.
 
-My father's model railway business sold partly through listings on Leboncoin. An independent online shop needed the same products, with payments, shipping and invoices that run on their own, for a seller who is not at ease with computers.
+The first version runs on [Odoo](https://www.odoo.com), on my own server. It works, but it is heavy to run and slow to change. I am replacing it with a lighter shop, built on [Vendure](https://vendure.io), an open-source e-commerce engine configured in code.
 
-The first version of the shop ran on a self-hosted **Odoo** instance. It worked, but it was heavy to run and slow to adapt. I replaced it with a lighter shop built on **Vendure**, an open-source e-commerce engine configured in code, and kept a **browser extension** for the part that is specific to the business: getting listings out of Leboncoin.
+**The new shop is not public yet.** As of December 2026, it runs on a test address, and [minitrainstore.fr](https://www.minitrainstore.fr/) is still the Odoo shop.
 
-## Architecture
+## How the new shop works
 
 <ArchitectureFlow title="From the storefront to the order" steps={[{ title: 'Next.js storefront', detail: 'A fork of Vendure’s official starter: catalog, cart, checkout and customer accounts.' }, { title: 'Vendure server', detail: 'Shop and admin GraphQL APIs, the dashboard and the whole configuration in code.' }, { title: 'Worker', detail: 'Emails, PDF invoices and the search index, outside the request path.' }, { title: 'PostgreSQL', detail: 'Catalog, orders and customers, with the product photos on a volume.' }]} />
 
-The **server** answers the shop and admin GraphQL APIs and serves the dashboard. The **worker** runs from the same image and handles emails, PDF invoices and the search index through Vendure's job queue, which lives in the database, so there is no Redis at this scale. The **storefront** is a Next.js app that only talks to the shop API. Payments go through **Stripe** (card and PayPal), and parcels through **Mondial Relay** pickup points, or customers collect them in store.
+The storefront only talks to the shop API. Payments go through Stripe, by card or PayPal. Customers choose a delivery, for example a Mondial Relay pickup point, or collect their order in store.
 
-The **extension** is built with **WXT**, **Vue 3**, Tailwind CSS and TypeScript. When a Leboncoin profile page opens, its content script extracts the listings without any click. The background script saves them in the browser's local storage, separately for each profile, and merges new results with the ones already saved. The popup sorts listings by date or price and filters them by status (active, sold, removed).
+## Three choices and their cost
 
-## Technical choices
+### Starting from what exists
 
-- **Only write what exists nowhere else.** Vendure's core and maintained plugins cover the catalog, payments, emails and invoices. Custom code covers weight-based shipping rates, payment on collection and the migration.
-- **Keep custom code off the critical path.** A failure in a custom plugin must never block an order.
-- **Configuration in Git, catalog in the database.** Plugins, custom fields, taxes, and email and invoice templates are versioned and reviewed as pull requests; products and orders live in Vendure's database.
-- **Migrate instead of starting over.** Scripts turn the Odoo database into a CSV for Vendure's official importer: listings with their photos, normalized brands, scales and railway companies, customers, past orders with their invoices, and redirects from the old URLs.
-- **Ship images.** Every pull request runs lint, types, tests, migrations and both Docker images. On `main`, the images are published and release-please keeps a release pull request up to date.
+For a small shop, a checkout to maintain is a risk. I use what Vendure provides first, then maintained plugins, and I write code only for the rest. The rest is not small: shipping rates by weight, payment on collection, alerts for the seller, and parts of the invoices and emails. I have to check all of it at each Vendure update.
 
-## Results
+I also wanted a failure in my own code never to block an order. That is not entirely possible: the shipping rates are part of the checkout. They go through the extension points that Vendure provides for this.
 
-The shop is live at **[minitrainstore.fr](https://www.minitrainstore.fr/)** and runs on my self-hosted infrastructure. The extension and the visual identity, such as the logo and business cards, are public repositories; the shop's own repository stays private, since it holds the business configuration.
+### Keeping the job queue in the database
 
-## Limitations
+Emails, PDF invoices and the search index run in a separate worker, so a customer does not wait for them. Vendure can use Redis for that queue. I kept it in PostgreSQL, which the shop needs anyway. The queue then shares the database with the shop, but at this scale I prefer one less service to run.
 
-The extraction depends on Leboncoin's HTML: a change on their side can break the selectors, so the parsing code has to stay small and easy to fix. The listings are stored in one browser's local storage and are not shared between devices. Sales are not yet synchronized between Leboncoin and the shop.
+### Moving the old shop instead of starting over
 
-## Explore the project
+Scripts turn the Odoo catalog into a file for Vendure's official importer, with the photos. Others bring the customers, and the past orders with their invoices. They also clean up the names of brands, scales and railway companies, and redirect the old addresses. That is a lot of code for a single move.
 
-- [Mini Train Store](https://www.minitrainstore.fr/)
-- [Project repositories](https://github.com/MiniTrainStore/espace-de-travail)
-- [Extension architecture](https://github.com/MiniTrainStore/extension#readme)
-- [Visual identity](https://github.com/MiniTrainStore/identite)
-- [Vendure](https://vendure.io/)
+## The Leboncoin extension
+
+I also wrote a browser extension, to copy the Leboncoin listings into the Odoo shop. The seller opens a profile, presses a button, and the extension reads the listings. It keeps them in the browser, to sort, filter and export them. It is built with WXT and Vue 3.
+
+It reads the page itself, so a change on Leboncoin's side can break it. It does not know the new shop yet. Sales are not synchronized with Leboncoin either: an item sold in the shop must be removed from Leboncoin by hand, and the reverse.
+
+## Read more
+
+- [Mini Train Store](https://www.minitrainstore.fr/), the current shop
+- [Browser extension](https://github.com/MiniTrainStore/extension) and [visual identity](https://github.com/MiniTrainStore/identite), both public
+- [Project repositories](https://github.com/MiniTrainStore/espace-de-travail). The repository of the new shop is private, because it holds the configuration of the business.

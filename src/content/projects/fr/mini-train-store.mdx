@@ -1,46 +1,48 @@
 ---
 title: "Mini Train Store : boutique et extension"
-description: "Une boutique Vendure et Next.js auto-hébergée pour un commerce familial de trains miniatures, migrée depuis Odoo, et une extension pour ses annonces Leboncoin."
+description: "Une boutique Vendure et Next.js qui remplacera la boutique Odoo d’un commerce familial de trains miniatures, et une extension pour ses annonces Leboncoin."
 ---
 
 import ArchitectureFlow from "../../../components/mdx/ArchitectureFlow.astro";
 
 # Mini Train Store : une boutique en ligne pour un commerce familial de trains miniatures
 
-## Le problème
+Mon père vend des trains miniatures, en partie par des annonces sur Leboncoin. Il est peu à l’aise avec l’informatique. Sa propre boutique doit donc encaisser les paiements, envoyer les e-mails et faire les factures toute seule.
 
-Le commerce de trains miniatures de mon père vendait en partie par des annonces publiées sur Leboncoin. Une boutique en ligne indépendante devait proposer les mêmes produits, avec des paiements, des expéditions et des factures qui fonctionnent seuls, pour un vendeur peu à l’aise avec l’informatique.
+La première version tourne sur [Odoo](https://www.odoo.com), sur mon serveur. Elle fonctionne, mais elle est lourde à exploiter et lente à faire évoluer. Je la remplace par une boutique plus légère, construite sur [Vendure](https://vendure.io), un moteur de commerce en ligne open source configuré en code.
 
-La première version de la boutique tournait sur une instance **Odoo** auto-hébergée. Elle fonctionnait, mais elle était lourde à exploiter et lente à faire évoluer. Je l’ai remplacée par une boutique plus légère, construite sur **Vendure**, un moteur de commerce en ligne open source configuré en code, et j’ai gardé une **extension de navigateur** pour la partie propre au commerce : sortir les annonces de Leboncoin.
+**La nouvelle boutique n’est pas encore publique.** En décembre 2026, elle tourne sur une adresse de test, et [minitrainstore.fr](https://www.minitrainstore.fr/) est toujours la boutique Odoo.
 
-## Architecture
+## Comment marche la nouvelle boutique
 
 <ArchitectureFlow title="De la vitrine à la commande" steps={[{ title: 'Vitrine Next.js', detail: 'Un fork du starter officiel de Vendure : catalogue, panier, paiement et comptes clients.' }, { title: 'Serveur Vendure', detail: 'API GraphQL de la boutique et d’administration, tableau de bord et toute la configuration en code.' }, { title: 'Worker', detail: 'E-mails, factures PDF et index de recherche, hors du chemin des requêtes.' }, { title: 'PostgreSQL', detail: 'Catalogue, commandes et clients, avec les photos des produits sur un volume.' }]} />
 
-Le **serveur** répond aux API GraphQL de la boutique et d’administration, et sert le tableau de bord. Le **worker** tourne depuis la même image et gère les e-mails, les factures PDF et l’index de recherche avec la file de tâches de Vendure, qui vit dans la base : pas besoin de Redis à cette échelle. La **vitrine** est une application Next.js qui ne parle qu’à l’API de la boutique. Les paiements passent par **Stripe** (carte et PayPal), et les colis par les points relais **Mondial Relay**, ou bien les clients les retirent en magasin.
+La vitrine ne parle qu’à l’API de la boutique. Les paiements passent par Stripe, par carte ou PayPal. Les clients choisissent une livraison, par exemple un point relais Mondial Relay, ou retirent leur commande en magasin.
 
-L’**extension** est construite avec **WXT**, **Vue 3**, Tailwind CSS et TypeScript. À l’ouverture d’une page de profil Leboncoin, son script de contenu extrait les annonces sans aucun clic. Le script d’arrière-plan les enregistre dans le stockage local du navigateur, séparément pour chaque profil, et fusionne les nouveaux résultats avec ceux déjà enregistrés. La fenêtre de l’extension trie les annonces par date ou par prix et les filtre par statut (active, vendue, retirée).
+## Trois choix et leur coût
 
-## Choix techniques
+### Partir de ce qui existe
 
-- **N’écrire que ce qui n’existe nulle part.** Le cœur de Vendure et des plugins maintenus couvrent le catalogue, les paiements, les e-mails et les factures. Le code maison couvre les frais de port par grille de poids, le paiement au retrait et la migration.
-- **Garder le code maison hors du chemin critique.** Une panne d’un plugin maison ne doit jamais bloquer une commande.
-- **La configuration dans Git, le catalogue dans la base.** Plugins, champs personnalisés, taxes, modèles d’e-mails et de factures sont versionnés et relus en pull request ; produits et commandes vivent dans la base de Vendure.
-- **Migrer plutôt que repartir de zéro.** Des scripts transforment la base Odoo en CSV pour l’importeur officiel de Vendure : annonces avec leurs photos, marques, échelles et compagnies normalisées, clients, commandes passées avec leurs factures, et redirections depuis les anciennes adresses.
-- **Livrer des images.** Chaque pull request vérifie le lint, les types, les tests, les migrations et les deux images Docker. Sur `main`, les images sont publiées et release-please tient à jour une pull request de version.
+Pour une petite boutique, un tunnel de commande à entretenir est un risque. J’utilise d’abord ce que Vendure fournit, puis des plugins maintenus, et je n’écris du code que pour le reste. Ce reste n’est pas petit : frais de port au poids, paiement au retrait, alertes pour le vendeur, et une partie des factures et des e-mails. Je dois tout revérifier à chaque mise à jour de Vendure.
 
-## Résultats
+Je voulais aussi qu’une panne de mon code ne bloque jamais une commande. Ce n’est pas entièrement possible : les frais de port font partie du tunnel de commande. Ils passent par les points d’extension que Vendure prévoit pour cela.
 
-La boutique est en ligne sur **[minitrainstore.fr](https://www.minitrainstore.fr/)** et tourne sur mon infrastructure auto-hébergée. L’extension et l’identité visuelle, comme le logo et les cartes de visite, sont des dépôts publics ; le dépôt de la boutique reste privé, car il contient la configuration du commerce.
+### Garder la file de tâches dans la base
 
-## Limites
+Les e-mails, les factures PDF et l’index de recherche tournent dans un worker séparé, pour que le client ne les attende pas. Vendure peut utiliser Redis pour cette file. Je l’ai laissée dans PostgreSQL, dont la boutique a besoin de toute façon. La file partage donc la base avec la boutique, mais à cette échelle, je préfère un service de moins à exploiter.
 
-L’extraction dépend du HTML de Leboncoin : un changement de son côté peut casser les sélecteurs, donc le code d’analyse doit rester court et facile à corriger. Les annonces sont stockées dans le stockage local d’un seul navigateur et ne sont pas partagées entre appareils. Les ventes ne sont pas encore synchronisées entre Leboncoin et la boutique.
+### Déménager l’ancienne boutique plutôt que repartir de zéro
 
-## Explorer le projet
+Des scripts transforment le catalogue Odoo en un fichier pour l’importeur officiel de Vendure, avec les photos. D’autres reprennent les clients, et les commandes passées avec leurs factures. Ils uniformisent aussi les noms des marques, des échelles et des compagnies, et redirigent les anciennes adresses. C’est beaucoup de code pour un seul déménagement.
 
-- [Boutique Mini Train Store](https://www.minitrainstore.fr/)
-- [Dépôts du projet](https://github.com/MiniTrainStore/espace-de-travail)
-- [Architecture de l’extension](https://github.com/MiniTrainStore/extension#readme)
-- [Identité visuelle](https://github.com/MiniTrainStore/identite)
-- [Vendure](https://vendure.io/)
+## L’extension Leboncoin
+
+J’ai aussi écrit une extension de navigateur, pour copier les annonces Leboncoin dans la boutique Odoo. Le vendeur ouvre un profil, appuie sur un bouton, et l’extension lit les annonces. Elle les garde dans le navigateur, pour les trier, les filtrer et les exporter. Elle est construite avec WXT et Vue 3.
+
+Elle lit la page elle-même : un changement chez Leboncoin peut donc la casser. Elle ne connaît pas encore la nouvelle boutique. Les ventes ne sont pas non plus synchronisées avec Leboncoin : un article vendu dans la boutique doit être retiré de Leboncoin à la main, et inversement.
+
+## Pour aller plus loin
+
+- [Mini Train Store](https://www.minitrainstore.fr/), la boutique actuelle
+- [Extension de navigateur](https://github.com/MiniTrainStore/extension) et [identité visuelle](https://github.com/MiniTrainStore/identite), toutes deux publiques
+- [Dépôts du projet](https://github.com/MiniTrainStore/espace-de-travail). Celui de la nouvelle boutique est privé, car il contient la configuration du commerce.
