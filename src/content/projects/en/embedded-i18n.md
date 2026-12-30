@@ -16,6 +16,7 @@ description: "A localization library for no_std Rust firmware: translations are 
 - **Real-world linguistics.** CLDR plural rules for 40 languages, gettext `Plural-Forms`, message context, select variants such as gender, fallback chains like `fr-CA` → `fr` → `en`, right-to-left isolation and localized dates without `libc`.
 - **Formatting without allocation.** Translated messages are written to any `core::fmt::Write` target, such as a display driver, with placeholders checked at compile time in every language.
 - **Runtime switching when needed.** Several locales can be embedded and switched with a single atomic, still without allocation.
+- **A check outside the build.** `cargo i18n check` compares the languages with each other and with the code: missing or unused keys, placeholders and plural forms. An optional check covers French typography, down to the no-break space before a colon.
 
 The set of languages has to be known at build time. For applications that download language packs, a runtime library such as Fluent remains the better fit.
 

@@ -33,7 +33,7 @@ Le 10 novembre 2026, j’ai lancé les cas de référence de nanoglia 0.2.0 sur 
 
 Un [modèle de gestes du même cours](https://github.com/AlixANNERAUD/touchwood/blob/main/firmware/gesture/README.md) tourne aussi sur cette carte, en 53,4 ms par inférence, avec les mêmes sorties que TensorFlow Lite sur les quatre échantillons comparés. Dans [Xila](/fr/projects/xila), nanoglia fait tourner un petit modèle de langage sur une WT32-SC01 Plus, à environ 6 jetons par seconde.
 
-Le modèle qui localise les tapes n’est pas encore sur les cartes : nous enregistrons encore les données. Les routines Helium de CMSIS-NN et les routines SIMD d’ESP-NN n’ont jamais tourné sur du matériel dans les tests de nanoglia.
+Le modèle qui localise les tapes n’a pas encore tourné en entier sur une carte. Chacune de ses parties l’a fait, pour mesurer son temps de calcul, mais le firmware complet n’a été testé que sur un ordinateur, avec des tapes enregistrées. Les routines Helium de CMSIS-NN et les routines SIMD d’ESP-NN n’ont jamais tourné sur du matériel dans les tests de nanoglia.
 
 ## Pour aller plus loin
 

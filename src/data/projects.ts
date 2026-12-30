@@ -331,8 +331,8 @@ export const projects = [
     id: "nanoflash",
     title: "nanoflash",
     description: {
-      en: "A Rust tool that flashes ESP32, Arduino AVR, SAMD and nRF52 boards from a terminal, Cargo or a browser, and checks every image before the first erase.",
-      fr: "Un outil Rust qui flashe des cartes ESP32, Arduino AVR, SAMD et nRF52 en terminal, avec Cargo ou dans un navigateur, et vérifie chaque image avant d’effacer.",
+      en: "A Rust tool that flashes ESP32, Arduino, STM32 and Raspberry Pi Pico boards from a terminal, Cargo or a browser, and checks every image before erasing.",
+      fr: "Un outil Rust qui flashe des cartes ESP32, Arduino, STM32 et Raspberry Pi Pico au terminal, avec Cargo ou au navigateur, et vérifie tout avant d’effacer.",
     },
     period: { start: "2026", end: "present" },
     group: "personal",

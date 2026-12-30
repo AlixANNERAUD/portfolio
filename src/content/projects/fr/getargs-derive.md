@@ -66,7 +66,7 @@ error: unexpected argument '--frmat' found
 
 La crate ne reprend aussi qu’une partie de Clap : pas de couleurs, et pas moyen de construire une ligne de commande sans la macro. Si votre programme a la bibliothèque standard et qu’il vous faut tout Clap, prenez Clap.
 
-J’utilise la crate dans le shell de Xila, mais aussi sur des ordinateurs ordinaires, pour les commandes de [recto](/fr/projects/recto) et de [nanoflash](/fr/projects/nanoflash). Là, elle peut aussi écrire des scripts d’autocomplétion pour bash, zsh et fish, et une page de manuel.
+J’utilise la crate dans le shell de Xila, mais aussi sur des ordinateurs ordinaires, pour les commandes de [recto](/fr/projects/recto), de [nanoflash](/fr/projects/nanoflash) et de [nanobom](/fr/projects/nanobom). Là, elle peut aussi écrire des scripts d’autocomplétion pour bash, zsh et fish, et une page de manuel.
 
 ## Pour aller plus loin
 

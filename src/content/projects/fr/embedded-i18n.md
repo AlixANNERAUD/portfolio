@@ -16,6 +16,7 @@ description: "Une bibliothèque de traduction pour micrologiciel Rust no_std : 
 - **Une prise en charge linguistique complète.** Règles de pluriel CLDR pour 40 langues, `Plural-Forms` de gettext, contexte des messages, variantes de sélection (genre, états, énumérations), chaînes de repli comme `fr-CA` → `fr` → `en`, isolation des textes écrits de droite à gauche et dates localisées sans `libc`.
 - **Un formatage sans allocation.** Les messages traduits s’écrivent vers toute cible `core::fmt::Write`, comme un pilote d’écran, avec des paramètres vérifiés à la compilation dans chaque langue.
 - **Un changement de langue à l’exécution si besoin.** Plusieurs langues peuvent être intégrées et choisies grâce à une seule variable atomique, toujours sans allocation.
+- **Une vérification hors de la compilation.** `cargo i18n check` compare les langues entre elles et avec le code : clés manquantes ou inutilisées, paramètres et formes plurielles. Une vérification optionnelle porte sur la typographie française, jusqu’à l’espace insécable avant les deux-points.
 
 L’ensemble des langues doit être connu à la compilation. Pour une application qui télécharge des paquets de langue, une bibliothèque qui résout les traductions à l’exécution, comme Fluent, reste plus adaptée.
 
