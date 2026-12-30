@@ -25,6 +25,55 @@ const pull = (repository: string, number: number) => ({
 
 export const contributions = [
   {
+    project: "ESP-NN",
+    repository: "espressif/esp-nn",
+    period: "2026",
+    summary: {
+      en: "Fixes to Espressif’s neural network library. The 1x1 convolution for the ESP32-S3 crashed when the program had not given it its scratch buffer: it now prints an error and returns. The library compiles again outside ESP-IDF, and a build can send its error messages to its own log. Two more fixes are in the int8 softmax kernels. Shifts into the sign bit, which are undefined behavior in C, are gone, and the outputs do not change. When the sum of exponentials of a row reached 512, every value gave 127, the highest output. A row of 512 equal values is one such case. These rows now give the rounded probability.",
+      fr: "Des corrections de la bibliothèque de réseaux de neurones d’Espressif. La convolution 1x1 pour l’ESP32-S3 plantait quand le programme ne lui avait pas donné son tampon de travail : elle affiche maintenant une erreur et s’arrête là. La bibliothèque compile de nouveau hors d’ESP-IDF, et on peut choisir, à la compilation, d’envoyer ses messages d’erreur dans son propre journal. Deux autres corrections concernent les noyaux softmax int8. Les décalages vers le bit de signe, un comportement indéfini en C, sont supprimés sans changer les résultats. Quand la somme des exponentielles d’une ligne atteignait 512, chaque valeur donnait 127, la sortie la plus haute. Une ligne de 512 valeurs égales en est un exemple. Ces lignes donnent maintenant la probabilité arrondie.",
+    },
+    pulls: [
+      pull("espressif/esp-nn", 77),
+      pull("espressif/esp-nn", 81),
+      pull("espressif/esp-nn", 59),
+      pull("espressif/esp-nn", 55),
+    ],
+  },
+  {
+    project: "smartcore",
+    repository: "smartcorelib/smartcore",
+    period: "2026",
+    summary: {
+      en: "A summary for the linear regression of this Rust machine learning library: standard errors, t-statistics, R², adjusted R² and F-statistic. Before, a program got the coefficients and nothing that said how far to trust them. The results match the values that NIST certifies for the Longley dataset, a classic test for regression code.",
+      fr: "Un résumé pour la régression linéaire de cette bibliothèque d’apprentissage automatique en Rust : erreurs types, statistiques t, R², R² ajusté et statistique F. Avant, un programme recevait les coefficients, et rien qui dise à quel point s’y fier. Les résultats correspondent aux valeurs que le NIST certifie pour le jeu de données de Longley, un test classique pour les codes de régression.",
+    },
+    pulls: [pull("smartcorelib/smartcore", 674)],
+  },
+  {
+    project: "progress-bar",
+    repository: "Mubelotix/progress-bar",
+    period: "2026",
+    summary: {
+      en: "Support for no_std in this Rust progress bar, so it runs on embedded targets without an operating system. It can run without an allocator, takes a clock from the caller, and writes to any output, including the serial ports of the drivers that implement embedded-io. Then a series of fixes and savings: 29 out of 100 no longer shows 28%, a line that would not change is not drawn again, and a small test firmware for Cortex-M4F is 37% smaller. It also supports NO_COLOR, fixes the estimated time left and a panic on non-ASCII names, and has a demo GIF recorded automatically for the README.",
+      fr: "La prise en charge de no_std dans cette barre de progression en Rust, pour qu’elle fonctionne sur des cibles embarquées sans système d’exploitation. Elle peut se passer d’allocateur, reçoit son horloge de l’appelant et écrit vers n’importe quelle sortie, y compris les ports série des pilotes qui implémentent embedded-io. Puis une série de corrections et d’économies : 29 sur 100 n’affiche plus 28 %, une ligne qui ne changerait pas n’est pas redessinée, et un petit firmware de test pour Cortex-M4F est 37 % plus petit. Elle prend aussi en charge NO_COLOR, corrige le temps restant estimé et une panique sur les noms non ASCII, et a un GIF de démonstration enregistré automatiquement pour le README.",
+    },
+    pulls: [
+      pull("Mubelotix/progress-bar", 27),
+      pull("Mubelotix/progress-bar", 26),
+      pull("Mubelotix/progress-bar", 25),
+      pull("Mubelotix/progress-bar", 24),
+      pull("Mubelotix/progress-bar", 23),
+      pull("Mubelotix/progress-bar", 22),
+      pull("Mubelotix/progress-bar", 21),
+      pull("Mubelotix/progress-bar", 20),
+      pull("Mubelotix/progress-bar", 18),
+      pull("Mubelotix/progress-bar", 19),
+      pull("Mubelotix/progress-bar", 17),
+      pull("Mubelotix/progress-bar", 16),
+      pull("Mubelotix/progress-bar", 15),
+    ],
+  },
+  {
     project: "WAMR",
     repository: "wasm-micro-runtime/wasm-micro-runtime",
     period: "2025, 2026",
@@ -102,16 +151,6 @@ export const contributions = [
     pulls: [pull("almindor/mipidsi", 207), pull("almindor/mipidsi", 205)],
   },
   {
-    project: "ESP-NN",
-    repository: "espressif/esp-nn",
-    period: "2026",
-    summary: {
-      en: "Two fixes to the int8 softmax kernels of Espressif’s neural network library. Shifts into the sign bit, which are undefined behavior in C, are gone, and the outputs do not change. When the sum of exponentials of a row reached 512, every value gave 127, the highest output. A row of 512 equal values is one such case. These rows now give the rounded probability.",
-      fr: "Deux corrections des noyaux softmax int8 de la bibliothèque de réseaux de neurones d’Espressif. Les décalages vers le bit de signe, un comportement indéfini en C, sont supprimés sans changer les résultats. Quand la somme des exponentielles d’une ligne atteignait 512, chaque valeur donnait 127, la sortie la plus haute. Une ligne de 512 valeurs égales en est un exemple. Ces lignes donnent maintenant la probabilité arrondie.",
-    },
-    pulls: [pull("espressif/esp-nn", 59), pull("espressif/esp-nn", 55)],
-  },
-  {
     project: "Bloom",
     repository: "qberal/jellyfin-plugin-bloom",
     period: "2026",
@@ -177,22 +216,6 @@ export const contributions = [
       pull("Mubelotix/calendrier", 10),
       pull("Mubelotix/calendrier", 15),
       pull("Mubelotix/calendrier", 17),
-    ],
-  },
-  {
-    project: "progress-bar",
-    repository: "Mubelotix/progress-bar",
-    period: "2026",
-    summary: {
-      en: "Support for no_std in this Rust progress bar, so it runs on embedded targets without an operating system. It writes to any output, such as a serial port, takes a clock from the caller and needs no allocator. It also supports NO_COLOR, fixes the estimated time left and a panic on non-ASCII names, and has a demo GIF recorded automatically for the README.",
-      fr: "La prise en charge de no_std dans cette barre de progression en Rust, pour qu’elle fonctionne sur des cibles embarquées sans système d’exploitation. Elle écrit vers n’importe quelle sortie, comme un port série, reçoit son horloge de l’appelant et n’a pas besoin d’allocateur. Elle prend aussi en charge NO_COLOR, corrige le temps restant estimé et une panique sur les noms non ASCII, et a un GIF de démonstration enregistré automatiquement pour le README.",
-    },
-    pulls: [
-      pull("Mubelotix/progress-bar", 18),
-      pull("Mubelotix/progress-bar", 19),
-      pull("Mubelotix/progress-bar", 17),
-      pull("Mubelotix/progress-bar", 16),
-      pull("Mubelotix/progress-bar", 15),
     ],
   },
   {
