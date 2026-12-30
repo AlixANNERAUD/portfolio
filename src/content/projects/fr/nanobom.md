@@ -15,15 +15,17 @@ La CI de chaque projet envoie un SBOM (la nomenclature d’un logiciel, c’est-
 
 Dependency-Track garde sa propre copie des bases de vulnérabilités, et compare lui-même les versions. nanobom envoie les noms et les versions des paquets à OSV, qui connaît déjà les règles de version de chaque écosystème, et garde les fiches reçues.
 
-Il reste beaucoup moins de choses à faire tourner. nanobom est un seul conteneur de 27 Mo à télécharger, et une instance vide utilise de 5 à 18 Mio de mémoire. Dependency-Track 5 demande trois conteneurs et 285 Mo. La [méthode et les autres mesures](https://alixanneraud.github.io/nanobom/explanation/compared-with-dependency-track.html) sont publiques.
+Il reste beaucoup moins de choses à faire tourner. nanobom est un seul conteneur de moins de 30 Mo à télécharger, et une instance vide utilise moins de 10 Mio de mémoire. Dependency-Track 5 demande trois conteneurs et 285 Mo. La [méthode et les autres mesures](https://alixanneraud.github.io/nanobom/explanation/compared-with-dependency-track.html) sont publiques.
 
 En contrepartie, nanobom ne sait que ce qu’OSV sait, et il a besoin de sa réponse. Si OSV est injoignable, aucune vulnérabilité n’est ajoutée ni fermée. Une CI qui attend un verdict reçoit une erreur, pas un feu vert.
 
 ## Montrer d’abord ce qui est exploité
 
-Une liste triée par sévérité est longue, et dit peu de ce que les attaquants utilisent vraiment. nanobom place en tête les vulnérabilités que la CISA, l’agence américaine de cybersécurité, signale comme exploitées. Il trie ensuite par sévérité, puis par EPSS, une estimation de la probabilité d’exploitation.
+Une liste triée par sévérité est longue, et dit peu de ce que les attaquants utilisent vraiment. nanobom place en tête les vulnérabilités signalées comme exploitées par la CISA, l’agence américaine de cybersécurité, ou par l’ENISA, l’agence européenne. Il trie ensuite par sévérité, puis par EPSS, une estimation de la probabilité d’exploitation.
 
-Ces deux sources ne connaissent que les identifiants CVE. Une vulnérabilité qui n’en a pas est triée par sa seule sévérité.
+Ces sources ne connaissent que les identifiants CVE. Une vulnérabilité qui n’en a pas est triée par sa seule sévérité.
+
+Depuis le 11 septembre 2026, le règlement européen sur la cyberrésilience donne aussi 24 heures aux fabricants pour envoyer une première alerte sur une vulnérabilité exploitée dans leur produit. nanobom peut lister les cas possibles, afficher les échéances et préparer le texte des rapports. [Il n’en envoie jamais](https://alixanneraud.github.io/nanobom/explanation/cra-reporting.html) : une personne décide.
 
 ## Un processus, un fichier de base de données
 

@@ -33,7 +33,7 @@ On November 10, 2026, I ran the reference cases of nanoglia 0.2.0 on an Arduino 
 
 A [gesture model from the same course](https://github.com/AlixANNERAUD/touchwood/blob/main/firmware/gesture/README.md) also runs on that board, in 53.4 ms per inference, with the same outputs as TensorFlow Lite on the four samples I compared. In [Xila](/projects/xila), nanoglia runs a small language model on a WT32-SC01 Plus, at about 6 tokens per second.
 
-The model that locates the taps is not on the boards yet: we are still recording the data. The Helium routines of CMSIS-NN and the SIMD routines of ESP-NN have never run on hardware in the nanoglia tests.
+The model that locates the taps has not run as a whole on a board yet. Each of its parts has, to measure its time, but the complete firmware has only been tested on a computer, with recorded taps. The Helium routines of CMSIS-NN and the SIMD routines of ESP-NN have never run on hardware in the nanoglia tests.
 
 ## Read more
 

@@ -39,4 +39,5 @@ Le thème demande LVGL 9.6 ou plus récent. Il n’habille pas les widgets qui m
 
 - [Code source et galerie](https://github.com/AlixANNERAUD/lvgl_theme_shadcn)
 - [Liaisons Rust sur crates.io](https://crates.io/crates/lvgl_theme_shadcn)
+- [Référencé dans awesome-shadcn-ui, rubrique Ports](https://github.com/birobirobiro/awesome-shadcn-ui#ports)
 - [Dans le gestionnaire de bibliothèques Arduino](https://www.arduinolibraries.info/libraries/lvgl_theme_shadcn)

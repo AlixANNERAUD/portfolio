@@ -66,7 +66,7 @@ error: unexpected argument '--frmat' found
 
 It is also a subset of Clap: no colors, and no way to build a command line without the macro. If your program has the standard library and you need all of Clap, use Clap.
 
-I use the crate in the Xila shell, but also on ordinary computers, for the commands of [recto](/projects/recto) and [nanoflash](/projects/nanoflash). There, it can also write completion scripts for bash, zsh and fish, and a man page.
+I use the crate in the Xila shell, but also on ordinary computers, for the commands of [recto](/projects/recto), [nanoflash](/projects/nanoflash) and [nanobom](/projects/nanobom). There, it can also write completion scripts for bash, zsh and fish, and a man page.
 
 ## Read more
 

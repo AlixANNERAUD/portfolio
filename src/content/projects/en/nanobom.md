@@ -15,15 +15,17 @@ The CI of each project sends an SBOM (software bill of materials, the list of th
 
 Dependency-Track keeps its own copy of the vulnerability databases, and compares versions itself. nanobom sends package names and versions to OSV, which already knows the version rules of each ecosystem, and keeps the records it receives.
 
-That leaves much less to run. nanobom is one container of 27 MB to download, and an empty instance uses 5 to 18 MiB of memory. Dependency-Track 5 needs three containers and 285 MB. The [method and the other measurements](https://alixanneraud.github.io/nanobom/explanation/compared-with-dependency-track.html) are public.
+That leaves much less to run. nanobom is one container of less than 30 MB to download, and an empty instance uses less than 10 MiB of memory. Dependency-Track 5 needs three containers and 285 MB. The [method and the other measurements](https://alixanneraud.github.io/nanobom/explanation/compared-with-dependency-track.html) are public.
 
 In return, nanobom knows only what OSV knows, and it needs OSV to answer. If OSV is unreachable, no finding is added or closed. A CI job that waits for a verdict gets an error, not a green light.
 
 ## Showing what is exploited first
 
-A list sorted by severity is long, and says little about what attackers really use. nanobom puts first the vulnerabilities that the CISA, the American cybersecurity agency, lists as exploited. Then it sorts by severity, and by EPSS, an estimate of the probability of exploitation.
+A list sorted by severity is long, and says little about what attackers really use. nanobom puts first the vulnerabilities listed as exploited by the CISA, the American cybersecurity agency, or by ENISA, the European one. Then it sorts by severity, and by EPSS, an estimate of the probability of exploitation.
 
-These two sources only know CVE identifiers. A vulnerability without one is sorted by severity alone.
+These sources only know CVE identifiers. A vulnerability without one is sorted by severity alone.
+
+Since September 11, 2026, the European Cyber Resilience Act also gives manufacturers 24 hours to send a first warning about an exploited vulnerability in their product. nanobom can list the candidates, show the deadlines and prepare the text of the reports. [It never sends one](https://alixanneraud.github.io/nanobom/explanation/cra-reporting.html): a person decides.
 
 ## One process, one database file
 

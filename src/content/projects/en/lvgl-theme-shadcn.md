@@ -39,4 +39,5 @@ The theme needs LVGL 9.6 or newer. It does not style the widgets that show media
 
 - [Source code and gallery](https://github.com/AlixANNERAUD/lvgl_theme_shadcn)
 - [Rust bindings on crates.io](https://crates.io/crates/lvgl_theme_shadcn)
+- [Listed in awesome-shadcn-ui, under Ports](https://github.com/birobirobiro/awesome-shadcn-ui#ports)
 - [In the Arduino library manager](https://www.arduinolibraries.info/libraries/lvgl_theme_shadcn)
