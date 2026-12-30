@@ -7,41 +7,64 @@ import ArchitectureFlow from "../../../components/mdx/ArchitectureFlow.astro";
 
 # Infrastructure: self-hosted services managed as code
 
-## The problem
+The passwords, documents, photos and home automation of my family live on a server that we own, not in someone else's cloud. In return, the engineer on call is me.
 
-I host services for my family and friends: cloud storage, a password manager, messaging, a media server, home automation, document management and business software. Installing an application on a server is easy; keeping several dozen of them up to date, reachable and secure over the years is the hard part.
+There are about 45 services, on a TrueNAS server at home and a virtual machine in the cloud. [The repository](https://github.com/AlixANNERAUD/infrastructure) that describes them is public. The secrets are not: they are in a private submodule, encrypted with Ansible Vault.
 
-The goal is to make every service **reproducible from a Git repository**, on more than one machine, without keeping secrets in public files.
-
-## Architecture
+## From a file to a running service
 
 <ArchitectureFlow title="From configuration to running services" steps={[{ title: 'Inventory', detail: 'Hosts, and a group per service naming the host it runs on.' }, { title: 'Playbooks', detail: 'One Ansible playbook and Compose file per service, plus host and DNS playbooks.' }, { title: 'Hosts', detail: 'A TrueNAS server and a cloud VPS, each behind its own Traefik proxy.' }, { title: 'Monitoring', detail: 'VictoriaMetrics, Grafana alerts and a public status page.' }]} />
 
-The infrastructure runs on two main servers: a **TrueNAS** server and a **cloud VPS**. The inventory assigns each service to a host, so moving a service means changing one group. Each service has its own folder with an Ansible playbook, a Docker Compose file and the templates it copies. Other playbooks prepare the hosts and manage one **Cloudflare** DNS zone each.
+Each stack of the repository has a folder, with an Ansible playbook and, almost always, a Docker Compose file. One shared role deploys nearly all of them: it writes the configuration and the secrets, starts the containers and creates the DNS records. The inventory says which host runs what.
 
-Monitoring runs on the VPS: **VictoriaMetrics** collects metrics from both Traefik instances, the TrueNAS server being reached over the **Netbird** VPN, and **Grafana** raises alerts on server errors, high latency and unreachable targets.
+Most folders have the name of the function, not of the software: `proxy`, `notes`, `impression`. I replaced Nginx Proxy Manager with Traefik in October 2026, and I will replace other things.
 
-## Technical choices
+## The day I got banned
 
-- **Secrets outside the public repository.** Sensitive values live in a private submodule encrypted with Ansible Vault.
-- **Hardened Ansible access.** Ansible connects with a dedicated account that only accepts an SSH key from allowed networks. The bootstrap playbook disables password and root logins, and refuses to run from any other network.
-- **Single sign-on.** **Zitadel** is the identity provider; the OIDC applications of services managed outside Ansible are declared and provisioned with OpenTofu.
-- **Narrow replication rights.** Each replication client gets an account limited to one command that starts a TrueNAS replication task, so the TrueNAS API key never leaves the server.
-- **Checks before changes.** Common tasks lint the YAML, the playbooks and the Compose files, test roles with Molecule, and preview changes without applying them.
+CrowdSec reads the access logs and bans the addresses that behave like scanners. In November 2026, it banned me.
 
-## Results
+My Matrix client was asking for previews of links to pages that no longer exist. A dozen 404 errors at once look exactly like a scan. The rule was right, and I was locked out of my own server.
 
-The repository lists more than forty services, including Nextcloud, Vaultwarden, Jellyfin, Home Assistant, Paperless-ngx, Matrix Synapse, Gitea and the Mini Train Store shop. The infrastructure also hosts tools for my other projects, such as the Tolgee translation platform used by Xila.
+The repository now has an exception for Matrix. CI also starts the real CrowdSec and the real Traefik, and checks both cases: a scanner gets banned, and a Matrix client does not.
 
-The Jellyfin server also has its own introduction video, [La Voûte de l’aube](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction). It lasts 8.5 seconds, in 1080p at 30 frames per second. A Blender scene feeds a custom renderer written in C++ on Embree. A Python script generates the soundtrack. The repository holds the editable scene and the render guide. The video plays before a film in the Jellyfin apps that support cinema mode. I upload it as the introduction of a library with the Bloom plugin. I added a setting to Bloom so that the video also plays before the films and episodes of the server itself ([pull request 45](https://github.com/qberal/jellyfin-plugin-bloom/pull/45)).
+## Version 1243
 
-## Limitations
+I used image tags such as `v3` or `latest`, which change without a word. For one image, the update bot proposed to go from `v3` to `1243`, a tag forgotten there since 2022. As a number, it is indeed greater.
 
-Two deployment models coexist: some services run as TrueNAS Apps, others are deployed by Ansible, and the two do not share the same lifecycle. TrueNAS also manages its own users and SSH settings, so the playbooks can only check them there. Monitoring detects failures, but it does not replace testing restores.
+Every image is now pinned to an exact version. The updates arrive every Monday, in pull requests that CI tests.
+
+## A tool that I did not use
+
+I installed Semaphore to run the playbooks from the server, without my laptop. Then I did not use it for two weeks: every playbook had to be declared by hand in the interface, twice.
+
+OpenTofu now creates these entries from the repository. Every night, Semaphore also compares the servers with the repository, without changing anything, and shows what has drifted.
+
+## Backups, on someone else's cloud
+
+A nightly copy goes to Google Drive, encrypted before it leaves. The built-in tool of TrueNAS sends files one by one, and Google Drive accepts only a few new files per second. With about 1.2 TB to send, I looked for something else. restic groups the files into 64 MiB packs, and sends only what has changed.
+
+Two other machines receive a copy of the ZFS snapshots. Each one has a key that can run one command on the home server: start its own replication.
+
+## Knowing before my family does
+
+The monitoring runs on the cloud machine, so that the status page does not go down with the server that it watches. This [public page](https://etat.anneraud.fr/) checks each service every ten minutes. VictoriaMetrics and Grafana follow the errors, the disks, the temperatures and the backups, and send the alerts to my phone.
+
+CI starts this stack too, with sample data. An alert that never fires is hard to tell from a quiet day, so the sample data must trigger the alerts that it was made for, and every rule must at least run without an error.
+
+## What still gets in the way
+
+About twenty services are applications of the TrueNAS catalogue. I install and update them from its interface, so Ansible only handles what is around them, such as their routes. TrueNAS also manages its own users and its SSH server: there, the playbook checks, then tells me what to click.
+
+The repository also has no record of a restore test. Until it does, I have copies, and a lot of confidence.
+
+## The server has an opening sequence
+
+The Jellyfin media server plays its own introduction video before a film: [La Voûte de l’aube](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction), 8.5 seconds in 1080p. The scene comes from Blender, a renderer written in C++ on Embree draws it, and a Python script mixes the sound from recordings and synthesized notes. Nobody in the family had asked for it.
+
+The Bloom plugin plays it. At first, it did so only on the servers of friends, before the films that I share with them. I [added a setting](https://github.com/qberal/jellyfin-plugin-bloom/pull/45) so that it can also play at home.
 
 ## Explore the project
 
-- [Infrastructure repository](https://github.com/AlixANNERAUD/infrastructure)
-- [Repository structure](https://github.com/AlixANNERAUD/infrastructure#structure)
-- [Vigie monitoring stack](https://github.com/AlixANNERAUD/infrastructure/tree/main/services/vigie)
-- [Jellyfin introduction video](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction)
+- [Source code](https://github.com/AlixANNERAUD/infrastructure): the playbooks, the Compose files and the CI checks
+- [Documentation](https://www.anneraud.fr/documentation/) of the architecture, the network, the monitoring and the backups, in French
+- [Monitoring stack](https://github.com/AlixANNERAUD/infrastructure/tree/main/services/vigie), with its dashboards and its alert rules

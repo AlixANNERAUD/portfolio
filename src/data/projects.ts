@@ -185,8 +185,8 @@ export const projects = [
     id: "model-railway",
     title: { en: "Model railway network", fr: "Réseau ferroviaire miniature" },
     description: {
-      en: "Electronics for a digital HO model railway, including ESP32 modules that detect occupied blocks by current and report them over Wi-Fi to a gateway that feeds the S88 bus.",
-      fr: "L’électronique d’un réseau miniature numérique H0, dont des modules ESP32 qui détectent les cantons occupés en mesurant le courant et les signalent sans fil au bus S88.",
+      en: "Electronics for a digital HO model railway, and an unfinished wireless S88 system: ESP32 modules meant to detect occupied blocks by current and report them over Wi-Fi.",
+      fr: "L’électronique d’un réseau miniature numérique H0, et un système S88 sans fil inachevé : des modules ESP32 censés détecter les cantons occupés par leur courant et les signaler en Wi-Fi.",
     },
     period: { start: "2019", end: "present" },
     group: "personal",

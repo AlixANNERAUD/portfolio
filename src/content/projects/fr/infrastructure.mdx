@@ -7,41 +7,64 @@ import ArchitectureFlow from "../../../components/mdx/ArchitectureFlow.astro";
 
 # Infrastructure : des services auto-hébergés décrits dans le code
 
-## Le problème
+Les mots de passe, les documents, les photos et la domotique de ma famille sont sur un serveur qui nous appartient, pas dans le cloud de quelqu’un d’autre. En échange, l’ingénieur d’astreinte, c’est moi.
 
-J’héberge des services pour ma famille et mes proches : stockage en ligne, gestionnaire de mots de passe, messagerie, médiathèque, domotique, gestion documentaire et logiciels de gestion. Installer une application sur un serveur est simple ; maintenir plusieurs dizaines de services à jour, accessibles et sécurisés pendant des années l’est beaucoup moins.
+Il y a environ 45 services, sur un serveur TrueNAS à la maison et une machine virtuelle dans le cloud. [Le dépôt](https://github.com/AlixANNERAUD/infrastructure) qui les décrit est public. Les secrets ne le sont pas : ils sont dans un sous-module privé, chiffré avec Ansible Vault.
 
-L’objectif est de pouvoir **reconstruire chaque service à partir d’un dépôt Git**, sur plusieurs machines, sans garder de secrets dans des fichiers publics.
-
-## Architecture
+## D’un fichier à un service en marche
 
 <ArchitectureFlow title="De la configuration aux services en production" steps={[{ title: 'Inventaire', detail: 'Les hôtes, et un groupe par service qui désigne l’hôte qui l’exécute.' }, { title: 'Playbooks', detail: 'Un playbook Ansible et un fichier Compose par service, plus des playbooks pour les hôtes et le DNS.' }, { title: 'Hôtes', detail: 'Un serveur TrueNAS et un VPS, chacun derrière son propre proxy Traefik.' }, { title: 'Supervision', detail: 'VictoriaMetrics, alertes Grafana et page d’état publique.' }]} />
 
-L’infrastructure repose sur deux serveurs principaux : un serveur **TrueNAS** et un **VPS**. L’inventaire attribue chaque service à un hôte : déplacer un service revient à changer un groupe. Chaque service a son propre dossier, avec un playbook Ansible, un fichier Docker Compose et les modèles qu’il copie. D’autres playbooks préparent les hôtes et gèrent chacun une zone DNS **Cloudflare**.
+Chaque pile du dépôt a un dossier, avec un playbook Ansible et, presque toujours, un fichier Docker Compose. Un rôle commun les déploie presque toutes : il écrit la configuration et les secrets, démarre les conteneurs et crée les enregistrements DNS. L’inventaire dit quel hôte exécute quoi.
 
-La supervision tourne sur le VPS : **VictoriaMetrics** collecte les métriques des deux instances Traefik, le serveur TrueNAS étant joint par le VPN **Netbird**, et **Grafana** déclenche des alertes en cas d’erreurs serveur, de latence élevée ou de cible injoignable.
+La plupart des dossiers portent le nom de la fonction, pas celui du logiciel : `proxy`, `notes`, `impression`. J’ai remplacé Nginx Proxy Manager par Traefik en octobre 2026, et je remplacerai d’autres choses.
 
-## Choix techniques
+## Le jour où je me suis fait bannir
 
-- **Des secrets hors du dépôt public.** Les valeurs sensibles sont dans un sous-module privé chiffré avec Ansible Vault.
-- **Un accès Ansible restreint.** Ansible se connecte avec un compte dédié qui n’accepte qu’une clé SSH, depuis des réseaux autorisés. Le playbook d’initialisation désactive la connexion par mot de passe et la connexion root, et refuse de s’exécuter depuis un autre réseau.
-- **Authentification unique.** **Zitadel** sert de fournisseur d’identité ; les applications OIDC des services gérés hors d’Ansible sont déclarées et provisionnées avec OpenTofu.
-- **Des droits de réplication limités.** Chaque client de réplication dispose d’un compte limité à une seule commande, qui lance une tâche de réplication TrueNAS : la clé d’API TrueNAS ne quitte jamais le serveur.
-- **Vérifier avant de modifier.** Des tâches communes valident le YAML, les playbooks et les fichiers Compose, testent les rôles avec Molecule et prévisualisent les changements sans les appliquer.
+CrowdSec lit les journaux d’accès et bannit les adresses qui se comportent comme des scanners. En novembre 2026, il m’a banni, moi.
 
-## Résultats
+Mon client Matrix demandait l’aperçu de liens vers des pages disparues. Une douzaine d’erreurs 404 d’un coup, cela ressemble exactement à un balayage. La règle avait raison, et j’étais à la porte de mon propre serveur.
 
-Le dépôt recense plus de quarante services, dont Nextcloud, Vaultwarden, Jellyfin, Home Assistant, Paperless-ngx, Matrix Synapse, Gitea et la boutique Mini Train Store. L’infrastructure héberge aussi des outils pour mes autres projets, comme la plateforme de traduction Tolgee utilisée par Xila.
+Le dépôt contient maintenant une exception pour Matrix. La CI démarre aussi le vrai CrowdSec et le vrai Traefik, et vérifie les deux cas : un scanner est banni, un client Matrix ne l’est pas.
 
-Le serveur Jellyfin a aussi sa propre vidéo d’introduction, [La Voûte de l’aube](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction). Elle dure 8,5 secondes, en 1080p à 30 images par seconde. Une scène Blender alimente un moteur de rendu écrit en C++ avec Embree. Un script Python génère la bande-son. Le dépôt contient la scène modifiable et le guide de rendu. La vidéo passe avant un film dans les applications Jellyfin qui gèrent le mode cinéma. Je la téléverse comme introduction d’une bibliothèque avec le plugin Bloom. J’ai ajouté à Bloom un réglage pour que la vidéo passe aussi avant les films et les épisodes du serveur lui-même ([pull request 45](https://github.com/qberal/jellyfin-plugin-bloom/pull/45)).
+## La version 1243
 
-## Limites
+J’utilisais des étiquettes d’images comme `v3` ou `latest`, qui changent sans prévenir. Pour une image, le robot de mise à jour a proposé de passer de `v3` à `1243`, une étiquette oubliée là depuis 2022. En tant que nombre, c’est effectivement plus grand.
 
-Deux modes de déploiement coexistent : certains services tournent comme applications TrueNAS, d’autres sont déployés par Ansible, et leurs cycles de vie diffèrent. TrueNAS gère aussi lui-même ses utilisateurs et sa configuration SSH : les playbooks ne peuvent que les vérifier. La supervision détecte les pannes, mais ne remplace pas des tests de restauration.
+Chaque image est maintenant figée sur une version exacte. Les mises à jour arrivent tous les lundis, dans des pull requests que la CI teste.
 
-## Explorer le projet
+## Un outil que je n’utilisais pas
 
-- [Dépôt Infrastructure](https://github.com/AlixANNERAUD/infrastructure)
-- [Structure du dépôt](https://github.com/AlixANNERAUD/infrastructure#structure)
-- [Pile de supervision Vigie](https://github.com/AlixANNERAUD/infrastructure/tree/main/services/vigie)
-- [Vidéo d’introduction Jellyfin](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction)
+J’ai installé Semaphore pour lancer les playbooks depuis le serveur, sans mon ordinateur portable. Puis je ne l’ai pas utilisé pendant deux semaines : il fallait déclarer chaque playbook à la main dans l’interface, deux fois.
+
+OpenTofu crée maintenant ces entrées à partir du dépôt. Chaque nuit, Semaphore compare aussi les serveurs au dépôt, sans rien changer, et montre ce qui a dérivé.
+
+## Des sauvegardes, dans le cloud de quelqu’un d’autre
+
+Chaque nuit, une copie part vers Google Drive, chiffrée avant l’envoi. L’outil intégré à TrueNAS envoie les fichiers un par un, et Google Drive n’accepte que quelques nouveaux fichiers par seconde. Avec environ 1,2 To à envoyer, j’ai cherché autre chose. restic regroupe les fichiers en paquets de 64 Mio, et n’envoie que ce qui a changé.
+
+Deux autres machines reçoivent une copie des instantanés ZFS. Chacune a une clé qui ne peut lancer qu’une commande sur le serveur de la maison : démarrer sa propre réplication.
+
+## Le savoir avant ma famille
+
+La supervision tourne sur la machine du cloud, pour que la page d’état ne tombe pas avec le serveur qu’elle surveille. Cette [page publique](https://etat.anneraud.fr/) interroge chaque service toutes les dix minutes. VictoriaMetrics et Grafana suivent les erreurs, les disques, les températures et les sauvegardes, et envoient les alertes sur mon téléphone.
+
+La CI démarre aussi cette pile, avec des données d’exemple. Une alerte qui ne se déclenche jamais ressemble beaucoup à une journée calme : les données d’exemple doivent donc déclencher les alertes pour lesquelles elles sont faites, et chaque règle doit au moins s’exécuter sans erreur.
+
+## Ce qui gêne encore
+
+Une vingtaine de services sont des applications du catalogue de TrueNAS. Je les installe et les mets à jour depuis son interface : Ansible ne s’occupe que de ce qui les entoure, comme leurs routes. TrueNAS gère aussi ses propres utilisateurs et son serveur SSH : là, le playbook vérifie, puis me dit où cliquer.
+
+Le dépôt ne garde pas non plus de trace d’un test de restauration. En attendant, j’ai des copies, et beaucoup de confiance.
+
+## Le serveur a son générique
+
+Le serveur multimédia Jellyfin joue sa propre vidéo d’introduction avant un film : [La Voûte de l’aube](https://github.com/AlixANNERAUD/infrastructure_jellyfin_introduction), 8,5 secondes en 1080p. La scène vient de Blender, un moteur de rendu écrit en C++ avec Embree la dessine, et un script Python mixe le son à partir d’enregistrements et de notes de synthèse. Personne dans la famille ne l’avait demandée.
+
+C’est le plugin Bloom qui la joue. Au début, il ne le faisait que sur les serveurs de mes amis, avant les films que je partage avec eux. J’ai [ajouté un réglage](https://github.com/qberal/jellyfin-plugin-bloom/pull/45) pour qu’elle puisse aussi passer à la maison.
+
+## Pour aller plus loin
+
+- [Code source](https://github.com/AlixANNERAUD/infrastructure) : les playbooks, les fichiers Compose et les vérifications de la CI
+- [Documentation](https://www.anneraud.fr/documentation/) de l’architecture, du réseau, de la supervision et des sauvegardes
+- [Pile de supervision](https://github.com/AlixANNERAUD/infrastructure/tree/main/services/vigie), avec ses tableaux de bord et ses règles d’alerte
