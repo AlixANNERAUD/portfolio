@@ -38,7 +38,7 @@
     "prettier": "3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "subset-font": "^2.10.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "uqr": "^0.1.3"
   }
 }
