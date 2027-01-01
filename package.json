@@ -31,7 +31,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
-    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/newsreader": "^6.0.2",
     "@resvg/resvg-js": "^2.6.2",
     "node-html-parser": "^9.0.20",
     "opentype.js": "^2.0.2",
